@@ -37,6 +37,7 @@ Or as a Claude Code plugin:
 ## Skills for shipping with agents
 
 - [**delivery**](skills/delivery/SKILL.md): Takes a feature from **raw notes** to a **merged commit** through plans, a build loop with **blind security review**, **overnight runs**, **parallel worktrees** and the **agent roles**.
+- [**release**](skills/release/SKILL.md): Cuts and publishes a release of any package with **preflight**, **every check on the release commit**, release notes in **one fixed structure**, the **user's go-ahead**, an **annotated tag**, **checked assets** and **fix-forward** rules, reading each project's facts from its `RELEASING.md`.
 
 ## License
 

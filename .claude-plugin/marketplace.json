@@ -8,7 +8,7 @@
     {
       "name": "skills",
       "source": "./",
-      "description": "Skills for building production web apps: API design, authentication, security, hardening, testing, UI, naming, structure, dev environment and agent delivery workflow."
+      "description": "Skills for building production web apps: API design, authentication, security, hardening, testing, UI, naming, structure, dev environment, agent delivery workflow and releases."
     }
   ]
 }
