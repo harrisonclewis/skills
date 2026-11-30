@@ -1,0 +1,3 @@
+interface:
+  display_name: "Colour"
+  short_description: "Build colour ramps, semantic tokens and dark mode"

@@ -1,0 +1,3 @@
+interface:
+  display_name: "UI Lists"
+  short_description: "Build URL-driven tables, search, sort and pagination"

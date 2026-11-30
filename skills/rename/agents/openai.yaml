@@ -1,0 +1,3 @@
+interface:
+  display_name: "Rename"
+  short_description: "Rename a symbol, route or the whole product without losing anything"

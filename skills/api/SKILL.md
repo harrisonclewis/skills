@@ -1,32 +1,26 @@
 ---
 name: api
-description: How HTTP JSON APIs and their persistence are designed and built in any backend stack - request flow and middleware order, response and error shape, status codes, strict input, public IDs, tenant scoping, permissions in responses, list/pagination/search/sort, SQL safety, transactions and locks, migrations, factories and seeders, audit events and the outbox. Use when adding or changing an endpoint, a list, a table, a migration, a factory or seeder, an event or a listener, or when reviewing API or data-layer code.
+description: How HTTP JSON APIs are designed in any backend stack - request flow and middleware order, response and error shape, status codes, the same-answer 404, strict input, public IDs, tenant scoping and capabilities. Use when adding or changing an endpoint, middleware or response shape.
 ---
 
 # API design
 
 The API is the only gate between untrusted input and the data. Every rule below exists because breaking it has caused a data leak, an enumeration oracle, a deadlock, a lost write or a migration outage somewhere. Follow them literally; where a rule says **Prefer**, deviate only with a written reason.
 
-Names of routes, handlers, permissions, events and rate limits belong to `naming`. Auth, CSRF and origin checks belong to `security`; rate limits, quotas and CAPTCHA belong to `ops`. Logging, metrics and timeouts at the server level belong to `ops`. Test layout belongs to `testing`.
+Names of routes, handlers, permissions, events and rate limits belong to `naming`. Auth and session, CSRF and origin, authorisation, API keys and token storage belong to `security`, `csrf-and-headers`, `authorisation` and `tokens`. Rate limits, quotas and CAPTCHA belong to `rate-limits`. Logging, metrics and timeouts at the server level belong to `observability`. Lists belong to `api-lists`, persistence and migrations to `database`, audit events and side effects to `domain-events`. Test layout belongs to `testing` and `api-tests`.
 
 ## When to use
 
 - Adding or changing an endpoint, a middleware, or a response shape.
-- Adding a list, a filter, a search box or a sort option.
-- Adding a table, a column, an index or a migration.
-- Writing a query, a transaction, a lock, a quota or a cleanup job.
-- Adding a factory, a seeder, an audit event or a listener (email, webhook, indexing).
+- Adding input validation, a public ID, a tenant scope or a capability field.
 - Reviewing any of the above.
 
 ## References (read when the task touches them)
 
 - [references/status-codes.md](references/status-codes.md) - the full status table, error bodies, 404-vs-403, 409-vs-422, when 202. Read before choosing any non-200 answer.
 - [references/input-validation.md](references/input-validation.md) - body decoding, query allow-lists, the shared text validator, enums, public ID parsing, tokens. Read when writing a handler that takes input.
-- [references/pagination.md](references/pagination.md) - the list contract, numbered and cursor pages, search escaping, sort maps, worked example. Read when adding or changing any list.
-- [references/persistence.md](references/persistence.md) - query safety, deadlines, UTC, transactions, lock order, quotas, deletion, batched cleanup, public ID generation. Read before writing data-layer code.
-- [references/migrations.md](references/migrations.md) - edit-in-place vs append-only, running migrations, expand/contract, the full new-table checklist. Read before touching the schema.
-- [references/factories-and-seeding.md](references/factories-and-seeding.md) - factory API, safe fake data, reproducible seeds, seeder rules. Read when adding a table or test data.
-- [references/events-and-listeners.md](references/events-and-listeners.md) - audit rows, payload rules, the outbox, the delivery worker, idempotent listeners, exposing a log to tenants. Read when a change must be recorded or must trigger a side effect.
+
+Lists are in `api-lists`, persistence in `database`, audit events in `domain-events`.
 
 ## 1. Request flow
 
@@ -66,7 +60,7 @@ Every request passes the same pipeline, cheapest and most general rejection firs
 - **A route may add documented, machine-readable extras** (`{"error": "...", "suspended": true}`, a list of the blocking records) - never free-form debug data.
 - **A 500 answers only** `{"error": "Something went wrong. Please try again.", "requestId": "req_..."}`. The cause goes to the log under that ID. **NEVER** put an exception message, SQL, stack or upstream response in a body: it leaks schema and internals, and attackers mine it.
 - The request ID is always the server's own, never echoed from the client or a proxy (a client-chosen ID could collide with or impersonate another request in the logs).
-- Success: `store` 201 with the record, `update` 200 with the record, `destroy` 204 with no body, `show` 200 with the record, `index` 200 with the list envelope (section 7).
+- Success: `store` 201 with the record, `update` 200 with the record, `destroy` 204 with no body, `show` 200 with the record, `index` 200 with the list envelope (see `api-lists`).
 - **Prefer** a PATCH body carrying the whole editable representation (all editable fields): one validator for create and update, no ambiguity between "absent" and "null".
 - Lists inside a record are `[]` when empty, **NEVER** `null`. Clients then never need a null check before `.length` or a loop.
 
@@ -139,73 +133,6 @@ Every request passes the same pipeline, cheapest and most general rejection firs
 - `permissions` sorted, lists `[]` for none. A derived capability that needs data (`canLeave`: false for the only owner) is read **in the same query** as the role.
 - The UI shows, hides and disables from these fields and never re-implements role logic. The server still enforces every permission on every request; capabilities are a hint, not a gate.
 
-## 7. Lists: pagination, search, sort
-
-Lists are paged, filtered and sorted **in the API, never in the browser**.
-
-```json
-{"data": [{"id": "prj_j292s2S2j7Qx4B", "name": "..."}],
- "pages": {"current": 2, "total": 7, "perPage": 20, "items": 131}}
-```
-
-- `data` is always an array, **NEVER** `null`. `total` is at least 1 (an empty list is "page 1 of 1").
-- A page past the end is `200` with `data: []` and the real totals (the client can jump back), not 404.
-- Params: `page` (1-10 000, default 1), `perPage` (1-100, default 20), `q` (trimmed, at most 100 characters, case-insensitive), filters as enums, `sort` from an allowlist with `-` for descending (`-updated`). Plain digits only.
-- **Sort keys map to fixed SQL**; no column name ever comes from input. **Every order ends with the internal ID** as a tie-break, or rows with equal values repeat or vanish between pages.
-- **Search escapes `%`, `_` and `\`** before binding the `LIKE`/`ILIKE` pattern, so `50%` matches literally and `%` can't force a full scan of everything.
-- **Scope before count:** one base query with the tenant `WHERE`, used for both the count and the rows. The pager adds only `LIMIT`/`OFFSET`, never a `WHERE`.
-- **Log tables use cursor pages** (`{data, next}`, `before=<last id>`, no totals): counting millions of rows is the slow part and nobody pages to the middle of an audit log.
-- Full contract, cursor rules and a worked example: [references/pagination.md](references/pagination.md).
-
-## 8. Persistence
-
-- **Query builder or placeholders only.** Values are always bound parameters; SQL text is never concatenated from input. Dynamic parts (sort, enum order) come from fixed maps in code. All SQL lives in the data layer.
-- **Request deadlines:** every query runs under the request's context (e.g. 10 s). Background jobs set their own deadline.
-- **UTC everywhere:** pin each database session's time zone to UTC; store `timestamptz`; write fixed durations in hours (`interval '720 hours'`), never days, in `CHECK`s and migrations (a "day" is 23 or 25 hours across DST in a non-UTC session).
-- **Transactions:** a change, its checks and its audit event commit together or not at all. Re-check business rules (last owner, typed confirmation name) **under the lock**, not before it.
-- **Consistent lock order:** always lock in one global order (e.g. user row, then tenants by ascending ID, then children). Two transactions locking the same rows in different orders deadlock.
-- **Quotas under a lock:** lock the parent row, count, insert, in one transaction. Count-then-insert without the lock lets parallel requests all pass the check.
-- **Batched deletes** for cleanup: a fixed cutoff, batches of a few thousand by ID, `FOR UPDATE SKIP LOCKED`, preview unless confirmed. One giant `DELETE` holds locks and bloats the log.
-- Details and SQL: [references/persistence.md](references/persistence.md).
-
-## 9. Migrations
-
-- **Before any real data exists:** change a table by **editing its create migration** and rebuilding the local database (a guarded "fresh" command, refused in production). The schema stays readable, one file per table.
-- **Once a database holds data that must be kept:** migrations are **append-only**. **NEVER** edit a migration that has run anywhere that matters; it won't re-run there and environments silently diverge.
-- **NEVER auto-migrate on server start.** Migrating is an explicit, locked deploy step; with several instances starting at once, startup migrations race and a failed one takes every instance down.
-- **Expand/contract** for every breaking change once live: add, dual-write, backfill, switch reads, stop writing, drop in a later release. Never rename or drop a column in the same release as the code that stops using it.
-- Up and down pairs, each in a transaction (except statements the database forbids in one, e.g. concurrent index builds).
-- Details: [references/migrations.md](references/migrations.md).
-
-## 10. The new-table checklist
-
-A new table is not done until every line holds (full version in [references/migrations.md](references/migrations.md#the-new-table-checklist)):
-
-1. Create migration: bigint internal `id`; `public_id` with DB default + format `CHECK` if users see its records; `tenant_id ... NOT NULL REFERENCES tenants(id) ON DELETE CASCADE` for tenant data; `CHECK`s mirroring validation; `created_at`/`updated_at timestamptz NOT NULL DEFAULT now()`; an index for the main query, leading with `tenant_id`.
-2. Model: public ID read back from the DB, internal ID never serialised.
-3. Queries taking the tenant's internal ID; lists through the shared pager.
-4. A factory (a test fails without one) and seeder updates.
-5. Audit events for its changes.
-6. A data-map entry: what personal data it holds, why, how long, who sees it, and its retention rule (cleanup job, prune target, or deleted with its owner). See `ops` (privacy and compliance).
-7. Integration tests including another tenant's access (404) - see `testing`.
-
-## 11. Factories and seeders
-
-- **Every table has a factory**, enforced by a test that lists the schema's tables. Each factory's output is inserted into a freshly migrated schema in tests, so a new required column breaks the build, not a teammate's afternoon.
-- **Factory output passes API validation** (a test runs the API's validators over it). Fake data the API would reject hides bugs in screens and tests.
-- **Reproducible randomness:** values are random per run; the seed is logged (by a failing test, by every seeder) and an environment variable (e.g. `FAKER_SEED=N`) replays it.
-- **Safe defaults:** emails at `example.test`, IPs from documentation ranges, credentials revoked/unusable by default, no admins, no fake errors or metrics. A seeded database must never send real mail or grant real access.
-- **Seeders:** one transaction each, idempotent where they create named demo data (skip if present), never delete or truncate, bounded counts, and **refused in production before connecting**. The server binary does not include factories or seeders.
-- Details: [references/factories-and-seeding.md](references/factories-and-seeding.md).
-
-## 12. Audit events and side effects
-
-- **Every state change records an event in the same transaction** as the change: a failed change leaves no event; an event that can't be written rolls the change back. Events with no data change (a login attempt, a rate limit crossed) are written on their own; if that write fails, the request fails.
-- **Payload rules:** public IDs only (never internal IDs); **NEVER** passwords, hashes, tokens, codes, secrets or their digests; the client IP lives in a column, never the payload; updates record `changes: {field: {from, to}}` and only when something actually changed; one event type per fact, variable detail in the payload. Any personal data is there on purpose and listed in the data map.
-- **Side effects go through an outbox:** the same transaction inserts one delivery row per listener; a worker claims due rows (`FOR UPDATE SKIP LOCKED`, a lease), runs listeners **outside** any transaction with a timeout, and retries with backoff. **NEVER** send email or call a webhook inside the request's transaction (the commit may still fail, or the call may hang the transaction).
-- **Listeners are idempotent:** delivery is at least once, unordered. Key every side effect on the event's ID.
-- Naming of events and listeners: `naming`. Details: [references/events-and-listeners.md](references/events-and-listeners.md).
-
 ## Pre-merge checklist
 
 Endpoint
@@ -217,20 +144,5 @@ Endpoint
 - [ ] Errors are `{error, field?}`; 500 carries only the generic message and `requestId`; every status code matches its single meaning.
 - [ ] Tenant responses carry `permissions` and capabilities; every list field is `[]`, never `null`.
 
-Lists
-- [ ] `{data, pages}` envelope (or `{data, next}` for a log table); page past the end is 200 with `[]`.
-- [ ] Sort from a fixed map, ending in the internal ID; search wildcards escaped; scope applied before count.
-
-Data
-- [ ] All SQL in the data layer, bound parameters only, under the request deadline.
-- [ ] Read-check-write runs in one transaction under a lock taken in the global order; quotas counted under the lock.
-- [ ] Times in UTC; fixed durations in hours.
-- [ ] Migration edited in place (pre-data) or appended (post-data), with expand/contract for breaking changes; no auto-migrate.
-- [ ] New table: every line of the new-table checklist, factory included; model, factory and seeders updated in the same change as the migration.
-
-Events
-- [ ] Each change writes exactly one event in its transaction, none when refused; payload has public IDs only and no secrets.
-- [ ] Side effects go through the outbox; listeners are idempotent on the event ID and respect their timeout.
-
-Tests (see `testing`)
+Tests (see `testing` and `api-tests`)
 - [ ] Success, validation (422 with `field`), 401, non-member (404), another tenant's record (404), each role allowed/denied, and the event written.

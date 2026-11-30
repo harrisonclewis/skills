@@ -15,7 +15,7 @@ Each status code has exactly one meaning across the whole API. Clients (the web 
 | `requestId` | Only on 500. The server's request ID, also in the `X-Request-ID` header and on every log line of that request. Users quote it to support; support finds the cause in the logs. |
 | Route-specific extras | Allowed when documented for that route and machine-readable: `suspended: true`, `pending: true`, `verificationRequired: true`, a capped list of blocking records (`workspaces: [{id, name}]`, at most 100), a CAPTCHA `challenge` object. Never free-form debug data. |
 
-**Never** answer validation failures as a map of every invalid field. One `{error, field}` at a time keeps the contract trivial; the client validates the obvious rules itself first (see `frontend`) so the server's answer is the backstop.
+**Never** answer validation failures as a map of every invalid field. One `{error, field}` at a time keeps the contract trivial; the client validates the obvious rules itself first (see `ui-forms`) so the server's answer is the backstop.
 
 ### The 500
 
@@ -58,7 +58,7 @@ Content-Type: application/json
 Two optional codes, only where the feature exists:
 
 - **410 Gone:** a one-time code that is no longer live (expired, replaced, or its attempts used up), when the client must restart the flow rather than retype. If you don't need that distinction, use 422 on the code field.
-- **428 Precondition Required:** a rate limit's challenge level wants a solved CAPTCHA: `{error, challenge: {provider, siteKey, action}}`; the client resends the same request with the token in a header. See `security`.
+- **428 Precondition Required:** a rate limit's challenge level wants a solved CAPTCHA: `{error, challenge: {provider, siteKey, action}}`; the client resends the same request with the token in a header. See `rate-limits`.
 
 ## Decision rules
 
@@ -102,7 +102,7 @@ POST /api/auth/password-reset   {"email": "ada@example.com"}
 -> 202 (whether or not an account uses that email)
 ```
 
-The work (looking up the account, sending the link) happens in a listener after the response ([events-and-listeners.md](events-and-listeners.md)). The same pattern covers sign-up with an emailed code: the inbox receives either a code or "you already have an account", and the API answers 202 either way.
+The work (looking up the account, sending the link) happens in a listener after the response (see `domain-events`). The same pattern covers sign-up with an emailed code: the inbox receives either a code or "you already have an account", and the API answers 202 either way.
 
 Where revealing is accepted (sign-up without email verification), a taken email is 409 with a generic message, and a blocked address gets **the same** 409 so the block list isn't revealed.
 

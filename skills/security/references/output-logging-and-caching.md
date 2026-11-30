@@ -1,6 +1,6 @@
-# Injection, output, redirects, logging and caching
+# Injection, output, logging and caching
 
-Read with `SKILL.md` sections 11 to 14.
+Read with `SKILL.md` sections 2 to 4. Links, redirects and `?next=` are in `tokens` (`links-and-redirects.md`).
 
 ## SQL
 
@@ -41,35 +41,6 @@ db.raw(`ORDER BY ${req.query.sort}`)
 - Show the actor's address (the inviter's email) in the body, so a misleading tenant name can be judged.
 - Send from a background job, never the request handler.
 
-## Links and redirects
-
-```
-# build links from config, never the request
-resetUrl = config.appOrigin + "/auth/forgot-password/" + token     # RIGHT
-resetUrl = "https://" + req.host + "/auth/forgot-password/" + token # WRONG: Host header is attacker-controlled
-```
-
-### `?next=` allowlist
-
-```
-func returnPath(next):
-  if !next or !next.startsWith("/") or next.startsWith("//") or next.startsWith("/\\"): return DEFAULT
-  url = parseUrl(next, base = config.appOrigin)
-  if url.origin != config.appOrigin: return DEFAULT
-  if !returnRoutes.any(pattern -> pattern.matches(url.pathname)): return DEFAULT  # well-formed IDs only
-  return url.pathname + url.search
-```
-
-- `returnRoutes` lists signed-in page patterns (with ID shapes like `tnt_[0-9A-Za-z]{14}`), plus explicitly named exceptions (an invitation page with the exact token shape). It excludes `/auth/*`, `/api/*`, onboarding and anything else that could loop or act.
-- **Add a pattern for each new signed-in page**, or users lose their place after sign-in.
-- `next` is used only for client-side navigation; it never selects an action or submits a form.
-- Login's "Sign up" link and the sign-up page's "Sign in" link carry the same validated `next`.
-
-### Displaying URL content
-
-- Map `?notice=<key>` to fixed strings in code. Unknown keys render nothing.
-- Never render query text as a message, a heading, a name or a prefilled sensitive field. Pass a typed email between auth pages in navigation state, not the URL.
-
 ## Logging
 
 - **Never log**: request path, query string, headers, cookies, body, form values. Link tokens live in paths, CSRF tokens and keys in headers, emails and searches in queries and bodies.
@@ -82,7 +53,7 @@ func returnPath(next):
 - **500 body:** `{"error": "Something went wrong. Please try again.", "requestId": "req_..."}`. The detail is in the log under that ID.
 - Slow-query logs record timing and the statement shape, never values.
 - **Client error reports** send the route pattern, never `location.href`; strip quoted JSON from parse-error messages; scrub on receipt; any page showing them labels them user-reported and never links them.
-- Metric labels and similar come only from fixed sets, never from request values (`ops`).
+- Metric labels and similar come only from fixed sets, never from request values (`observability`).
 
 ## Caching user data
 

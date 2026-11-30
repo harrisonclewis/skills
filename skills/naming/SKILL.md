@@ -1,6 +1,6 @@
 ---
 name: naming
-description: The one naming vocabulary for API routes, handlers, page files, page routes, API client calls, permissions, events and rate limits, based on Laravel resource controllers (index, show, create, store, edit, update, destroy) but framework- and language-agnostic. Use before adding or renaming an endpoint, handler, page, page route, client method, permission, event or rate limit, or whenever you're unsure what to call something.
+description: One naming vocabulary for API routes, handlers, pages, page routes, client calls, permissions, events and rate limits, based on Laravel resource actions. Use before adding or renaming any of those, or when unsure what to call something.
 ---
 
 # Resource naming
@@ -223,7 +223,7 @@ auth:per-ip    login:per-email    register:per-email    register:global
 project:per-user    password-reset:per-email    invitation:per-email
 ```
 
-When a limit level is reached, the level is appended: `auth:per-ip:challenge`, `register:global:block`. The mechanics are covered in `ops`.
+When a limit level is reached, the level is appended: `auth:per-ip:challenge`, `register:global:block`. The mechanics are covered in `rate-limits`.
 
 ## Other names
 
@@ -270,4 +270,4 @@ When a limit level is reached, the level is appended: `auth:per-ip:challenge`, `
 - [ ] Links and redirects use route constants, never string URLs.
 - [ ] Client methods mirror the API route names.
 - [ ] Every mutation's permission is `<resource>.<action>`, and its event is `<resource>.<past-tense fact>` with three segments or fewer.
-- [ ] If a convention check exists, it passes without new exceptions (see `conventions`).
+- [ ] If a convention check exists, it passes without new exceptions (see `convention-checks`).

@@ -1,0 +1,3 @@
+interface:
+  display_name: "API Lists"
+  short_description: "Design paginated lists, search, filters and sort in the API"

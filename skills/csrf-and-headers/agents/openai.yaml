@@ -1,0 +1,3 @@
+interface:
+  display_name: "CSRF and Headers"
+  short_description: "Add Origin, CSRF, JSON, header, CSP and request-cap checks"

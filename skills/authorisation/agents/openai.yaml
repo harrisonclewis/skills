@@ -1,0 +1,3 @@
+interface:
+  display_name: "Authorisation"
+  short_description: "Enforce roles, permissions, tenant scope and fresh proof"

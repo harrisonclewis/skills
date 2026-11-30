@@ -1,0 +1,3 @@
+interface:
+  display_name: "Tokens"
+  short_description: "Create API keys, codes, link tokens, redirects and one-time secrets"

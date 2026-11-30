@@ -1,0 +1,3 @@
+interface:
+  display_name: "Deployment"
+  short_description: "Ship one image with expand/contract migrations"

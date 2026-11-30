@@ -21,7 +21,7 @@ Decode and validate in one helper (e.g. `decodeValid(r, &input, validateProject)
 | Exactly one JSON object: no top-level array, no second value after it (`{}{}`), no trailing garbage | Prevents smuggling a second document past one parser and not another |
 | Unknown fields are 400 | `{"name": "x", "role": "owner", "tenantId": 9}` must not reach a struct that a later refactor binds straight to the database. Also turns client typos (`"descripton"`) into errors instead of silent data loss |
 | Wrong JSON type is 400 | `"perPage": "20"` is not a number; no coercion |
-| `Content-Type: application/json` on POST, PATCH and DELETE with a body, else 415 | A cross-site HTML form can only send `form-urlencoded`, `multipart` or `text/plain`; requiring JSON blocks that class of CSRF (see `security`) |
+| `Content-Type: application/json` on POST, PATCH and DELETE with a body, else 415 | A cross-site HTML form can only send `form-urlencoded`, `multipart` or `text/plain`; requiring JSON blocks that class of CSRF (see `csrf-and-headers`) |
 | Decode into a dedicated input type per action, never the database model | The model has fields (`id`, `tenant_id`, `created_at`) the client must not set |
 
 Example (pseudocode):
@@ -68,7 +68,7 @@ One function (e.g. `validText(value, min, max, multiline)`) checks every human-t
 | No invisible formatting characters (Unicode category Cf): bidi controls `U+202A`-`U+202E`, `U+2066`-`U+2069`, zero-width `U+200B`-`U+200D`, `U+2060`, BOM `U+FEFF`, soft hyphen `U+00AD` | A bidi override makes `invoice_fdp.exe` render as `invoice_exe.pdf`; zero-width characters make two names that look identical, enabling impersonation in member lists and audit logs |
 | Single-line fields refuse line breaks and tabs | They break layouts, emails' subject lines and log lines |
 
-Typical limits: names 1-80 or 1-100, descriptions 0-500 (multi-line), free-text reasons 10-500, search `q` 0-100. The same numbers go in the table's `CHECK` constraints (see [migrations.md](migrations.md)) and in the web app's form validation, so all three agree.
+Typical limits: names 1-80 or 1-100, descriptions 0-500 (multi-line), free-text reasons 10-500, search `q` 0-100. The same numbers go in the table's `CHECK` constraints (see `database`) and in the web app's form validation, so all three agree.
 
 Email addresses: parse with a real address parser, lower-case the stored form, cap at 254 characters. Record an email in an event only once it parses (people type passwords into email fields).
 
@@ -100,7 +100,7 @@ POST /api/invitations/check    {"token": "k7J..."}   -> 200 {workspace, invitedB
 POST /api/invitations/accept   {"token": "k7J..."}   -> 200 the tenant | 422 field "token"
 ```
 
-Why: request URLs are written to access logs, proxy and CDN logs, browser history, analytics tools, error trackers and `Referer` headers sent to third parties. Bodies are not. The same goes for any secret, personal data (emails) or search terms you'd rather not log: if it's sensitive, it's a POST body. How the web page reading a link handles the token in its own URL is covered by `security`.
+Why: request URLs are written to access logs, proxy and CDN logs, browser history, analytics tools, error trackers and `Referer` headers sent to third parties. Bodies are not. The same goes for any secret, personal data (emails) or search terms you'd rather not log: if it's sensitive, it's a POST body. How the web page reading a link handles the token in its own URL is covered by `tokens`.
 
 - Store only a digest of the token (SHA-256) and compare digests; the raw token exists only in the email and the request.
 - A dead link (expired, used, unknown) is 422 with `field: "token"`, one message for all three.

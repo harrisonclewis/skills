@@ -1,11 +1,11 @@
 ---
 name: structure
-description: Where code goes and how it is layered, in any backend or frontend stack — the route registry, per-resource controllers grouped by URL area, thin entrypoints, handler → service/data layers, frontend primitives/layout/feature/lib/types/API-client folders, library wrappers, test placement, the admin bundle and file naming. Use when creating a file, package, module, component, page or endpoint, adding a dependency, moving or splitting code, or deciding "where does this go?".
+description: Where code goes and how it is layered in any stack - the route registry, controllers by URL area, handler → service → data, frontend folders, library wrappers, test placement and the admin bundle. Use when creating, moving or splitting a file or module, or asking "where does this go?".
 ---
 
 # Project structure
 
-The goal: anyone (human or agent) can predict where a piece of code lives from what it does, and every layer can be read, tested and replaced on its own. A wrong placement is copied by the next change that looks at it, so structure is enforced by tests, not by memory (`conventions` owns how those checks are written).
+The goal: anyone (human or agent) can predict where a piece of code lives from what it does, and every layer can be read, tested and replaced on its own. A wrong placement is copied by the next change that looks at it, so structure is enforced by tests, not by memory (`convention-checks` owns how those checks are written).
 
 Names of routes, actions, pages and methods are owned by `naming`; this skill owns **where** things live and **what may import what**.
 
@@ -84,12 +84,12 @@ request → middleware (security, session, tenant, permission, limit)
 ```
 
 - **SQL lives ONLY in the data layer** (plus migration files and the few DB-level statements the `database` package owns: creating schemas, advisory locks). **NEVER** write SQL in a controller, middleware, service, listener, CLI command or test helper.
-  - Why: one place to audit parameterisation and tenant scoping (`security`), one place to index-tune, one place to mock or test against a real database.
+  - Why: one place to audit parameterisation and tenant scoping (`database`, `authorisation`), one place to index-tune, one place to mock or test against a real database.
 - Controllers **NEVER** reach into the database driver; they call named data-layer methods (`IndexProjects`, `FindProject`).
 - Controllers reach shared dependencies through the server object they embed/receive (`h.repo`, `h.config`), not through globals.
 - Request-scoped values (session, tenant, admin) are set by middleware in the request context with **private keys**, read through accessors (`Session(r)`, `Tenant(r)`). Only core middleware can set them, so a controller can't forge a session.
 - **Prefer** a service layer only when a rule spans several data calls or side effects (transaction + event + email). Don't create a pass-through service per controller.
-- Side effects (email, webhooks) go through events/listeners, not directly from the handler (`api`, `ops`).
+- Side effects (email, webhooks) go through events/listeners, not directly from the handler (`domain-events`, `email`).
 
 ## 5. Frontend layers
 
@@ -117,7 +117,7 @@ request → middleware (security, session, tenant, permission, limit)
 - **NEVER** create a component file for UI used by one page (`DashboardPage`, `ProjectHeaderSection`). Page-only UI stays **in the page file**, split into **named local functions** (`function MembersTable()`, `function DangerZone()`).
 - When a second page needs it, **move** it: generic → `components/ui`; chrome → `components/layout`; domain → `components/app/<feature>`.
 - **ALWAYS** reuse or extend an existing primitive before writing new markup or styles. **NEVER** add a second component kit beside the one the project uses.
-- Alternatives are a `variant` prop (`<Notice variant="error">`), never `tone`, never one component per look (`ErrorBox`, `InfoNotice`). A wrapper that only binds data to a variant (`ErrorNotice` taking an action's `error`) is allowed (`frontend`).
+- Alternatives are a `variant` prop (`<Notice variant="error">`), never `tone`, never one component per look (`ErrorBox`, `InfoNotice`). A wrapper that only binds data to a variant (`ErrorNotice` taking an action's `error`) is allowed (`design-system`).
 - A primitive file groups a family of named exports: `fieldset.<ext>` exports `Fieldset`, `Legend`, `Field`, `Label`, `Description`, `ErrorMessage`.
 
 ## 7. Each third-party library is wrapped by exactly one module
@@ -132,7 +132,7 @@ request → middleware (security, session, tenant, permission, limit)
   - direct **and transitive** dependency counts (one swap took about 130 packages down to 5 direct), and whether it needs a provider, style engine or compatibility `overrides`;
   - whether its peer range includes your framework's current version;
   - the audit and the gzipped entry-chunk size, before and after;
-  - security fit: no injected `<style>` elements and no parts that ship inline scripts (both loosen the CSP, see `ops/references/web-delivery.md` §4).
+  - security fit: no injected `<style>` elements and no parts that ship inline scripts (both loosen the CSP, see `web-delivery`, "CSP hashes from the built HTML").
 - **Migrating:** run a **spike first** on a throwaway branch with explicit go/no-go questions; keep the wrappers' public APIs stable so pages don't change; move in shippable steps, with coupled parts (all overlays) in one step; ban the old library with a lint rule whose message points at the doc; remove it and its `overrides` **last**.
 - Import each part from its **own subpath** (`kit/dialog`, not the barrel) when the package is side-effect free, so builds that don't use a part (the app build vs the admin build) never bundle it.
 
@@ -141,20 +141,20 @@ request → middleware (security, session, tenant, permission, limit)
 - **ALWAYS** put a unit/component test next to the file it tests: `projects.<ext>` + `projects.test.<ext>`; `pages/auth/login/index.<ext>` + `index.test.<ext>`.
 - A test spanning several pages or packages sits at the root of the area it spans (`pages/admin/admin.test.<ext>`).
 - Test helpers shared across packages go in a dedicated test-only module (`apitest`, `src/test/`), which **only tests import**.
-- End-to-end tests live in their own top-level folder (they test the whole system, not one file). See `testing`.
+- End-to-end tests live in their own top-level folder (they test the whole system, not one file). See `ui-tests`.
 
 ## 9. Privileged/admin code in its own bundle
 
 - Admin/operator UI is a **separate frontend build** with its own entry, routes list, API client (`lib/api/admin.<ext>`), route constants (`lib/admin-routes.<ext>`) and types (`types/admin.<ext>`).
-- **NEVER** import admin modules from non-admin code, statically or dynamically. Three guards enforce it (lint, bundler plugin, output grep): see `ops/references/web-delivery.md` §5.
+- **NEVER** import admin modules from non-admin code, statically or dynamically. Three guards enforce it (lint, bundler plugin, output grep): see `web-delivery`, "Main app and admin as separate bundles".
   - Why: a shared bundle ships the admin page list, endpoint paths and header names to every anonymous visitor — a free map of the most privileged surface.
-- On the backend, admin controllers are their own area; it is the **only** area allowed to query across tenants, and its routes are registered in their own registry group behind admin middleware (`security`).
+- On the backend, admin controllers are their own area; it is the **only** area allowed to query across tenants, and its routes are registered in their own registry group behind admin middleware (`admin-console`, `authorisation`).
 
 ## 10. Test-only and dev-only code never ships
 
 - Factories, seeders, fixtures, test helpers, mock servers, demo data and dev-only routes **NEVER** reach the production build or binary.
 - Backend: the server entrypoint does not import `factory`, `seed`, or test helpers — checked by a test that walks its imports.
-- Frontend: build-time-only modules (reading the filesystem, parsing markdown) carry a marker the bundler excludes (e.g. a `.server.<ext>` suffix). How they fail the build and feed the server: `ops/references/web-delivery.md` §6.
+- Frontend: build-time-only modules (reading the filesystem, parsing markdown) carry a marker the bundler excludes (e.g. a `.server.<ext>` suffix). How they fail the build and feed the server: `web-delivery`, "Build-time-only modules".
 - **NEVER** hard-code demo records in UI; demo data comes from an explicit seed command that refuses production.
 
 ## 11. File naming and size
@@ -179,4 +179,4 @@ request → middleware (security, session, tenant, permission, limit)
 - [ ] Tests beside the code they test; shared helpers only in the test-only module.
 - [ ] Admin code only in the admin build; app build check passes.
 - [ ] Files kebab-case; no giant files or dense one-liners.
-- [ ] Structure checks pass (`references/structure-checks.md`); docs describing the layout updated in the same change (`conventions`).
+- [ ] Structure checks pass (`references/structure-checks.md`); docs describing the layout updated in the same change (`docs`).

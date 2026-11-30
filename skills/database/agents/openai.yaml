@@ -1,0 +1,3 @@
+interface:
+  display_name: "Database"
+  short_description: "Write safe queries, transactions, locks, migrations, factories and seeders"

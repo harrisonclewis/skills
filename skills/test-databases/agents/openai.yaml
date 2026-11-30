@@ -1,0 +1,3 @@
+interface:
+  display_name: "Test databases"
+  short_description: "Guard test databases and keep parallel e2e runs apart"

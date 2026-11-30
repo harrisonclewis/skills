@@ -1,0 +1,3 @@
+interface:
+  display_name: "Admin console"
+  short_description: "Build staff tools that can't be turned against users"

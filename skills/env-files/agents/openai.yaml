@@ -1,0 +1,3 @@
+interface:
+  display_name: "Env files"
+  short_description: "Keep .env out of tests and document every config variable"

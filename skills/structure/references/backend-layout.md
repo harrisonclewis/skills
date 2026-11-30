@@ -125,20 +125,20 @@ client address + request ID (+ access log line, metrics, once answered)
 → controller action → store (query scoped by tenant ID) → JSON
 ```
 
-The details of each step are owned by `security` and `api`; the structural rule is that each is a **named middleware in the core, attached in the registry**, never re-implemented inside a controller.
+The details of each step are owned by `csrf-and-headers`, `rate-limits` and `api`; the structural rule is that each is a **named middleware in the core, attached in the registry**, never re-implemented inside a controller.
 
 ## Data layer rules
 
 - Every query is a named method on the store (`IndexProjects`, `FindProject`, `CreateProject`, domain verbs; names per `naming`).
-- Use the query builder with placeholders; raw SQL strings only in migrations and the `database` package's DB-level statements (schemas, advisory locks). See `security`.
+- Use the query builder with placeholders; raw SQL strings only in migrations and the `database` package's DB-level statements (schemas, advisory locks). See `database`.
 - A store method receives the **authorised** tenant/principal from the controller and scopes by it; it never trusts an owner ID from the request body.
 - One store method may serve several routes. A filter is a field on the query object, not a new method.
-- Every table has a factory (in `factory/`) updated in the same change as its migration; tests build data with factories. See `testing`.
+- Every table has a factory (in `factory/`) updated in the same change as its migration; tests build data with factories. See `database` and `api-tests`.
 
 ## Entrypoints in detail
 
 - **Server:** install the logger first, then config, then everything else; start listeners and workers; serve; on signal, flip readiness to failing, drain, stop workers, flush logs/metrics, close the DB. Nothing else.
-- **Commands** (`migrate`, `seed`, `prune`, operator `admin`): parse flags, call a package function, print the result. **Destructive commands preview unless explicitly confirmed** (`CONFIRM=1`) and refuse in production where they make no sense (seed, fresh-migrate). See `conventions` for the etiquette.
+- **Commands** (`migrate`, `seed`, `prune`, operator `admin`): parse flags, call a package function, print the result. **Destructive commands preview unless explicitly confirmed** (`CONFIRM=1`) and refuse in production where they make no sense (seed, fresh-migrate). See `dev-loop` and `agent-etiquette`.
 - **No auto-migrate on server start.** Migrating is its own command, run deliberately.
 
 ## Mapping to other stacks

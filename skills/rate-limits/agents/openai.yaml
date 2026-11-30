@@ -1,0 +1,3 @@
+interface:
+  display_name: "Rate limits"
+  short_description: "Limit, meter and challenge abuse of every route"

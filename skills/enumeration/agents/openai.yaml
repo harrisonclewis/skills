@@ -1,0 +1,3 @@
+interface:
+  display_name: "Enumeration"
+  short_description: "Stop flows revealing whether an account, address or resource exists"

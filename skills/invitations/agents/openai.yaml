@@ -1,0 +1,3 @@
+interface:
+  display_name: "Invitations"
+  short_description: "Build tenant invitations and email blocks that reveal nothing"

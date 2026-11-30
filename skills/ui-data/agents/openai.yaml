@@ -1,0 +1,3 @@
+interface:
+  display_name: "UI Data"
+  short_description: "Load cached data and run mutations through one action hook"

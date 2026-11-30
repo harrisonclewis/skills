@@ -1,0 +1,3 @@
+interface:
+  display_name: "Config"
+  short_description: "Refuse insecure configuration and keep secrets out"

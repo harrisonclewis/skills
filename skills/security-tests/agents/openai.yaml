@@ -1,0 +1,3 @@
+interface:
+  display_name: "Security tests"
+  short_description: "Prove locks, enumeration, leaks, metrics and rate limits hold"

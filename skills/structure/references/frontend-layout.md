@@ -96,7 +96,7 @@ Common mistakes:
 - Keep each primitive's established props when extending it (`<Button variant href loading>`, `<Dialog open onClose size>`). Add a `variant` for alternatives.
 - Accept a class or style prop for placement/spacing only; the primitive merges it so callers can't break its look.
 - Style from the project's design tokens; map variants to complete style names, never interpolated ones.
-- Primitives own accessibility once: keyboard navigation, visible focus, accessible names, labels, announced errors/status, reduced motion. See `frontend`.
+- Primitives own accessibility once: keyboard navigation, visible focus, accessible names, labels, announced errors/status, reduced motion. See `accessibility`.
 - A third-party UI package (component kit, behaviour primitives) is imported only by `components/ui`, `components/layout`, `lib` and `root` (lint-enforced). Pages use our components, never the package directly. Component source copied into the repo from a registry lives under `components/` and counts as our components.
 
 ## The API client
@@ -113,7 +113,7 @@ api.projects(ws).destroy(prj)     -> DELETE ...
 
 - One file per resource; methods and typed paths use the API's action names (`naming`).
 - Only `lib/api/client.<ext>` calls `fetch`; resource files call it.
-- Cache keys (SWR, TanStack Query, Vue Query, Svelte stores) are built from `paths.*` and include the user ID, so one user's cache is never shown to the next (`security`).
+- Cache keys (SWR, TanStack Query, Vue Query, Svelte stores) are built from `paths.*` and include the user ID, so one user's cache is never shown to the next (`ui-data`).
 - **Typed paths carry their response type.** In TypeScript: `type ApiPath<T> = string & { readonly response?: T }`, so `useResource(paths.projects(ws).index())` infers `Page<Project>`. Nobody writes the type by hand, and a path can't be paired with the wrong one. The field is compile-time only (a phantom type).
 - **A resource client implements only the methods the API has.** Leave an unsupported one out (or commented with a pointer to the missing endpoint), never a stub that 404s at runtime.
 
@@ -121,12 +121,12 @@ api.projects(ws).destroy(prj)     -> DELETE ...
 
 Admin code is only in: `pages/admin/**`, `components/app/admin/**`, `components/layout/admin-layout.<ext>`, `lib/admin*.<ext>`, `lib/api/admin.<ext>`, `types/admin.<ext>`.
 
-Enforced by three guards (lint, bundler plugin, output grep), all required because each catches what the others miss: see `ops/references/web-delivery.md` §5.
+Enforced by three guards (lint, bundler plugin, output grep), all required because each catches what the others miss: see `web-delivery`, "Main app and admin as separate bundles".
 
 Libraries only admin pages use (charts, calendars) are wrapped in a primitive that only admin pages import, so they never reach the app bundle either.
 
 ## Build-time and test-only modules
 
-- A module that reads files or parses content at build time carries the bundler's server/build-only marker (e.g. `.server.<ext>`) and is only imported by loaders/config. Build rules: `ops/references/web-delivery.md` §6.
+- A module that reads files or parses content at build time carries the bundler's server/build-only marker (e.g. `.server.<ext>`) and is only imported by loaders/config. Build rules: `web-delivery`, "Build-time-only modules".
 - Test helpers (`test/`, mocks, fixtures) are imported only by `*.test.<ext>` files (lint rule).
 - Dev-only conveniences (seeded demo data, debug panels) are never in components; demo data comes from the backend seed.

@@ -1,6 +1,6 @@
 # Structure checks
 
-Read when setting up a new project, adding an area/layer, or when one of these checks fails. Every structural rule in this skill should be a test or lint rule, written in the shape `conventions` describes (pure function, table of good/bad cases, run on the real tree, exception list with reasons, row in `docs/checks.md`). Fix the code, not the check.
+Read when setting up a new project, adding an area/layer, or when one of these checks fails. Every structural rule in this skill should be a test or lint rule, written in the shape `convention-checks` describes (pure function, table of good/bad cases, run on the real tree, exception list with reasons, row in `docs/checks.md`). Fix the code, not the check.
 
 ## Checks to have
 
