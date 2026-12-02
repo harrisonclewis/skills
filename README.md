@@ -2,9 +2,7 @@
 
 Production-ready skills for building beautiful user interfaces and secure web applications, with any coding agent.
 
-Install once, and your agents pick up the right guidance whenever they touch an area of your project: the migration rules when they edit a migration, the enumeration rules when they build a sign-up flow, the accessibility and copy rules when they change a page. It works in any stack, with Claude Code, Codex, OpenCode and any agent that reads `AGENTS.md`.
-
-Rules written into your project tell every agent which skills apply to which folders, so the right guidance loads before it plans or edits. Agents keep those rules current as the project grows, including the conventions you state.
+Install once, and your agents pick up the right guidance whenever they touch an area of your project: the migration rules when they edit a migration, the enumeration rules when they build a sign-up flow, the accessibility and copy rules when they change a page. Agents keep that routing current as the project grows, including the conventions you state. It works in any stack, with Claude Code, Codex, OpenCode and any agent that reads `AGENTS.md`.
 
 ## Install or update
 
