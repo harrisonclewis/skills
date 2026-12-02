@@ -1,3 +1,0 @@
-interface:
-  display_name: "UI tests"
-  short_description: "Test components and pages, then run user flows in a browser"

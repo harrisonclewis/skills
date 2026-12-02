@@ -1,3 +1,0 @@
-interface:
-  display_name: "Alerting"
-  short_description: "Turn signals into damped alerts a human resolves"

@@ -1,3 +1,0 @@
-interface:
-  display_name: "API tests"
-  short_description: "Test endpoints on the real database, with factories and matrices"

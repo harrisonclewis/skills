@@ -1,3 +1,0 @@
-interface:
-  display_name: "Dev loop"
-  short_description: "Run and extend the local dev loop, its checks and its commands"

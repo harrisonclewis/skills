@@ -1,3 +1,0 @@
-interface:
-  display_name: "Web delivery"
-  short_description: "Build and serve the frontend as one version with the API"

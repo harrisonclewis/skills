@@ -1,3 +1,0 @@
-interface:
-  display_name: "UI Routing"
-  short_description: "Register pages, build URLs and navigate without reloading"

@@ -20,8 +20,8 @@ Turns a reviewed, checked plan into one clean commit, and, only when authorised,
 ## Packing checklist (every commit)
 
 1. **Stage explicit paths only:** `git add <path> <path>…`. **NEVER** `git add -A`, `git add .` or `git commit -a`.
-2. **Check every staged file belongs to this plan:** `git diff --cached --stat`. Untracked files you didn't create are another session's. Leave them alone (`agent-etiquette`).
-3. **Scan the staged diff for secrets:** `git diff --cached` for private keys, tokens, passwords, connection strings with credentials, and real API keys (prefixes like `sk_`, `ghp_`, `AKIA`). Use a secret scanner if the project has one. Committed test env files hold only throwaway local values (`testing`).
+2. **Check every staged file belongs to this plan:** `git diff --cached --stat`. Untracked files you didn't create are another session's. Leave them alone (`codebase/agent-etiquette`).
+3. **Scan the staged diff for secrets:** `git diff --cached` for private keys, tokens, passwords, connection strings with credentials, and real API keys (prefixes like `sk_`, `ghp_`, `AKIA`). Use a secret scanner if the project has one. Committed test env files hold only throwaway local values (`testing/strategy`).
 4. **Never stage:** local env files (`.env`, `.env.local`), credentials, dumps, logs, build output, dependency folders, editor files, the reviewer's probes, or screenshots containing real secrets or personal data.
 5. **Large binaries:** screenshots are small PNGs of the plan's screens only. No videos or traces unless asked.
 6. **Run the hooks.** **NEVER** `--no-verify`. If a hook fails, fix the cause or report it.

@@ -59,7 +59,7 @@ Rules:
 ## How the open plans fit together
 
 A section after the table. It names whatever is shared across plans, so two builders don't each invent their own:
-- **Shared names:** where they come from (`naming`, the naming doc), and which plan introduces which.
+- **Shared names:** where they come from (`backend/naming`, the naming doc), and which plan introduces which.
 - **Shared locks:** "Deletion and invitations take the same tenant row lock, always in `id` order."
 - **Shared components:** "Plan 3 adds `ConfirmationDialog`; every later confirmation uses it."
 - **Ownership of shared payloads:** "Plan 6 owns the `rate_limit.reached` payload."
@@ -71,7 +71,7 @@ Update this section when a plan is drafted that touches something shared.
 
 The index carries this checklist, so a builder who only opens the index still follows it:
 1. Confirm its open decisions with the user first.
-2. Read the docs for every area it touches, plus the naming doc and the checks doc. Don't work around a failing check (`convention-checks`).
+2. Read the docs for every area it touches, plus the naming doc and the checks doc. Don't work around a failing check (`codebase/convention-checks`).
 3. When it ships, close it ([plan-template.md](plan-template.md#closing-a-plan)).
 
 ## Future plans

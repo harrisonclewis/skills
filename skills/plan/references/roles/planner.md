@@ -31,7 +31,7 @@ Can be the main session or a sub-agent. As a sub-agent it drafts the plan, and t
 - **One round where possible.** Send the whole Decisions table at once, numbered, with recommendations, rather than drip-feeding questions. Follow-ups only for answers that open new questions.
 - **Lead with the few that matter.** "22 decisions; your four asks are marked decided. Worth a look: 5 (UTC days), 6 (default window), 10 (charts only up to 7 days), 15 (range beside the button)."
 - **Each question states what the user would notice** under each option, not the implementation.
-- **Accept partial answers.** "Go with your recommendations except 3" is a complete confirmation. Record it with the date, and the override per `docs`.
+- **Accept partial answers.** "Go with your recommendations except 3" is a complete confirmation. Record it with the date, and the override per `codebase/docs`.
 - **"Confirm before build" is the default.** If the user says "auto" or "build it overnight", switch to auto mode (`overnight`), and say back what that means: recommendations become decisions, and questions get defaults.
 
 ## Prompt skeleton (as a sub-agent)

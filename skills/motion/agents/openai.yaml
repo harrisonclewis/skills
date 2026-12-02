@@ -1,3 +1,0 @@
-interface:
-  display_name: "Motion"
-  short_description: "Animate only where it helps, with sane timing"

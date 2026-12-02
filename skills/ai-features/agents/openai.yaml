@@ -1,0 +1,3 @@
+interface:
+  display_name: "AI features"
+  short_description: "Build LLM, RAG, agent and MCP features with code-enforced boundaries"

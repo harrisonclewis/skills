@@ -1,3 +1,0 @@
-interface:
-  display_name: "Domain Events"
-  short_description: "Record audit events and drive side effects through the outbox"

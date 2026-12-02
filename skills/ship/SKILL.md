@@ -1,6 +1,6 @@
 ---
 name: ship
-description: Commit a reviewed plan, then push and open a PR only when the user has authorised it - secure commit packing, hooks, and the PR body. Use when the user says to commit, push or open a PR.
+description: Run when the user says to commit, push or open a PR. Covers one secure commit per plan, hooks, and a PR opened only with authorisation.
 argument-hint: "[plan name]"
 disable-model-invocation: true
 ---

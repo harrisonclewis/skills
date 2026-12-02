@@ -1,13 +1,13 @@
 ---
 name: ui-verify
-description: Check every state of a UI change before calling it done - state pages, stress scenarios, building from a design, slowed animations, diff review and phone/desktop widths.
+description: Run when the user asks to verify a UI change before calling it done. Covers state pages, stress cases, building from a design, slowed animations, diff review and phone/desktop widths.
 argument-hint: "[component or page]"
 disable-model-invocation: true
 ---
 
 # Verify UI states
 
-A UI change is done when someone has looked at every state it can reach, not when the happy path compiles. This command is the workbench: a throwaway page per component, the stress cases its inputs allow, the comparison against a design, the animation at a tenth of its speed and the removed lines of a diff. It reports what it saw; the fix belongs to the skill that owns it, and automated tests to `ui-tests`.
+A UI change is done when someone has looked at every state it can reach, not when the happy path compiles. This command is the workbench: a throwaway page per component, the stress cases its inputs allow, the comparison against a design, the animation at a tenth of its speed and the removed lines of a diff. It reports what it saw; the fix belongs to the skill that owns it, and automated tests to `testing/ui-tests`.
 
 `$ARGUMENTS` may name the component or page. If not, verify the change in the current diff.
 
@@ -41,4 +41,4 @@ A UI change is done when someone has looked at every state it can reach, not whe
 - [ ] A design build maps every value to a token and lists what was rounded.
 - [ ] Removed lines read for lost labels, focus styles, announcements and motion guards.
 - [ ] Every **Before you finish** detection in the references touched by the change checked against the diff.
-- [ ] State page, fixtures and route removed; tests per `ui-tests`.
+- [ ] State page, fixtures and route removed; tests per `testing/ui-tests`.

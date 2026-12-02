@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Write a plan and its index row before code - the template, the lifecycle, the decisions with recommendations, and the plans index as the build queue. Use when the user asks for a plan or hands over a feature idea to scope.
+description: Run when the user asks for a plan or hands over a feature idea to scope. Covers the plan template, lifecycle, indexed decisions with recommendations and the build queue.
 argument-hint: "[feature name or request]"
 disable-model-invocation: true
 ---
@@ -13,7 +13,7 @@ Stages 2–3 of the pipeline, and the map for all five commands. Agents build fa
 - **The user comes back to 40 commits and no idea what was decided**: hence findings files and the `read/` folder.
 - **Parallel lines collide**: hence worktrees with their own database, migration range and test budget.
 
-Every rule in the five skills answers one of these.
+Every rule in the five pipeline commands (`triage`, `plan`, `build`, `overnight`, `ship`) answers one of these.
 
 It writes the plan and its index row, then puts the open questions to the user with a recommendation on each.
 
@@ -56,12 +56,12 @@ This maps the user's own wishlist: a planning agent → a conversation that prom
 The other skills name their stages: `triage` is stage 1, `build` is stages 5–10, `overnight` is stage 4 and the same loop across the queue, and `ship` is stages 11 and 13.
 
 Owned elsewhere, and not repeated here:
-- when a plan is required, reading docs first and recording decisions: `docs`;
+- when a plan is required, reading docs first and recording decisions: `codebase/docs`;
 - renames: `rename`;
-- shared-machine etiquette, destructive actions and completion reports: `agent-etiquette`;
-- test suites and e2e isolation: `testing`;
-- the commands, env files and the local database: `dev-loop`, `env-files`, `test-databases`;
-- what the security reviewer checks against: `security`.
+- shared-machine etiquette, destructive actions and completion reports: `codebase/agent-etiquette`;
+- test suites and e2e isolation: `testing/strategy`;
+- the commands, env files and the local database: `codebase/dev-loop`, `production/env-files`, `testing/test-databases`;
+- what the security reviewer checks against: `security/defaults`.
 
 ## 2. Plans: template and lifecycle
 

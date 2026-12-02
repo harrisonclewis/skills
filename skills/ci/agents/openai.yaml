@@ -1,3 +1,0 @@
-interface:
-  display_name: "CI"
-  short_description: "Run the laptop's commands in CI and fail on everything"

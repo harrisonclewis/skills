@@ -1,6 +1,6 @@
 # Plan template and lifecycle
 
-Read when writing, confirming, building against or closing a plan. When a plan is required at all is owned by `docs`. How plans queue up is in [plans-index.md](plans-index.md).
+Read when writing, confirming, building against or closing a plan. When a plan is required at all is owned by `codebase/docs`. How plans queue up is in [plans-index.md](plans-index.md).
 
 ## Lifecycle
 
@@ -31,6 +31,7 @@ The scope sections come from the user's own way of thinking about features: Over
 
 Status: **draft 2026-11-01**
 Needs: <plan numbers or names that must ship first, or "none">. Follows: [<related plan>](<plan>.md). Absorbs: [<older plan>](<plan>.md).
+Skills: <every skill the build must load, from the areas it touches in `.ai/rules/index.md`, e.g. `backend/api`, `accounts/enumeration`, `accounts/tokens`, `testing/security-tests`>.
 
 ## Overview
 
@@ -66,12 +67,12 @@ line in the feature folder's README. Name which.
 
 The rule or flow being introduced, stated so someone could apply it without you.
 Tables for vocabularies, numbered steps for flows, short code for shapes.
-Name the files and modules involved and where new code goes (`structure`).
-Names come from `naming`.
+Name the files and modules involved and where new code goes (`codebase/structure`).
+Names come from `backend/naming`.
 
 ## API and data changes
 
-- Endpoints added or changed: method, path, action, permission, rate limit, status codes (`api`).
+- Endpoints added or changed: method, path, action, permission, rate limit, status codes (`backend/api`).
 - Tables and columns added, each with its data-map row (personal data, purpose, retention, who sees it).
 - Events added. Config added: name, default, and the production rule
   (for example, "production refuses to start without it").
@@ -97,14 +98,14 @@ Anything the user said about security, quoted. "None given" if none.
 
 | Risk | Control |
 | --- | --- |
-| Revealing whether an email has an account | The same answer, status and timing for both; a test compares them (`enumeration`) |
+| Revealing whether an email has an account | The same answer, status and timing for both; a test compares them (`accounts/enumeration`) |
 
 Write "None new" only with the reason (no URL, header, loader or API change), and name the existing
 tests that guard the boundary.
 
 ## Tests
 
-- New tests: behaviour, security boundaries, real persistence (`testing`). For a new check, "see it fail on today's tree first".
+- New tests: behaviour, security boundaries, real persistence (`testing/strategy`). For a new check, "see it fail on today's tree first".
 - Existing suites that must pass unchanged.
 - Commands to run: test, check, build, e2e.
 - Screenshots to capture (screens, dialogs; light and dark; desktop and phone).
@@ -137,7 +138,7 @@ or a link to the plan that covers it. (Future features are things that will be b
 
 ## Recording decisions
 
-After the user answers, retitle the section and fill it in. The general rule (date, keep overrides visible) is `docs`. In a plan, it looks like this:
+After the user answers, retitle the section and fill it in. The general rule (date, keep overrides visible) is `codebase/docs`. In a plan, it looks like this:
 
 ```markdown
 ## Decisions (confirmed 2026-11-01)

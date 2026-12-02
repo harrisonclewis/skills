@@ -1,6 +1,6 @@
 ---
 name: triage
-description: Turn raw notes, ideas or a voice dump into routed work - split each ask and send it to a notes batch, a plan, an existing plan, a future plan or a question, without editing the user's notes. Use when the user hands over notes or ideas to sort.
+description: Run when the user hands over notes, ideas or a voice dump to sort. Covers splitting each ask into a notes batch, a plan or a question, without editing the user's notes.
 argument-hint: "[notes text or notes file]"
 disable-model-invocation: true
 ---
@@ -25,7 +25,7 @@ Stage 1 of the pipeline in `plan`. Raw notes are written fast and for the writer
 | Destination | When | Example |
 | --- | --- | --- |
 | **Notes batch** (no plan) | A small fix or change within the existing design. No new table, endpoint family, dependency or security change | "Make 'Forgot password' sit under the password input"; "remove Refresh buttons" |
-| **New plan** | Anything that needs a plan (`docs`) | "Terms of service and privacy policy from Markdown files, an env setting, a checkbox on sign-up" |
+| **New plan** | Anything that needs a plan (`codebase/docs`) | "Terms of service and privacy policy from Markdown files, an env setting, a checkbox on sign-up" |
 | **Existing open plan** | It extends or changes a plan not yet built | A filter request for a page whose redesign plan is still a draft |
 | **A future plan, or "Later, not planned yet"** | A direction, not a feature for now | "Getting started progress card in the sidebar" |
 | **A question back** | It can't be routed without the user | Two readings that lead to different builds |
@@ -33,7 +33,7 @@ Stage 1 of the pipeline in `plan`. Raw notes are written fast and for the writer
 
 4. **"Make a plan for X" is not "build X".** Write the plan and stop at its Decisions. Build it only when the user asks for it to be built, or puts the run in auto mode. If an auto-mode instruction ("build every plan") sweeps it in, say so in `read/questions.md`: "You first asked for a plan only; it's now built as recommended, since you asked for every plan."
 5. **A note that conflicts with a written rule is adapted to the rule, and you say so.** Record it under "Where a note was adapted to a written rule" in the findings file. Examples:
-   - The note "a modal: resend, plus 'your email might be blocked'". The rule: never reveal that an address is blocked (that would allow enumeration; see `enumeration`). Built: the same text for **everyone**, never only for blocked addresses.
+   - The note "a modal: resend, plus 'your email might be blocked'". The rule: never reveal that an address is blocked (that would allow enumeration; see `accounts/enumeration`). Built: the same text for **everyone**, never only for blocked addresses.
    - The note "a [Resend] button". The rule: button labels say what happens. Built: **Resend code**.
    - The note "remove refresh buttons". The rule: a failed load offers Retry. Built: Refresh removed, Retry on failure kept.
 6. **An ambiguous note gets the reading most consistent with the docs, and an explicit check.** Before building (or, in auto mode, after building with a default), state your reading and ask "tell me if you only wanted X". Example: "admin logout button not danger variant" could mean "check it isn't", "change admin's only", or "change every account menu". Sign out isn't destructive, so the rule changed for every menu, and the question asked "only admin's?". Record it under "Corrected after your notes were misread" when the first reading turns out wrong.

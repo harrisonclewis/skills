@@ -136,4 +136,4 @@ knowing beyond them. Your own notes file (`discoveries.md` at the repo root) is 
 Rules:
 - **"In the code"** is for pre-existing bugs, surprising library behaviour, duplicated lists that must stay in sync, and risks that cut across plans. A real bug found here gets a small findings file of its own (What · Why it matters · Suggested fix), then a fix or a question.
 - **"On this machine"** is for the environment: paths, ports, other sessions' files, data that was reset. These tell the user why their local state may look different.
-- **Anything you did to shared state** (reset a dev database, used a container you didn't start) goes here. Prefer not doing it at all (`agent-etiquette`).
+- **Anything you did to shared state** (reset a dev database, used a container you didn't start) goes here. Prefer not doing it at all (`codebase/agent-etiquette`).

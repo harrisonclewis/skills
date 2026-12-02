@@ -1,6 +1,6 @@
 # Verifying states
 
-A UI change is done when someone has looked at every state it can reach, not when the happy path compiles. This file is the workbench: a throwaway page per component, the stress cases its inputs allow, the comparison against a design, the animation at a tenth of its speed and the removed lines of a diff. It reports what it saw; the fix belongs to the reference that owns it, and automated tests to `ui-tests`.
+A UI change is done when someone has looked at every state it can reach, not when the happy path compiles. This file is the workbench: a throwaway page per component, the stress cases its inputs allow, the comparison against a design, the animation at a tenth of its speed and the removed lines of a diff. It reports what it saw; the fix belongs to the reference that owns it, and automated tests to `testing/ui-tests`.
 
 ## A state page for one component
 
@@ -14,9 +14,9 @@ A UI change is done when someone has looked at every state it can reach, not whe
   | Feature | a flag off and on, a limit reached, a locked feature |
 
 - **A state the code cannot reach is not a state.** Never add a branch to the component to render one; list the states the design draws and the code lacks as missing. Combine kinds only where the code branches on the combination (`member-empty`), never as a full cross product.
-- **Build it as a throwaway dev-only route, registered in the route registry** (`ui-routing`) and excluded from production builds by the dev flag the build already has. One folder holds the page, its fixtures and its switcher (`states/audit-log/`), so removal is one delete.
+- **Build it as a throwaway dev-only route, registered in the route registry** (`frontend/ui-routing`) and excluded from production builds by the dev flag the build already has. One folder holds the page, its fixtures and its switcher (`states/audit-log/`), so removal is one delete.
 - **The page renders the real component, imported untouched, and adds a container at its production width, the fixtures and the switcher – nothing else:** no fonts, styles, theme or token overrides. It inherits the app's layout, providers and global styles. Where the framework splits server from client components, the page is client code, or fixtures vanish at that boundary and the stage renders empty.
-- **Feed each state at the data boundary, never by editing the component.** In order: props; the cached resource hook's cache seeded under the exact key its path builds (`ui-data`); the project's request mocks. A fixture threaded down five prop levels tests a path production never takes; where the only way in is a new seam, stop and ask.
+- **Feed each state at the data boundary, never by editing the component.** In order: props; the cached resource hook's cache seeded under the exact key its path builds (`frontend/ui-data`); the project's request mocks. A fixture threaded down five prop levels tests a path production never takes; where the only way in is a new seam, stop and ask.
 - **Hold loading and pending states still.** Keep them unresolved until the switcher moves; a timer that resolves them turns a held state into a race.
 - **Fixtures look like the product:** real names, amounts, dates and the counts users actually have. "Test item" ×3 makes every state look fine.
 - **The switcher sets a `?__state=` search param and reads the active state back, so every state is a link** you can paste into a review. A grouped vertical list beside the component – one group per kind – or a `<select>` with the same groups above it when there is no room. Arrow keys step through it, the active button is `aria-pressed="true"`, and `H` hides it for screenshots.
@@ -43,9 +43,9 @@ Stress only what varies. Walk the axes below, keep those whose cue matches the c
 
   | Scenario | Observed | Fix in |
   | --- | --- | --- |
-  | 60-character unbroken name | Overflows the card; no wrap, no ellipsis | `typography` |
-  | Zero items | Blank region with no message | `ux-copy`, `ui-lists` |
-  | 320 px container | Page scrolls sideways; the table pushes past its card | `layout` |
+  | 60-character unbroken name | Overflows the card; no wrap, no ellipsis | `design/typography` |
+  | Zero items | Blank region with no message | `design/ux-copy`, `frontend/ui-lists` |
+  | 320 px container | Page scrolls sideways; the table pushes past its card | `design/layout` |
 
 "Everything survived" is a complete report. Say where the page is running so the user can tab through every scenario.
 
@@ -97,7 +97,7 @@ Stress only what varies. Walk the axes below, keep those whose cue matches the c
   | A drawer that snaps when reversed mid-flight | A keyframe where a transition belongs |
   | Layout shift around the animated part | A layout property or an unmeasured height |
 
-- **Then watch it at full speed.** The slow pass finds structure; the full pass confirms it reads as one motion. Duration, distance, easing and reduced-motion rules are `motion`.
+- **Then watch it at full speed.** The slow pass finds structure; the full pass confirms it reads as one motion. Duration, distance, easing and reduced-motion rules are `design/motion`.
 
 ## Reviewing a diff, read the removed lines
 
@@ -112,7 +112,7 @@ The `-` side of a hunk carries what a change quietly took away. Read it before j
 | `aria-current`, `aria-sort`, `aria-expanded`, `aria-invalid` | A state became invisible to assistive tech |
 | `dir`, `lang` | Direction or language metadata dropped |
 | `overflow-wrap`, `text-wrap`, `line-clamp`, `tabular-nums` | Wrapping, truncation or digit alignment silently changed |
-| A token swapped for a literal | Measure the rendered pair again (`colour`) |
+| A token swapped for a literal | Measure the rendered pair again (`design/colour`) |
 | `type="submit"`, or a `<button>`/`<a href>` that became a `<div>` | Enter, keyboard and middle-click behaviour |
 | A user-facing string deleted or shortened | A label, error or empty state lost its information |
 
@@ -125,7 +125,7 @@ The `-` side of a hunk carries what a change quietly took away. Read it before j
 
 - **When a browser is available, look at the page yourself** before writing a report. A screenshot of one state is not a check of the others.
 - **When one is not, say so and hand over the URL, the state list and the widths to check.** **NEVER claim a visual check you did not make**; "unverified" is a complete answer.
-- **Remove the state page and its fixtures when the work lands**, and grep the route and fixture names so nothing of the setup remains in the diff. Automated tests for these states belong to `ui-tests`; this page is for the eye.
+- **Remove the state page and its fixtures when the work lands**, and grep the route and fixture names so nothing of the setup remains in the diff. Automated tests for these states belong to `testing/ui-tests`; this page is for the eye.
 
 ## Before you finish
 

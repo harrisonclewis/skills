@@ -65,13 +65,13 @@ Some strings contain the old name but identify a key or a lock, not the product.
 - Why not recreate: dropping and recreating loses data and grants, and a half-done recreate leaves the app pointing at an empty database or an old volume.
 - Container volumes usually can't be renamed: copy the old volume's files into the new one with a throwaway container. **Recreating the local volume destroys the dev database and needs the user's explicit approval**; it's a fallback, never the default.
 - Give the local container stack an explicit project name in its config, so the project and volume names stop following the checkout folder (a later folder rename would otherwise silently start a new empty volume).
-- No migration changes: database and role names are deployment identifiers, not schema. If a table or column contains the product name, that's a separate expand/contract change (`deployment`).
+- No migration changes: database and role names are deployment identifiers, not schema. If a table or column contains the product name, that's a separate expand/contract change (`production/deployment`).
 
 ## 6. Code and package names
 
 - Module path: rewrite every import in the same commit (mechanical, tool-driven).
 - Package manifest: change the name, then regenerate only the lockfile (`npm install --package-lock-only`, `cargo update -w`, the equivalent) and **check the lockfile diff is only the name**. A full install that moves resolved versions doesn't belong in a rename.
-- Prefer keeping generic binary names (`api`); rename the image only if docs use it as the command.
+- Prefer keeping generic binary names (`backend/api`); rename the image only if docs use it as the command.
 
 ## 7. History stays untouched
 

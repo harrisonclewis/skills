@@ -1,6 +1,6 @@
 ---
 name: incident
-description: The on-call runbook for an attack, leak, outage or mistake - detect, triage, contain, scope, notify within 72 hours, record and review. Use when something is on fire.
+description: Run when an attack, leak, outage or mistake is live. Covers detect, triage, contain, scope, notify within 72 hours, record and review.
 argument-hint: "[short description of the incident]"
 disable-model-invocation: true
 ---
@@ -11,7 +11,7 @@ A runbook for the person on call when something has gone wrong: an attack, a lea
 
 `$ARGUMENTS` is a short description of the incident. If it names when you noticed it, that is the moment the 72-hour clock started.
 
-Related skills: `admin-console` (the containment actions available in the console), `alerting` (the signals that report the problem), `observability` (request IDs, logs and audit lines), `privacy` (scoping, erasure and the breach register), `deployment` (rolling code back and pausing jobs).
+Related skills: `security/admin-console` (the containment actions available in the console), `production/alerting` (the signals that report the problem), `production/observability` (request IDs, logs and audit lines), `security/privacy` (scoping, erasure and the breach register), `production/deployment` (rolling code back and pausing jobs).
 
 ## When to use
 

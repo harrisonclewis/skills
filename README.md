@@ -1,108 +1,160 @@
 # skills
 
-A collection of agent skills for building production web apps, from API design and authentication to testing, hardening and shipping with AI agents. Each skill covers one job, so an agent loads only what the task needs and you can invoke any of them directly.
+Production-ready skills for building beautiful user interfaces and secure web applications, with any coding agent.
 
-## Install
+Install once, and your agents pick up the right guidance whenever they touch an area of your project: the migration rules when they edit a migration, the enumeration rules when they build a sign-up flow, the accessibility and copy rules when they change a page. It works in any stack, with Claude Code, Codex, OpenCode and any agent that reads `AGENTS.md`.
 
-```bash
-npx skills add harrisonclewis/skills
+`.ai/rules/` maps your project's folders to the skills that apply there, with the must-follow rules for each area, and every agent reads it before planning or editing. Agents keep it current as they work: they cover new folders, update moved ones, and record the conventions you state.
+
+## Install or update
+
+Paste this into your coding agent from the root of a project. The same prompt installs the first time and updates after that.
+
+```text
+Install or update the skills and rules from https://github.com/harrisonclewis/skills in this project. Don't commit anything.
+
+1. Shallow-clone the repo to a temp folder. Read rules/base.md and rules/areas.md, and note the clone's commit SHA as the version.
+2. Map this project's folders to the areas in rules/areas.md, following its "How to map" section. Check whether these skills are also installed another way (a skills-lock.json from `npx skills`, the Claude Code `skills` plugin per `claude plugin list`, or symlinks into another checkout).
+   - Update (.ai/skills.json exists): reuse its agents and scope. If the map differs from the existing .ai/rules, or another install method turned up, show me and wait for my OK.
+   - First install: ask me once, in one message: which coding agents I use (always offer Claude Code, Codex and OpenCode, plus any other agent you find installed on this machine), whether skills go in this project or my home folder, whether the map (area, globs, skills) is right, and whether to switch from any other install method you found. Wait for my answers.
+3. Copy each skills/<name>/ folder into each chosen agent's skills folder: Claude Code .claude/skills, Codex and OpenCode .agents/skills (home: ~/.claude/skills, ~/.agents/skills). For any other agent, use its documented skills folder, or ask me if you can't find one. Where a skill is a symlink into another of those folders, keep the link. On update, replace the folders and remove the ones .ai/skills.json lists that no longer exist upstream. Never touch other skills.
+4. Write each .ai/rules/<area>.md as rules/areas.md describes, and rebuild .ai/rules/index.md in the format rules/base.md gives.
+5. Put rules/base.md in AGENTS.md between <!-- harrisonclewis/skills:start --> and <!-- harrisonclewis/skills:end -->, replacing that block if it exists and appending it if not. Never change text outside the markers; if that text covers the same ground (its own skills list or routing), point it out in the report. If I use Claude Code: when CLAUDE.md is missing, create it containing @AGENTS.md; when it exists without importing @AGENTS.md, put the same block in it. Also link .claude/rules/ai-rules to ../../.ai/rules (relative symlink) so Claude Code loads each rule when it touches a matching file; skip this where symlinks aren't possible.
+6. Write .ai/skills.json, e.g. {"source": "harrisonclewis/skills", "version": "<commit SHA>", "agents": ["claude-code", "codex", "opencode"], "scope": "project", "skills": ["accessibility", "..."]}, keeping any other keys already there. Delete the temp clone.
+7. Report every file created or changed, and warn me about any that git ignores here (teammates won't get them). On update, also list the skills and areas added, removed or changed compared with what was installed. On a first install, end by suggesting I run /audit.
 ```
 
-Or as a Claude Code plugin:
+### What the prompt writes
 
-```bash
-/plugin marketplace add harrisonclewis/skills
-/plugin install skills@skills
+- **Skills** into each agent's skills folder.
+- **`.ai/rules/<area>.md`**: which skills to load for which folders, plus a few must-follow rules. Text below the managed block is your project's own, and agents add to it when you state a convention. The format matches Laravel Boost's `.ai/rules/`, so both share the folder.
+- **A managed block in `AGENTS.md`** (and a `.claude/rules` link for Claude Code) telling every agent to read `.ai/rules/index.md` and load the matching skills before planning or editing, and to keep the rules current as folders change.
+- **`.ai/skills.json`**, recording what's installed so the next run updates instead of asking again.
+
+## Audit your app
+
+Run an audit after installing into an existing app, and again later to catch drift. It checks your code against the skills, hunts for security and logic bugs, and writes each verified issue with a phased fix plan to `.agents/audits/<date>/`.
+
+```text
+/audit           audit the project and write a fix plan
+/audit http      audit one area or skill
+/audit --fix     audit, then build the fixes (never pushes)
 ```
 
-Skills marked ⌘ are commands: the agent never loads them on its own, you run them (`/build`, or `/skills:build` in the plugin).
+## Skills
 
-## Skills for building the backend
+Each group is one skill with a reference per job. Agents load a group when they work in its area, and `.ai/rules/` points them at the exact references (`backend/database` is the `backend` skill's database reference). You can also invoke a group directly (`/design`).
 
-### API and data
+### Backend: [`backend`](skills/backend/SKILL.md)
 
-- [**api**](skills/api/SKILL.md): Designs HTTP JSON endpoints, from **request flow** and **error shape** to **status codes**, **strict input**, **public IDs** and **tenant scoping**.
-- [**api-lists**](skills/api-lists/SKILL.md): The API contract for **paginated lists**, with **page and cursor envelopes**, **search**, **filters** and **fixed sort maps**.
-- [**database**](skills/database/SKILL.md): Builds persistence with **safe SQL**, **transactions and lock order**, **migrations**, the **new-table checklist**, **factories** and **seeders**.
-- [**domain-events**](skills/domain-events/SKILL.md): Records **audit events** in the change's transaction and runs side effects through the **outbox** and **idempotent listeners**.
-- [**naming**](skills/naming/SKILL.md): Sets one naming vocabulary across **routes**, **handlers**, **pages**, **client calls**, **permissions**, **events** and **rate limits**, based on Laravel resource actions.
+How the server side is built in any stack.
 
-### Accounts
+- [**api**](skills/backend/references/api.md): Designs HTTP JSON endpoints, from **request flow** and **error shape** to **status codes**, **strict input**, **public IDs** and **tenant scoping**.
+- [**api-lists**](skills/backend/references/api-lists.md): The API contract for **paginated lists**, with **page and cursor envelopes**, **search**, **filters** and **fixed sort maps**.
+- [**database**](skills/backend/references/database.md): Builds persistence with **safe SQL**, **transactions and lock order**, **migrations**, the **new-table checklist**, **factories** and **seeders**.
+- [**domain-events**](skills/backend/references/domain-events.md): Records **audit events** in the change's transaction and runs side effects through the **outbox** and **idempotent listeners**.
+- [**naming**](skills/backend/references/naming.md): Sets one naming vocabulary across **routes**, **handlers**, **pages**, **client calls**, **permissions**, **events** and **rate limits**, based on Laravel resource actions.
 
-- [**enumeration**](skills/enumeration/SKILL.md): Keeps every signed-out flow from revealing whether an **account, address or hidden resource** exists, through any channel, **tested byte for byte**.
-- [**sign-up**](skills/sign-up/SKILL.md): Sign-up where **no account exists until the inbox answers**, and every step looks the same for any address.
-- [**sign-in**](skills/sign-in/SKILL.md): Sign-in with the **dummy hash**, the **account lock**, **TOTP and recovery codes**, **fresh proof** and **sessions**.
-- [**account-changes**](skills/account-changes/SKILL.md): **Password reset and change**, **email change**, **account and tenant deletion** and the **security notices** they send.
-- [**invitations**](skills/invitations/SKILL.md): **Tenant invitations** and **email blocks** that reveal nothing about the address.
+### Accounts: [`accounts`](skills/accounts/SKILL.md)
 
-### Security
+Account flows where an outsider learns nothing and only the inbox owner can act.
 
-- [**security**](skills/security/SKILL.md): The baseline every line follows: **secrets at rest**, **injection and XSS**, **logging**, **cached data**, **refuse-to-start config** and **dependency hygiene**.
-- [**csrf-and-headers**](skills/csrf-and-headers/SKILL.md): **CSRF and Origin checks** on every mutation, **CORS**, **response headers**, **CSP** and **request caps**.
-- [**authorisation**](skills/authorisation/SKILL.md): **One grants table**, a **permission on every mutation**, **in-transaction rechecks** and **fresh proof for sensitive actions**.
-- [**tokens**](skills/tokens/SKILL.md): **API keys**, **emailed codes and links**, **idempotency keys**, **redirects** and **`?next=` allowlists**.
+- [**enumeration**](skills/accounts/references/enumeration.md): Keeps every signed-out flow from revealing whether an **account, address or hidden resource** exists, through any channel, **tested byte for byte**.
+- [**sign-up**](skills/accounts/references/sign-up.md): Sign-up where **no account exists until the inbox answers**, and every step looks the same for any address.
+- [**sign-in**](skills/accounts/references/sign-in.md): Sign-in with the **dummy hash**, the **account lock**, **TOTP and recovery codes**, **fresh proof** and **sessions**.
+- [**account-changes**](skills/accounts/references/account-changes.md): **Password reset and change**, **email change**, **account and tenant deletion** and the **security notices** they send.
+- [**invitations**](skills/accounts/references/invitations.md): **Tenant invitations** and **email blocks** that reveal nothing about the address.
+- [**tokens**](skills/accounts/references/tokens.md): **API keys**, **emailed codes and links**, **idempotency keys**, **redirects** and **`?next=` allowlists**.
 
-### Production
+### Security: [`security`](skills/security/SKILL.md)
 
-- [**rate-limits**](skills/rate-limits/SKILL.md): **Budgets**, **feature limits**, **quotas under a lock**, **challenge and block levels** and **CAPTCHA**.
-- [**observability**](skills/observability/SKILL.md): **Structured logs**, **scrubbed errors**, **request IDs**, **metrics** and **health checks** that never log what a request carried.
-- [**alerting**](skills/alerting/SKILL.md): **One definition per signal**, **damped alerts**, **uptime checks and heartbeats**, and **signed webhooks** with SSRF guards.
-- [**admin-console**](skills/admin-console/SKILL.md): The **hidden admin door**, a **separate MFA session**, **CLI-only roles**, **step-up with a reason** and **audited reads and writes**.
-- [**privacy**](skills/privacy/SKILL.md): The **data map**, **tiered retention**, **minimisation**, **erasure and export**, **cookies** and **audit lines**.
-- [**email**](skills/email/SKILL.md): **Transactional email** from listeners, **autoescaped templates**, the **block list** and **deliverability**.
-- [**config**](skills/config/SKILL.md): **Refusing to start insecure**, **secret stores**, **trusted proxies** and **key rotation**.
-- [**deployment**](skills/deployment/SKILL.md): **One immutable image**, **expand/contract migrations**, **two database roles**, **health checks** and **destructive-command guards**.
-- [**web-delivery**](skills/web-delivery/SKILL.md): Builds and serves the frontend with **prerendering**, **cache headers**, **CSP hashes**, the **admin bundle** and the **dev proxy**.
-- [**incident**](skills/incident/SKILL.md) ⌘: The on-call runbook: **detect**, **triage**, **contain**, **scope**, **notify within 72 hours**, **record** and **review**.
+The rules every line follows and the controls every request passes.
 
-## Skills for building the frontend
+- [**defaults**](skills/security/references/defaults.md): The baseline every line follows: **secrets at rest**, **injection and XSS**, **logging**, **cached data**, **refuse-to-start config** and **dependency hygiene**.
+- [**csrf-and-headers**](skills/security/references/csrf-and-headers.md): **CSRF and Origin checks** on every mutation, **CORS**, **response headers**, **CSP** and **request caps**.
+- [**authorisation**](skills/security/references/authorisation.md): **One grants table**, a **permission on every mutation**, **in-transaction rechecks** and **fresh proof for sensitive actions**.
+- [**rate-limits**](skills/security/references/rate-limits.md): **Budgets**, **feature limits**, **quotas under a lock**, **challenge and block levels** and **CAPTCHA**.
+- [**privacy**](skills/security/references/privacy.md): The **data map**, **tiered retention**, **minimisation**, **erasure and export**, **cookies** and **audit lines**.
+- [**admin-console**](skills/security/references/admin-console.md): The **hidden admin door**, a **separate MFA session**, **CLI-only roles**, **step-up with a reason** and **audited reads and writes**.
 
-### Pages and data
+### AI features
 
-- [**ui-routing**](skills/ui-routing/SKILL.md): **One route registry**, **typed URL helpers**, **persistent layouts**, **tabs**, **IDs from the URL** and **return paths**.
-- [**ui-data**](skills/ui-data/SKILL.md): Loads data through **one cached resource hook**, changes it through **one action hook**, and keeps effects clean under **dev double-render**.
-- [**ui-lists**](skills/ui-lists/SKILL.md): **URL-driven tables and lists** with **search**, **sort**, **pagination**, **filters** and **table states**.
-- [**ui-forms**](skills/ui-forms/SKILL.md): **Button placement and style**, **forms**, **dialogs**, **confirmations** and **read-only fields**.
-- [**ui-secrets**](skills/ui-secrets/SKILL.md): **Secrets out of the DOM** until revealed, **one-time secrets**, **sensitive values** and the **Copy button**.
+- [**ai-features**](skills/ai-features/SKILL.md): LLM, RAG, agent and MCP features where **context is untrusted**, **tools act with the user's authority**, **side effects need confirmation** and **spend is capped**.
 
-### Design
+### Production: [`production`](skills/production/SKILL.md)
 
-- [**design-system**](skills/design-system/SKILL.md): **One styling approach**, **role-named tokens**, **variants**, **overlays and z-index**, **toasts** and **surfaces**.
-- [**typography**](skills/typography/SKILL.md): The **type scale**, **font loading**, **wrapping and truncation**, **numbers** and **input sizes**.
-- [**colour**](skills/colour/SKILL.md): **Colour ramps**, **semantic tokens**, **dark mode** and **measured contrast**.
-- [**layout**](skills/layout/SKILL.md): **Grouping and spacing**, **visual and DOM order**, **container queries**, **overflow** and **RTL**.
-- [**motion**](skills/motion/SKILL.md): **When to animate**, **sized durations and easing**, and **reduced motion**.
+Running the app: configuration, visibility, deploys, mail and serving.
 
-### Words and access
+- [**config**](skills/production/references/config.md): **Refusing to start insecure**, **secret stores**, **trusted proxies** and **key rotation**.
+- [**env-files**](skills/production/references/env-files.md): **`.env.example`**, the committed **`.env.testing`** and the wrapper that keeps **`.env` out of tests**.
+- [**observability**](skills/production/references/observability.md): **Structured logs**, **scrubbed errors**, **request IDs**, **metrics** and **health checks** that never log what a request carried.
+- [**alerting**](skills/production/references/alerting.md): **One definition per signal**, **damped alerts**, **uptime checks and heartbeats**, and **signed webhooks** with SSRF guards.
+- [**deployment**](skills/production/references/deployment.md): **One immutable image**, **expand/contract migrations**, **two database roles**, **health checks** and **destructive-command guards**.
+- [**email**](skills/production/references/email.md): **Transactional email** from listeners, **autoescaped templates**, the **block list** and **deliverability**.
+- [**web-delivery**](skills/production/references/web-delivery.md): Builds and serves the frontend with **prerendering**, **cache headers**, **CSP hashes**, the **admin bundle** and the **dev proxy**.
 
-- [**ux-copy**](skills/ux-copy/SKILL.md): Every visible word: **voice**, **sentence case**, **actions and confirmations**, **errors**, **plurals** and **typography**.
-- [**accessibility**](skills/accessibility/SKILL.md): **Keyboard and focus**, **names**, **live regions**, **forms**, **hit areas**, **charts** and **zoom and reflow**.
-- [**ui-verify**](skills/ui-verify/SKILL.md) ⌘: **Sees every state** of a UI change, the **stress cases** and **phone and desktop widths** before it's called done.
+### Frontend: [`frontend`](skills/frontend/SKILL.md)
 
-## Skills for keeping a codebase healthy
+How pages load and change data, place actions, show lists and route.
 
-- [**structure**](skills/structure/SKILL.md): Decides **where code goes** and **what may import what**, from the route registry and handler layers to frontend folders and test placement.
-- [**testing**](skills/testing/SKILL.md): What is **worth testing at each tier**, **fakes and golden files**, **performance budgets** and what to run **before claiming done**.
-- [**api-tests**](skills/api-tests/SKILL.md): **Integration tests on a real database**, the **cases every endpoint needs**, **permission matrices** and **contract drift**.
-- [**security-tests**](skills/security-tests/SKILL.md): **Race**, **enumeration**, **log-leak**, **token** and **rate-limit** tests.
-- [**ui-tests**](skills/ui-tests/SKILL.md): **Frontend unit tests** with an **API stub table**, and **e2e runs** against the production build.
-- [**dev-loop**](skills/dev-loop/SKILL.md): **One command surface** for laptops and CI, **`make dev`**, **Docker Compose**, the **check gate** and **operator commands**.
-- [**env-files**](skills/env-files/SKILL.md): **`.env.example`**, the committed **`.env.testing`** and the wrapper that keeps **`.env` out of tests**.
-- [**test-databases**](skills/test-databases/SKILL.md): **Guarded test databases** and **parallel e2e runs** with **port locks**.
-- [**ci**](skills/ci/SKILL.md): A **CI pipeline** that runs the **same commands as a laptop** and **fails on everything**.
-- [**docs**](skills/docs/SKILL.md): The **docs folder** kept true, **plans before architectural changes** and **decisions recorded with dates**.
-- [**convention-checks**](skills/convention-checks/SKILL.md): **Convention checks written as tests**, **fixing the name, not the check**, **comment style** and the **fixed vocabulary**.
-- [**agent-etiquette**](skills/agent-etiquette/SKILL.md): Working on a **shared machine**, **heavy runs**, **destructive actions** and an **honest completion report**.
-- [**rename**](skills/rename/SKILL.md) ⌘: Renames a **symbol, route or the product** in its own commit, with the old name grepped out.
+- [**ui-data**](skills/frontend/references/ui-data.md): Loads data through **one cached resource hook**, changes it through **one action hook**, and keeps effects clean under **dev double-render**.
+- [**ui-forms**](skills/frontend/references/ui-forms.md): **Button placement and style**, **forms**, **dialogs**, **confirmations** and **read-only fields**.
+- [**ui-lists**](skills/frontend/references/ui-lists.md): **URL-driven tables and lists** with **search**, **sort**, **pagination**, **filters** and **table states**.
+- [**ui-routing**](skills/frontend/references/ui-routing.md): **One route registry**, **typed URL helpers**, **persistent layouts**, **tabs**, **IDs from the URL** and **return paths**.
+- [**ui-secrets**](skills/frontend/references/ui-secrets.md): **Secrets out of the DOM** until revealed, **one-time secrets**, **sensitive values** and the **Copy button**.
 
-## Skills for shipping with agents
+### Design: [`design`](skills/design/SKILL.md)
 
-- [**triage**](skills/triage/SKILL.md) ⌘: Turns **raw notes** into routed work: a **notes batch**, a **plan** or a **question**.
-- [**plan**](skills/plan/SKILL.md) ⌘: Writes a **plan** with **decisions and recommendations**, and queues it in the **plans index**.
-- [**build**](skills/build/SKILL.md) ⌘: Builds one plan through the loop: **builder**, **diff check**, **blind security review**, **fixes**, **docs** and a **findings file**.
-- [**overnight**](skills/overnight/SKILL.md) ⌘: Builds the queue **unattended** with **recorded defaults**, the **`read/` hand-off folder** and **parallel worktrees**.
-- [**ship**](skills/ship/SKILL.md) ⌘: **Commits** a reviewed plan, then **pushes** and opens a **PR** only with your go-ahead.
-- [**release**](skills/release/SKILL.md) ⌘: Cuts and publishes a release of any package with **preflight**, **every check on the release commit**, release notes in **one fixed structure**, the **user's go-ahead**, an **annotated tag**, **checked assets** and **fix-forward** rules, reading each project's facts from its `RELEASING.md`.
+How interfaces look, move, read and work for everyone.
+
+- [**design-system**](skills/design/references/design-system.md): **One styling approach**, **role-named tokens**, **variants**, **overlays and z-index**, **toasts** and **surfaces**.
+- [**colour**](skills/design/references/colour.md): **Colour ramps**, **semantic tokens**, **dark mode** and **measured contrast**.
+- [**typography**](skills/design/references/typography.md): The **type scale**, **font loading**, **wrapping and truncation**, **numbers** and **input sizes**.
+- [**layout**](skills/design/references/layout.md): **Grouping and spacing**, **visual and DOM order**, **container queries**, **overflow** and **RTL**.
+- [**motion**](skills/design/references/motion.md): **When to animate**, **sized durations and easing**, and **reduced motion**.
+- [**accessibility**](skills/design/references/accessibility.md): **Keyboard and focus**, **names**, **live regions**, **forms**, **hit areas**, **charts** and **zoom and reflow**.
+- [**ux-copy**](skills/design/references/ux-copy.md): Every visible word: **voice**, **sentence case**, **actions and confirmations**, **errors**, **plurals** and **typography**.
+
+### Testing: [`testing`](skills/testing/SKILL.md)
+
+What to test at each tier and how each kind of test is built.
+
+- [**strategy**](skills/testing/references/strategy.md): What is **worth testing at each tier**, **fakes and golden files**, **performance budgets** and what to run **before claiming done**.
+- [**api-tests**](skills/testing/references/api-tests.md): **Integration tests on a real database**, the **cases every endpoint needs**, **permission matrices** and **contract drift**.
+- [**security-tests**](skills/testing/references/security-tests.md): **Race**, **enumeration**, **log-leak**, **token** and **rate-limit** tests.
+- [**ui-tests**](skills/testing/references/ui-tests.md): **Frontend unit tests** with an **API stub table**, and **e2e runs** against the production build.
+- [**test-databases**](skills/testing/references/test-databases.md): **Guarded test databases** and **parallel e2e runs** with **port locks**.
+
+### Codebase: [`codebase`](skills/codebase/SKILL.md)
+
+Structure, checks, the dev loop, CI, docs and working on a shared machine.
+
+- [**structure**](skills/codebase/references/structure.md): Decides **where code goes** and **what may import what**, from the route registry and handler layers to frontend folders and test placement.
+- [**convention-checks**](skills/codebase/references/convention-checks.md): **Convention checks written as tests**, **fixing the name, not the check**, **comment style** and the **fixed vocabulary**.
+- [**dev-loop**](skills/codebase/references/dev-loop.md): **One command surface** for laptops and CI, **`make dev`**, **Docker Compose**, the **check gate** and **operator commands**.
+- [**ci**](skills/codebase/references/ci.md): A **CI pipeline** that runs the **same commands as a laptop** and **fails on everything**.
+- [**docs**](skills/codebase/references/docs.md): The **internal docs folder** kept true, **plans before architectural changes** and **decisions recorded with dates**.
+- [**public-docs**](skills/codebase/references/public-docs.md): **User-facing docs** kept true to the app, in **generator-neutral Markdown** a docs site can build, with **no internals exposed**.
+- [**agent-etiquette**](skills/codebase/references/agent-etiquette.md): Working on a **shared machine**, **heavy runs**, **destructive actions** and an **honest completion report**.
+
+## Commands
+
+You run these; agents never load them on their own (`/build`, or in an agent without slash commands, "run the build skill").
+
+- [**audit**](skills/audit/SKILL.md): Checks an existing app **against the installed skills**: **one issue file per gap** with evidence, a **drift comparison**, a **phased fix plan**, and **`--fix`** to build it unattended.
+- [**triage**](skills/triage/SKILL.md): Turns **raw notes** into routed work: a **notes batch**, a **plan** or a **question**.
+- [**plan**](skills/plan/SKILL.md): Writes a **plan** with **decisions and recommendations**, and queues it in the **plans index**.
+- [**build**](skills/build/SKILL.md): Builds one plan through the loop: **builder**, **diff check**, **blind security review**, **fixes**, **docs** and a **findings file**.
+- [**overnight**](skills/overnight/SKILL.md): Builds the queue **unattended** with **recorded defaults**, the **`read/` hand-off folder** and **parallel worktrees**.
+- [**ship**](skills/ship/SKILL.md): **Commits** a reviewed plan, then **pushes** and opens a **PR** only with your go-ahead.
+- [**release**](skills/release/SKILL.md): Cuts and publishes a release of any package with **preflight**, **every check on the release commit**, release notes in **one fixed structure**, the **user's go-ahead**, an **annotated tag**, **checked assets** and **fix-forward** rules, reading each project's facts from its `RELEASING.md`.
+- [**rename**](skills/rename/SKILL.md): Renames a **symbol, route or the product** in its own commit, with the old name grepped out.
+- [**incident**](skills/incident/SKILL.md): The on-call runbook: **detect**, **triage**, **contain**, **scope**, **notify within 72 hours**, **record** and **review**.
+- [**ui-verify**](skills/ui-verify/SKILL.md): **Sees every state** of a UI change, the **stress cases** and **phone and desktop widths** before it's called done.
+
+## Credits
+
+These skills build on ideas from [jakubkrehel/skills](https://github.com/jakubkrehel/skills) and [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill). See [CREDITS.md](CREDITS.md).
 
 ## License
 

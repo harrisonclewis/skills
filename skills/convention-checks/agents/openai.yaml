@@ -1,3 +1,0 @@
-interface:
-  display_name: "Convention checks"
-  short_description: "Enforce conventions with tests, and fix the name not the check"

@@ -12,7 +12,7 @@ Unrelated plans can be built at the same time, each in its own **line**: a sibli
    git worktree add ../app-ui -b run/ui <integration-branch>
    git worktree add ../app-events -b run/events <integration-branch>
    ```
-3. **Give each line its own development database**: `app_ui`, `app_events`. Set it in that worktree's local env file (untracked). Never point two lines at one dev database: migrations from one line break the other's running app, and resetting one wipes the other's data. Test and e2e databases are already per run (`testing`). How the env file and dev database are created is `env-files`'s.
+3. **Give each line its own development database**: `app_ui`, `app_events`. Set it in that worktree's local env file (untracked). Never point two lines at one dev database: migrations from one line break the other's running app, and resetting one wipes the other's data. Test and e2e databases are already per run (`testing/strategy`). How the env file and dev database are created is `production/env-files`'s.
 4. **Give each line a disjoint migration-number range**, reserved before anyone writes a migration:
 
    | Line | Migrations |
@@ -23,12 +23,12 @@ Unrelated plans can be built at the same time, each in its own **line**: a sibli
 
    Why: two branches that each add "migration 021" merge cleanly in git and then fail, or silently skip one, at migrate time. Gaps in the numbering are harmless. If the project names migrations by timestamp, numbering can't collide, but the order can still invert across a merge: check that a line's migrations don't depend on another line's.
    Record the ranges in `read/progress.md` and in each builder's brief.
-5. **Give each line its own dev-server ports** if anyone will run the app there. E2E runs pick their own ports (`E2E_PORT=auto` style; see `testing`).
+5. **Give each line its own dev-server ports** if anyone will run the app there. E2E runs pick their own ports (`E2E_PORT=auto` style; see `testing/strategy`).
 6. **Install dependencies and build in each worktree.** Build output and dependency folders are per checkout. Never symlink them between lines.
 
 ## Running lines
 
-- **A shared budget for heavy runs across all lines,** set by the machine (for example, about 2 full suites or e2e runs at once). Within a line, one heavy run at a time. Before starting one, check what other lines are running (`agent-etiquette`).
+- **A shared budget for heavy runs across all lines,** set by the machine (for example, about 2 full suites or e2e runs at once). Within a line, one heavy run at a time. Before starting one, check what other lines are running (`codebase/agent-etiquette`).
 - **Each line runs the full build loop** (`build`): its own builder, blind security review, fixes, checks, commits on its own branch.
 - **Each line's findings and `read/progress.md` rows name the line**: "Built on the ui worktree (`../app-ui`, branch `run/ui`)".
 - **One orchestrator owns every line.** It writes `read/` (in the main checkout only, so there's one copy) and decides the merge order.
@@ -40,7 +40,7 @@ Unrelated plans can be built at the same time, each in its own **line**: a sibli
 3. Then merge the line into the integration branch. A fast-forward is best.
 4. **Re-run the docs link check and the convention checks after every merge.** Merges break links (a plan moved on one line, linked on another) and duplicate numbers (two plans numbered 26).
 5. Note the merge commit in `read/progress.md`.
-6. **Leave the worktree and branch in place** until the user says to remove them. Deleting branches is a destructive action (`agent-etiquette`). List the lines still open in `progress.md`.
+6. **Leave the worktree and branch in place** until the user says to remove them. Deleting branches is a destructive action (`codebase/agent-etiquette`). List the lines still open in `progress.md`.
 
 ## Other sessions in the same checkout
 

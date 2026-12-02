@@ -1,3 +1,0 @@
-interface:
-  display_name: "Account Changes"
-  short_description: "Build password, email and deletion flows and their security notices"

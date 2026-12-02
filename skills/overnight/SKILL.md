@@ -1,6 +1,6 @@
 ---
 name: overnight
-description: Build the queue unattended in auto mode - recorded defaults for every open decision, the read/ hand-off folder, and parallel plans in their own worktrees. Use when the user says "build everything overnight" or asks for plans to run in parallel.
+description: Run when the user says to build everything overnight or run plans in parallel. Covers recorded defaults for open decisions, the read/ hand-off and per-worktree parallel plans.
 argument-hint: "[plan names or scope]"
 disable-model-invocation: true
 ---
@@ -34,7 +34,7 @@ Stages 4 and 5–12 of the pipeline in `plan`, run unattended across plans and p
   
   A question with no default would block the run, or get answered by whichever agent hits it first.
 - **A question that comes up during the build** gets the safest reversible default. It is built that way, and recorded at once in the findings ("For you to decide") and in `questions.md` (Question · Default now · Details). **Nothing blocks.**
-- **Auto mode does not authorise:** pushing, PRs, merging into the default branch, deploying, sending anything outward, deleting branches or data, loosening a check, or adding an exception. Each needs its own explicit instruction (`agent-etiquette`). A new dependency is allowed only if the plan's confirmed recommendation includes it, and it is flagged in `questions.md`.
+- **Auto mode does not authorise:** pushing, PRs, merging into the default branch, deploying, sending anything outward, deleting branches or data, loosening a check, or adding an exception. Each needs its own explicit instruction (`codebase/agent-etiquette`). A new dependency is allowed only if the plan's confirmed recommendation includes it, and it is flagged in `questions.md`.
 - **Pauses** (usage limits, crashes) are recorded in `progress.md` with times. Resumed agents continue from `read/` and the findings, so keep those current, not written at the end.
 - **When the user returns,** point them to `read/questions.md` ("Start here").
 

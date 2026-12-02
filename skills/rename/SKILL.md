@@ -1,6 +1,6 @@
 ---
 name: rename
-description: Rename a symbol, route or the product - its own commit, done with tooling, old names grepped out, and the strings that must keep the old name left alone. Use when the user asks to rename something.
+description: Run when the user asks to rename a symbol, route or the product. Covers its own commit, tooling, grepping old names and the strings that must keep the old name.
 argument-hint: "<old> <new>"
 disable-model-invocation: true
 ---
