@@ -1,29 +1,8 @@
 # Areas
 
-The install/update prompt maps a project's folders to these areas and writes one `.ai/rules/<area>.md` per area that exists in the project. This file is read by that agent only; it is never copied whole into a project.
+Read when mapping a project's folders to areas, or checking that every area, glob and skill it names is still right.
 
-## How to map
-
-- Match on what the project actually contains, in any stack. `Look for:` lists common clues, not a complete list; a monorepo repeats them per app (`apps/web/src/components/**`).
-- Globs are relative to the repository root, gitignore-style (`**` crosses folders, `*` doesn't), and as narrow as the project allows (`app/Http/Controllers/**`, not `app/**`). A glob may name a single file (`internal/store/schema.go`).
-- Skip generated and gitignored folders, and any area the project doesn't have. When one folder holds two areas, give it to both rules; every matching rule loads.
-- Every source folder should end up covered. Anything no specific area fits goes to `core`.
-- A rule file is:
-
-  ```markdown
-  ---
-  paths:
-    - <glob>
-  ---
-
-  <!-- harrisonclewis/skills:start -->
-  <everything in the area below its Look for line, verbatim>
-  <!-- harrisonclewis/skills:end -->
-
-  <the project's own notes, if any>
-  ```
-
-- If `.ai/rules/<area>.md` already exists without our markers (Boost or the project wrote it), add our block below its frontmatter and merge the globs. On update, replace only the block and add new globs; never drop a glob the project added.
+`map` maps a project's folders to these areas and writes one `.ai/rules/<area>.md` per area the project has. Each area's `Look for:` line is for that mapping; the text below it becomes the rule's managed block. Read this file to map; never copy it whole into a project.
 
 ## migrations
 
@@ -296,7 +275,7 @@ Load `codebase/docs`.
 
 ## public-docs
 
-Look for: user-facing docs: `docs/public/`, `site/`, `website/`, `apps/docs/`, `docs/` when it holds user guides rather than internal notes. If the project has none, ask where they should go (suggest `docs/public/`, or none) in the same message as the other install questions; if the answer is none, skip this area.
+Look for: user-facing docs: `docs/public/`, `site/`, `website/`, `apps/docs/`, `docs/` when it holds user guides rather than internal notes. If the project has none, ask where they should go (suggest `docs/public/`, or none) in the same message as the first map's other questions; if the answer is none, skip this area.
 
 # Public docs
 

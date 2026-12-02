@@ -13,7 +13,7 @@ Skills from [harrisonclewis/skills](https://github.com/harrisonclewis/skills) ho
 - You add a folder no rule's `paths` covers: add its glob to the closest rule, or create `.ai/rules/<area>.md`, then rebuild the index.
 - You move or rename a folder: update every glob that pointed at it.
 - The user states a lasting convention ("always…", "never…"): add it below the matching rule's managed block, in a few lines. If unsure it should last, propose it in your report instead.
-- Never edit a managed block (between the `harrisonclewis/skills` start and end comments); the install/update prompt replaces it.
+- Never edit a managed block (between the `harrisonclewis/skills` start and end comments); `map` replaces it.
 - The index is rebuilt from the `paths:` frontmatter of every `.ai/rules/*.md` and `.ai/rules/boost/*.md` file, sorted by file path, in exactly this format:
 
   ```markdown

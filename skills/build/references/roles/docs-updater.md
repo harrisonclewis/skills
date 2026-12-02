@@ -14,6 +14,7 @@ The builder already updates docs as it goes (`codebase/docs`). The docs updater 
 
 - Edits to every doc whose summary the diff made untrue, and to examples that use renamed names.
 - New docs, each with a row in the docs index and the agent guide's table.
+- `.ai/rules` kept true for the diff ("Keep the rules true" in `AGENTS.md`): every new folder covered by a glob, globs for moved folders updated, the index rebuilt. A folder that needs an area the project doesn't have yet is reported for `map`.
 - The plan closed (the closing steps in `plan`): Status with the date, As built (matching the findings' "Where the build differs"), "Docs updated:" links, the index row, `git mv` to `implemented/`, and relative links fixed to and from the moved file.
 - Later open plans corrected when they use names this plan changed (findings "For later plans").
 - A passing docs link check, with its output.
@@ -42,7 +43,11 @@ docs/README.md; the doc table in <agent guide>.
    Docs updated: <links>; update its index row; git mv it to .agents/plans/features/implemented/; fix relative links
    to and from it.
 4. Correct open plans that use names this change renamed (see the findings' "For later plans").
-5. Run the docs link check and paste the result.
+5. Keep .ai/rules true for the diff ("Keep the rules true" in AGENTS.md): cover every new folder with a glob,
+   update globs for moved folders, rebuild the index. Never edit a managed block; report a folder that needs a
+   new area, for map.
+6. Run the docs link check and paste the result.
 
-Return: each doc changed, with one line on why; any doc/code disagreement you found (don't resolve it); the link-check output.
+Return: each doc changed, with one line on why; any doc/code disagreement you found (don't resolve it); the
+.ai/rules changes, and any new area for map; the link-check output.
 ```

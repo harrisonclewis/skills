@@ -49,7 +49,7 @@ Issue files describe exploitable bugs in detail. If `.agents/audits/` isn't giti
 
 ## 3. Steps
 
-1. **Scope.** Read `.ai/rules/index.md`. If it's missing, stop: the audit needs the install prompt's area map. Narrow to the area or skill in `$ARGUMENTS`, if any. A scoped audit says it is partial.
+1. **Scope.** Read `.ai/rules/index.md`. If it's missing, stop and ask the user to run `map`: the audit needs its area map. Narrow to the area or skill in `$ARGUMENTS`, if any. A scoped audit says it is partial.
 2. **Previous audit.** Read the newest audit folder, if any, and match its issues by **fingerprint**, not number:
    - A confirmed issue whose code is unchanged carries forward (and is re-verified in step 7); if its code changed, check it again from scratch.
    - Its needs-validation issues and any deferred coverage are current work, not covered.
@@ -59,7 +59,7 @@ Issue files describe exploitable bugs in detail. If `.agents/audits/` isn't giti
 5. **Hunts.** Run the sweeps in [references/hunts.md](references/hunts.md): the obvious-things sweep always; business logic, feature abuse, chained weaknesses and the wildcard on a whole-project audit, or where they touch the scope.
 6. **Across the project.** Check:
    - The Always list in `AGENTS.md`'s managed block, across every area.
-   - Rules coverage: source folders no rule covers (an issue against the rules, fixed by adding a glob).
+   - Rules coverage: run `map --check`'s checks and report what they find as issues against the rules; the fix is running `map`.
    - Internal docs against the code (`codebase/docs`), and public docs against what users can do (`codebase/public-docs`), if the project has them.
    - Tests for the security boundaries the code has (`testing/security-tests`): a lock, quota or limit without its test is an issue.
 7. **Verify.** Give every Critical, High and Medium lead to a fresh reviewer that didn't find it, with only the claim, its evidence and the files, told to **try to disprove it** and return confirmed, needs validation or rejected. It never sees the finder's reasoning, the same rule as `build`'s blind review. Without sub-agents, re-read each one yourself, adversarially, and mark it "self-verified".
@@ -67,7 +67,7 @@ Issue files describe exploitable bugs in detail. If `.agents/audits/` isn't giti
 9. **Write** the issue files (numbered across the audit, each with its fingerprint) and the audit's `README.md`.
 10. **Write the plan** as `PLAN.md` in the audit folder, with the `plan` template. It needs no plans-index row; `/build <path to PLAN.md>` builds it, and its findings file and screenshots go beside it (`FINDINGS.md`, `screenshots/`):
     - **Skills:** every skill an issue names.
-    - **Phases**, each one reviewable commit, in this order: Critical and High; Medium security; Medium correctness and data; UI, copy and accessibility; tests, docs and rules coverage. Split a phase that would touch more than one area heavily. Each phase links its issue files.
+    - **Phases**, each one reviewable commit, in this order: Critical and High; Medium security; Medium correctness and data; UI, copy and accessibility; tests, docs and rules coverage (that phase tells the user to run `map`, never edits globs). Split a phase that would touch more than one area heavily. Each phase links its issue files.
     - **Checks for you:** each needs-validation issue's check, so the owner can settle it.
     - **Decisions:** every Your call, with your recommendation (fix it, or accept the deviation and record it).
 11. **Report** to the user: counts by severity, the five issues that matter most, what drifted since the last audit, what the coverage table left deferred or blocked, the checks and Decisions waiting for them, and the audit and plan paths. Without `--fix`, stop here.

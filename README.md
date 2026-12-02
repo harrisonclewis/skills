@@ -2,7 +2,7 @@
 
 Production-ready skills for building beautiful user interfaces and secure web applications, with any coding agent.
 
-Install once, and your agents pick up the right guidance whenever they touch an area of your project: the migration rules when they edit a migration, the enumeration rules when they build a sign-up flow, the accessibility and copy rules when they change a page. Agents keep that routing current as the project grows, including the conventions you state. It works in any stack, with Claude Code, Codex, OpenCode and any agent that reads `AGENTS.md`.
+Install once, and your agents pick up the right guidance whenever they touch an area of your project: the migration rules when they edit a migration, the enumeration rules when they build a sign-up flow, the accessibility and copy rules when they change a page. Agents keep that routing current as the project grows, including the conventions you state, and `/map` repairs whatever they miss. It works in any stack, with Claude Code, Codex, OpenCode and any agent that reads `AGENTS.md`.
 
 ## Install or update
 
@@ -11,15 +11,13 @@ Paste this into your coding agent from the root of a project. The same prompt in
 ```text
 Install or update the skills and rules from https://github.com/harrisonclewis/skills in this project. Don't commit anything.
 
-1. Shallow-clone the repo to a temp folder. Read rules/base.md and rules/areas.md, and note the clone's commit SHA as the version.
-2. Map this project's folders to the areas in rules/areas.md, following its "How to map" section. Check whether these skills are also installed another way (a skills-lock.json from `npx skills`, the Claude Code `skills` plugin per `claude plugin list`, or symlinks into another checkout).
-   - Update (.ai/skills.json exists): reuse its agents and scope. If the map differs from the existing .ai/rules, or another install method turned up, show me and wait for my OK.
-   - First install: ask me once, in one message: which coding agents I use (always offer Claude Code, Codex and OpenCode, plus any other agent you find installed on this machine), whether skills go in this project or my home folder, whether the map (area, globs, skills) is right, and whether to switch from any other install method you found. Wait for my answers.
-3. Copy each skills/<name>/ folder into each chosen agent's skills folder: Claude Code .claude/skills, Codex and OpenCode .agents/skills (home: ~/.claude/skills, ~/.agents/skills). For any other agent, use its documented skills folder, or ask me if you can't find one. Where a skill is a symlink into another of those folders, keep the link. On update, replace the folders and remove the ones .ai/skills.json lists that no longer exist upstream. Never touch other skills.
-4. Write each .ai/rules/<area>.md as rules/areas.md describes, and rebuild .ai/rules/index.md in the format rules/base.md gives.
-5. Put rules/base.md in AGENTS.md between <!-- harrisonclewis/skills:start --> and <!-- harrisonclewis/skills:end -->, replacing that block if it exists and appending it if not. Never change text outside the markers; if that text covers the same ground (its own skills list or routing), point it out in the report. If I use Claude Code: when CLAUDE.md is missing, create it containing @AGENTS.md; when it exists without importing @AGENTS.md, put the same block in it. Also link .claude/rules/ai-rules to ../../.ai/rules (relative symlink) so Claude Code loads each rule when it touches a matching file; skip this where symlinks aren't possible.
-6. Write .ai/skills.json, e.g. {"source": "harrisonclewis/skills", "version": "<commit SHA>", "agents": ["claude-code", "codex", "opencode"], "scope": "project", "skills": ["accounts", "..."]}, keeping any other keys already there. Delete the temp clone.
-7. Report every file created or changed, and warn me about any that git ignores here (teammates won't get them). On update, also list the skills and areas added, removed or changed compared with what was installed. On a first install, end by suggesting I run /audit.
+1. Shallow-clone the repo to a temp folder and note the clone's commit SHA as the version. Check whether these skills are also installed another way (a skills-lock.json from `npx skills`, the Claude Code `skills` plugin per `claude plugin list`, or symlinks into another checkout).
+   - Update (.ai/skills.json exists): reuse its agents and scope. If another install method turned up, show me and wait for my OK.
+   - First install: ask me once, in one message: which coding agents I use (always offer Claude Code, Codex and OpenCode, plus any other agent you find installed on this machine), whether skills go in this project or my home folder, and whether to switch from any other install method you found. Wait for my answers.
+2. Copy each skills/<name>/ folder into each chosen agent's skills folder: Claude Code .claude/skills, Codex and OpenCode .agents/skills (home: ~/.claude/skills, ~/.agents/skills). For any other agent, use its documented skills folder, or ask me if you can't find one. Where a skill is a symlink into another of those folders, keep the link. On update, replace the folders and remove the ones .ai/skills.json lists that no longer exist upstream. Never touch other skills.
+3. Write .ai/skills.json, e.g. {"source": "harrisonclewis/skills", "version": "<commit SHA>", "agents": ["claude-code", "codex", "opencode"], "scope": "project", "skills": ["accounts", "..."]}, keeping any other keys already there.
+4. Follow skills/map/SKILL.md from the clone to map this project, then delete the clone.
+5. Report every file created or changed, and warn me about any that git ignores here (teammates won't get them). On update, also list the skills and areas added, removed or changed compared with what was installed. On a first install, end by suggesting I run /audit.
 ```
 
 ## Audit your app
@@ -132,6 +130,7 @@ Structure, checks, the dev loop, CI, docs and working on a shared machine.
 
 You run these; agents never load them on their own (`/build`, or in an agent without slash commands, "run the build skill").
 
+- [**map**](skills/map/SKILL.md): Maps project **folders** to **rule files**: writes `.ai/rules/`, its **index**, the `AGENTS.md` block and the Claude Code wiring, and repairs drift; **`--check`** reports without writing.
 - [**audit**](skills/audit/SKILL.md): Checks an existing app **against the installed skills**: **one issue file per gap** with evidence, a **drift comparison**, a **phased fix plan**, and **`--fix`** to build it unattended.
 - [**triage**](skills/triage/SKILL.md): Turns **raw notes** into routed work: a **notes batch**, a **plan** or a **question**.
 - [**plan**](skills/plan/SKILL.md): Writes a **plan** with **decisions and recommendations**, and queues it in the **plans index**.
