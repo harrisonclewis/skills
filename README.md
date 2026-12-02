@@ -1,33 +1,74 @@
 # skills
 
-Production-ready skills for building beautiful user interfaces and secure web applications, with any coding agent.
+The only skills library you need for building production-ready web apps: beautiful interfaces, secure backends, any coding agent.
 
 Install once, and your agents pick up the right guidance whenever they touch an area of your project: the migration rules when they edit a migration, the enumeration rules when they build a sign-up flow, the accessibility and copy rules when they change a page. Agents keep that routing current as the project grows, including the conventions you state, and `/map` repairs whatever they miss. It works in any stack, with Claude Code, Codex, OpenCode and any agent that reads `AGENTS.md`.
 
 ## Install or update
 
-Paste this into your coding agent from the root of a project. The same prompt installs the first time and updates after that.
+Paste this into your coding agent from the root of a project. It installs the first time and updates after that; from then on, `/update-skills` runs the same procedure.
 
 ```text
-Install or update the skills and rules from https://github.com/harrisonclewis/skills in this project. Don't commit anything.
+Install or update the skills and rules from https://github.com/harrisonclewis/skills in this project: shallow-clone it to a temp folder and follow skills/update-skills/SKILL.md from the clone. Don't commit anything.
+```
 
-1. Shallow-clone the repo to a temp folder and note the clone's commit SHA as the version. Check whether these skills are also installed another way (a skills-lock.json from `npx skills`, the Claude Code `skills` plugin per `claude plugin list`, or symlinks into another checkout).
-   - Update (.ai/skills.json exists): reuse its agents and scope. If another install method turned up, show me and wait for my OK.
-   - First install: ask me once, in one message: which coding agents I use (always offer Claude Code, Codex and OpenCode, plus any other agent you find installed on this machine), whether skills go in this project or my home folder, and whether to switch from any other install method you found. Wait for my answers.
-2. Copy each skills/<name>/ folder into each chosen agent's skills folder: Claude Code .claude/skills, Codex and OpenCode .agents/skills (home: ~/.claude/skills, ~/.agents/skills). For any other agent, use its documented skills folder, or ask me if you can't find one. Where a skill is a symlink into another of those folders, keep the link. On update, replace the folders and remove the ones .ai/skills.json lists that no longer exist upstream. Never touch other skills.
-3. Write .ai/skills.json, e.g. {"source": "harrisonclewis/skills", "version": "<commit SHA>", "agents": ["claude-code", "codex", "opencode"], "scope": "project", "skills": ["accounts", "..."]}, keeping any other keys already there.
-4. Follow skills/map/SKILL.md from the clone to map this project, then delete the clone.
-5. Report every file created or changed, and warn me about any that git ignores here (teammates won't get them). On update, also list the skills and areas added, removed or changed compared with what was installed. On a first install, end by suggesting I run /audit.
+## Workflow
+
+Optional. Chatting with your coding agent is enough: `.ai/rules/` loads the right skills and rules for whatever it touches. If you like to work in a more structured way, these commands give each kind of work its own loop.
+
+```mermaid
+flowchart LR
+    subgraph setup["Set up, once"]
+        direction TB
+        install["Install<br>copies the skills, runs /map"] --> firstAudit["/audit<br>gaps in the code you already have"]
+    end
+
+    subgraph change["Every change"]
+        direction TB
+        idea(["Notes, an idea or a bug"])
+        idea -- "small" --> ask["Chat with your agent<br>.ai/rules loads the right skills"]
+        idea -- "bug" --> fix["/fix<br>failing test first, then the root cause"]
+        idea -- "bigger" --> triage["/triage<br>sorts notes into work"]
+        triage --> plan["/plan<br>you confirm the decisions"]
+        plan --> build["/build<br>or /overnight for the whole queue"]
+        build -. "UI change" .-> verify["/ui-verify<br>every state, phone and desktop"]
+        verify -.-> check
+        build --> check["/audit --changes<br>quick audit of what changed"]
+        ask --> check
+        fix --> check
+        check --> ship["/ship<br>commit; push and PR with your OK"]
+        ship -- "next change" --> idea
+    end
+
+    subgraph later["Over time"]
+        direction TB
+        subgraph upkeep["Keep it current, every few weeks"]
+            direction TB
+            update["/update-skills<br>latest skills and conventions"] --> remap["/map<br>rules back in sync"]
+            remap --> audit["/audit<br>before a release, after a large merge<br>its fix plan goes to /build"]
+            audit --> release["/release"]
+        end
+        subgraph breaks["When something breaks"]
+            direction TB
+            incident["/incident<br>live attack, leak or outage<br>follow-up fixes go to /plan"]
+        end
+        upkeep ~~~ breaks
+    end
+
+    setup -- "fix plan" --> change
+    change ~~~ later
 ```
 
 ## Audit your app
 
-Run an audit after installing into an existing app, and again later to catch drift. It checks your code against the skills, hunts for security and logic bugs, and writes each verified issue with a phased fix plan to `.agents/audits/<date>/`.
+Run an audit after installing into an existing app, and again later to catch drift. It checks your code against the skills, hunts for security and logic bugs, and writes each verified issue with a phased fix plan to `.agents/audits/<date>/`. Before you ship a change, `/audit --changes` runs a quick audit of just that change.
 
 ```text
-/audit           audit the project and write a fix plan
-/audit http      audit one area or skill
-/audit --fix     audit, then build the fixes (never pushes)
+/audit                  audit the project and write a fix plan
+/audit http             audit one area or skill
+/audit --fix            audit, then build the fixes (never pushes)
+/audit --changes        quick audit of what isn't on your default branch yet
+/audit --changes HEAD   quick audit of uncommitted changes only
 ```
 
 ## Skills
@@ -130,8 +171,10 @@ Structure, checks, the dev loop, CI, docs and working on a shared machine.
 
 You run these; agents never load them on their own (`/build`, or in an agent without slash commands, "run the build skill").
 
+- [**update-skills**](skills/update-skills/SKILL.md): Installs or updates the **skills and rules** from the repository: **agents and scope**, your **`.ai/skills.json`**, the **`map`** run, and a report of every file changed.
 - [**map**](skills/map/SKILL.md): Maps project **folders** to **rule files**: writes `.ai/rules/`, its **index**, the `AGENTS.md` block and the Claude Code wiring, and repairs drift; **`--check`** reports without writing.
-- [**audit**](skills/audit/SKILL.md): Checks an existing app **against the installed skills**: **one issue file per gap** with evidence, a **drift comparison**, a **phased fix plan**, and **`--fix`** to build it unattended.
+- [**audit**](skills/audit/SKILL.md): Checks an existing app **against the installed skills**: **one issue file per gap** with evidence, a **drift comparison**, a **phased fix plan**, **`--changes`** for a quick audit of what you're about to ship, and **`--fix`** to build the fixes unattended.
+- [**fix**](skills/fix/SKILL.md): Fixes **one bug**: a **failing test first**, the **root cause**, a **sibling sweep**, a **regression test**, and a hand-off to `plan` or a **security review** when the fix grows.
 - [**triage**](skills/triage/SKILL.md): Turns **raw notes** into routed work: a **notes batch**, a **plan** or a **question**.
 - [**plan**](skills/plan/SKILL.md): Writes a **plan** with **decisions and recommendations**, and queues it in the **plans index**.
 - [**build**](skills/build/SKILL.md): Builds one plan through the loop: **builder**, **diff check**, **blind security review**, **fixes**, **docs** and a **findings file**.

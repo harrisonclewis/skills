@@ -1,6 +1,6 @@
 ---
 name: map
-description: Run when the user asks to map the project's rules, after an install or update, or to repair drift. Covers .ai/rules areas and index, the AGENTS.md block, Claude Code wiring and --check.
+description: Run when the user asks to map the project's rules, after update-skills, or to repair drift. Covers .ai/rules areas and index, the AGENTS.md block, Claude Code wiring and --check.
 argument-hint: "[--check]"
 disable-model-invocation: true
 ---
@@ -15,7 +15,7 @@ Writes the project side of the skills: the area rules in `.ai/rules/`, their ind
 
 ## When to use
 
-- The install or update prompt just copied the skills (the first map).
+- `update-skills` just copied the skills (the first map).
 - An update changed an area, or added, removed or renamed a skill or reference.
 - An agent finds `.ai/rules` untrue: a new folder with no glob, a folder that moved, a block from an older version.
 
@@ -29,9 +29,9 @@ Writes the project side of the skills: the area rules in `.ai/rules/`, their ind
 ## 1. Rules
 
 1. **Never commit**, and never write outside `.ai/rules/`, the managed blocks and the wiring in section 2.
-2. **`.ai/skills.json` decides agents, scope and installed skills.** Read it first; without it, stop and say to run the install prompt.
+2. **`.ai/skills.json` decides agents, scope and installed skills.** Read it first; without it, stop and say to run `update-skills`.
 3. **Never change text outside our markers** in `AGENTS.md`, `CLAUDE.md` or a rule file. Project notes are the project's; keep them byte for byte.
-4. **Never drop a glob the project added**, In a rule file without our markers (Boost or the project wrote it), change only its `paths:` (merge the globs) and add our block below the frontmatter.
+4. **Never drop a glob the project added.** In a rule file without our markers (Boost or the project wrote it), change only its `paths:` (merge the globs) and add our block below the frontmatter.
 5. **Never write a lasting convention yourself.** Propose it in the report; a person records it below the matching rule's managed block.
 6. **`--check` writes nothing**, including mechanical fixes.
 

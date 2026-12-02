@@ -1,6 +1,6 @@
 # The audit folder
 
-Read when writing an audit's `README.md`, an issue file, the coverage table or the drift section, or briefing a reviewer or verifier.
+Read when writing an audit's `README.md` (whole, area or `--changes`), an issue file, the coverage table or the drift section, or briefing a reviewer or verifier.
 
 ```
 .agents/audits/<YYYY-MM-DD>/
@@ -15,6 +15,8 @@ Read when writing an audit's `README.md`, an issue file, the coverage table or t
 ```
 
 The issues are the evidence; `PLAN.md` is what gets built. Keep them apart so the plan stays readable and each issue can be long.
+
+A `--changes` audit writes `.agents/audits/<YYYY-MM-DD>-changes/` (`-changes-2`… for repeats): the same `README.md` and `issues/`, no `PLAN.md`.
 
 ## README.md
 
@@ -75,6 +77,16 @@ Coverage critic: <what it found and what was done with it>, or "not run (scoped 
 | --- | --- | --- |
 | `http/export-missing-tenant` | Export reads another tenant's rows | `ExportQuery` joins through membership (`internal/store/export.go:31`) |
 ```
+
+## A `--changes` audit
+
+The same README and issue files, with three differences:
+
+- The header drops the previous-audit and plan links, and `Source:` becomes `Base: <ref> (<sha>), <n> changed files (<clean | uncommitted>)`.
+- Coverage holds one row per area or reference the changed files route to, plus the obvious-things sweep; there is no drift section and no coverage critic.
+- A **Seen outside the change** list follows Issues: pre-existing leads near the change, one line each with `file:line`, named as work for a full audit rather than issues.
+
+Issue files are unchanged, except that only a finding on the changed lines or what they newly expose is an issue.
 
 ## An issue file
 

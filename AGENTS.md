@@ -4,7 +4,7 @@ This file is the single source of guidance for coding agents working in this rep
 
 ## What this repository is
 
-A collection of agent skills for building production web apps, plus the per-project rules that tell agents which skills to load; the `map` command writes those rules. Users install and update both through the prompt in `README.md`, which reads from the default branch on GitHub and records the commit SHA it installed in each project's `.ai/skills.json`. It is documentation, with no build, lint or test tooling.
+A collection of agent skills for building production web apps, plus the per-project rules that tell agents which skills to load; the `map` command writes those rules. Users install and update both through `update-skills`, which the `README.md` prompt runs from a fresh clone of the default branch on GitHub, and which records the commit SHA it installed in each project's `.ai/skills.json`. It is documentation, with no build, lint or test tooling.
 
 `opencode.json` registers `skills/` so opencode loads the collection while this repository is open.
 
@@ -14,7 +14,7 @@ Skills live in `skills/<name>/`, one folder deep, with `SKILL.md` as the entry p
 
 - **Groups** (`backend`, `accounts`, `security`, `production`, `frontend`, `design`, `testing`, `codebase`): a short `SKILL.md` (a References table and an Always list) plus one file per job in `references/<reference>.md`. A reference's own supporting files go in `references/<reference>/`. Each reference starts with its `# Title` and a "Read when …" line, and keeps its own numbered rules and Pre-merge checklist.
 - **Standalone skills** (`ai-features`): a single job too distinct to group.
-- **Commands** (`map`, `audit`, `plan`, `build`, `overnight`, `ship`, `release`, `triage`, `rename`, `incident`, `ui-verify`): `disable-model-invocation: true`; the user runs them.
+- **Commands** (`update-skills`, `map`, `audit`, `fix`, `plan`, `build`, `overnight`, `ship`, `release`, `triage`, `rename`, `incident`, `ui-verify`): `disable-model-invocation: true`; the user runs them.
 
 Conventions:
 
