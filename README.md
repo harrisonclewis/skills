@@ -4,7 +4,7 @@ Production-ready skills for building beautiful user interfaces and secure web ap
 
 Install once, and your agents pick up the right guidance whenever they touch an area of your project: the migration rules when they edit a migration, the enumeration rules when they build a sign-up flow, the accessibility and copy rules when they change a page. It works in any stack, with Claude Code, Codex, OpenCode and any agent that reads `AGENTS.md`.
 
-`.ai/rules/` maps your project's folders to the skills that apply there, with the must-follow rules for each area, and every agent reads it before planning or editing. Agents keep it current as they work: they cover new folders, update moved ones, and record the conventions you state.
+Rules written into your project tell every agent which skills apply to which folders, so the right guidance loads before it plans or edits. Agents keep those rules current as the project grows, including the conventions you state.
 
 ## Install or update
 
@@ -20,16 +20,9 @@ Install or update the skills and rules from https://github.com/harrisonclewis/sk
 3. Copy each skills/<name>/ folder into each chosen agent's skills folder: Claude Code .claude/skills, Codex and OpenCode .agents/skills (home: ~/.claude/skills, ~/.agents/skills). For any other agent, use its documented skills folder, or ask me if you can't find one. Where a skill is a symlink into another of those folders, keep the link. On update, replace the folders and remove the ones .ai/skills.json lists that no longer exist upstream. Never touch other skills.
 4. Write each .ai/rules/<area>.md as rules/areas.md describes, and rebuild .ai/rules/index.md in the format rules/base.md gives.
 5. Put rules/base.md in AGENTS.md between <!-- harrisonclewis/skills:start --> and <!-- harrisonclewis/skills:end -->, replacing that block if it exists and appending it if not. Never change text outside the markers; if that text covers the same ground (its own skills list or routing), point it out in the report. If I use Claude Code: when CLAUDE.md is missing, create it containing @AGENTS.md; when it exists without importing @AGENTS.md, put the same block in it. Also link .claude/rules/ai-rules to ../../.ai/rules (relative symlink) so Claude Code loads each rule when it touches a matching file; skip this where symlinks aren't possible.
-6. Write .ai/skills.json, e.g. {"source": "harrisonclewis/skills", "version": "<commit SHA>", "agents": ["claude-code", "codex", "opencode"], "scope": "project", "skills": ["accessibility", "..."]}, keeping any other keys already there. Delete the temp clone.
+6. Write .ai/skills.json, e.g. {"source": "harrisonclewis/skills", "version": "<commit SHA>", "agents": ["claude-code", "codex", "opencode"], "scope": "project", "skills": ["accounts", "..."]}, keeping any other keys already there. Delete the temp clone.
 7. Report every file created or changed, and warn me about any that git ignores here (teammates won't get them). On update, also list the skills and areas added, removed or changed compared with what was installed. On a first install, end by suggesting I run /audit.
 ```
-
-### What the prompt writes
-
-- **Skills** into each agent's skills folder.
-- **`.ai/rules/<area>.md`**: which skills to load for which folders, plus a few must-follow rules. Text below the managed block is your project's own, and agents add to it when you state a convention. The format matches Laravel Boost's `.ai/rules/`, so both share the folder.
-- **A managed block in `AGENTS.md`** (and a `.claude/rules` link for Claude Code) telling every agent to read `.ai/rules/index.md` and load the matching skills before planning or editing, and to keep the rules current as folders change.
-- **`.ai/skills.json`**, recording what's installed so the next run updates instead of asking again.
 
 ## Audit your app
 
