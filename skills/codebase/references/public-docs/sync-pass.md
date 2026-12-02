@@ -1,6 +1,6 @@
-# The `/public-docs` sync pass
+# The `/docs public` sync pass
 
-Read when running `/public-docs`, or when the user asks whether the public docs still match the app.
+Read when running `/docs public`, or when the user asks whether the public docs still match the app.
 
 The pass compares what the app lets users do with what the public docs say, then fixes the gap. The app is the source of truth; docs never invent a feature to fill a hole.
 

@@ -10,7 +10,7 @@ The app's user-facing documentation — getting started, task guides, concepts, 
 
 - Any change users can see: UI, behaviour, an API shape, a limit they hit, an error message they read.
 - Writing a getting-started page, task guide, concept, API reference or release note.
-- The user runs `/public-docs` to bring the docs up to date with the app.
+- The user runs `/docs public` to bring the docs up to date with the app.
 - Reviewing a public page before merge.
 
 ## References
@@ -18,7 +18,7 @@ The app's user-facing documentation — getting started, task guides, concepts, 
 | File | Read when |
 | --- | --- |
 | [public-docs/page-template.md](public-docs/page-template.md) | Writing or restructuring any public page: frontmatter, nav entry, page types |
-| [public-docs/sync-pass.md](public-docs/sync-pass.md) | Running `/public-docs`: inventorying features, comparing, reporting and fixing |
+| [public-docs/sync-pass.md](public-docs/sync-pass.md) | Running `/docs public`: inventorying features, comparing, reporting and fixing |
 
 ## 1. Where public docs live
 
@@ -59,9 +59,9 @@ When a limit or error is user-facing, describe what the user experiences ("you c
 - Prefer a short page that answers one question. Split a page when it grows two goals.
 - Numbers, dates and plurals follow `design/ux-copy`; API examples are copy-pasteable and use the shapes in `backend/api`.
 
-## The `/public-docs` run
+## The `/docs public` run
 
-Run as `/public-docs` on demand; the full checklist is [public-docs/sync-pass.md](public-docs/sync-pass.md).
+Run as `/docs public` on demand; the full checklist is [public-docs/sync-pass.md](public-docs/sync-pass.md).
 
 1. **Inventory what users can do**: routes and pages in the app, and the API's public endpoints and errors. That list is the source of truth; docs never invent beyond it.
 2. **Compare** it with the pages: **missing** (a shipped feature with no page), **stale** (a page describing behaviour that changed), **leaked** (internals from section 4).

@@ -19,6 +19,7 @@ What the names *are* is owned by `backend/naming`; where code *lives* by `codeba
 | File | Read when |
 | --- | --- |
 | [docs/docs-folder.md](docs/docs-folder.md) | Setting up `docs/`, adding a doc, or unsure what a doc should contain |
+| [docs/sync-pass.md](docs/sync-pass.md) | Running `/docs` or `/docs internal`: inventorying areas, comparing, reporting and fixing |
 
 ## 1. Read the docs before changing an area
 

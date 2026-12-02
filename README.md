@@ -20,7 +20,8 @@ Optional. Chatting with your coding agent is enough: `.ai/rules/` loads the righ
 flowchart LR
     subgraph setup["Set up, once"]
         direction TB
-        install["Install<br>copies the skills, runs /map"] --> firstAudit["/audit<br>gaps in the code you already have"]
+        install["Install<br>copies the skills, runs /map"] --> setupDocs["/docs<br>sets up internal and public docs"]
+        setupDocs --> firstAudit["/audit<br>gaps in the code you already have"]
     end
 
     subgraph change["Every change"]
@@ -45,7 +46,8 @@ flowchart LR
         subgraph upkeep["Keep it current, every few weeks"]
             direction TB
             update["/update-skills<br>latest skills and conventions"] --> remap["/map<br>rules back in sync"]
-            remap --> audit["/audit<br>before a release, after a large merge<br>its fix plan goes to /build"]
+            remap --> syncDocs["/docs<br>docs match the app again"]
+            syncDocs --> audit["/audit<br>before a release, after a large merge<br>its fix plan goes to /build"]
             audit --> release["/release"]
         end
         subgraph breaks["When something breaks"]
@@ -174,6 +176,7 @@ You run these; agents never load them on their own (`/build`, or in an agent wit
 - [**update-skills**](skills/update-skills/SKILL.md): Installs or updates the **skills and rules** from the repository: **agents and scope**, your **`.ai/skills.json`**, the **`map`** run, and a report of every file changed.
 - [**map**](skills/map/SKILL.md): Maps project **folders** to **rule files**: writes `.ai/rules/`, its **index**, the `AGENTS.md` block and the Claude Code wiring, and repairs drift; **`--check`** reports without writing.
 - [**audit**](skills/audit/SKILL.md): Checks an existing app **against the installed skills**: **one issue file per gap** with evidence, a **drift comparison**, a **phased fix plan**, **`--changes`** for a quick audit of what you're about to ship, and **`--fix`** to build the fixes unattended.
+- [**docs**](skills/docs/SKILL.md): Sets up and syncs your **internal** and **public docs**: a **report of stale, missing and leaked pages** before any edit, and **nothing invented**; **`--check`** reports only.
 - [**fix**](skills/fix/SKILL.md): Fixes **one bug**: a **failing test first**, the **root cause**, a **sibling sweep**, a **regression test**, and a hand-off to `plan` or a **security review** when the fix grows.
 - [**triage**](skills/triage/SKILL.md): Turns **raw notes** into routed work: a **notes batch**, a **plan** or a **question**.
 - [**plan**](skills/plan/SKILL.md): Writes a **plan** with **decisions and recommendations**, and queues it in the **plans index**.

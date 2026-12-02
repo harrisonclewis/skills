@@ -14,7 +14,7 @@ Skills live in `skills/<name>/`, one folder deep, with `SKILL.md` as the entry p
 
 - **Groups** (`backend`, `accounts`, `security`, `production`, `frontend`, `design`, `testing`, `codebase`): a short `SKILL.md` (a References table and an Always list) plus one file per job in `references/<reference>.md`. A reference's own supporting files go in `references/<reference>/`. Each reference starts with its `# Title` and a "Read when …" line, and keeps its own numbered rules and Pre-merge checklist.
 - **Standalone skills** (`ai-features`): a single job too distinct to group.
-- **Commands** (`update-skills`, `map`, `audit`, `fix`, `plan`, `build`, `overnight`, `ship`, `release`, `triage`, `rename`, `incident`, `ui-verify`): `disable-model-invocation: true`; the user runs them.
+- **Commands** (`update-skills`, `map`, `docs`, `audit`, `fix`, `plan`, `build`, `overnight`, `ship`, `release`, `triage`, `rename`, `incident`, `ui-verify`): `disable-model-invocation: true`; the user runs them.
 
 Conventions:
 
