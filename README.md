@@ -16,6 +16,8 @@ Install or update the skills and rules from https://github.com/harrisonclewis/sk
 
 Optional. Chatting with your coding agent is enough: `.ai/rules/` loads the right skills and rules for whatever it touches. If you like to work in a more structured way, these commands give each kind of work its own loop.
 
+[View workflow as PNG](./workflow.png)
+
 ```mermaid
 flowchart LR
     subgraph setup["Set up, once"]
@@ -36,8 +38,8 @@ flowchart LR
         verify -.-> check
         build --> check["/audit --changes<br>quick audit of what changed"]
         ask --> check
-        realign["/realign<br>back onto the rules"]
-        ask -. "the agent drifts" .-> realign
+        realign["/realign<br>Re-read project rules, check the work, and fix what was missed"]
+        ask -. "Long session or missed rules" .-> realign
         realign -.-> check
         fix --> check
         check --> ship["/ship<br>commit; push and PR with your OK"]
