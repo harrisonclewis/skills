@@ -36,6 +36,9 @@ flowchart LR
         verify -.-> check
         build --> check["/audit --changes<br>quick audit of what changed"]
         ask --> check
+        realign["/realign<br>back onto the rules"]
+        ask -. "the agent drifts" .-> realign
+        realign -.-> check
         fix --> check
         check --> ship["/ship<br>commit; push and PR with your OK"]
         ship -- "next change" --> idea
@@ -178,6 +181,7 @@ You run these; agents never load them on their own (`/build`, or in an agent wit
 - [**audit**](skills/audit/SKILL.md): Checks an existing app **against the installed skills**: **one issue file per gap** with evidence, a **drift comparison**, a **phased fix plan**, **`--changes`** for a quick audit of what you're about to ship, and **`--fix`** to build the fixes unattended.
 - [**docs**](skills/docs/SKILL.md): Sets up and syncs your **internal** and **public docs**: a **report of stale, missing and leaked pages** before any edit, and **nothing invented**; **`--check`** reports only.
 - [**fix**](skills/fix/SKILL.md): Fixes **one bug**: a **failing test first**, the **root cause**, a **sibling sweep**, a **regression test**, and a hand-off to `plan` or a **security review** when the fix grows.
+- [**realign**](skills/realign/SKILL.md): Puts a drifted session **back on the rules**: re-reads them from disk, checks the change, fixes what was missed, and ends with the **rules in force**; **`--check`** reports only, **`--skip-code`** skips the code checks.
 - [**triage**](skills/triage/SKILL.md): Turns **raw notes** into routed work: a **notes batch**, a **plan** or a **question**.
 - [**plan**](skills/plan/SKILL.md): Writes a **plan** with **decisions and recommendations**, and queues it in the **plans index**.
 - [**build**](skills/build/SKILL.md): Builds one plan through the loop: **builder**, **diff check**, **blind security review**, **fixes**, **docs** and a **findings file**.
