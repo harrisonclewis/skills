@@ -4,7 +4,7 @@ Read when writing a migration, query, transaction, lock, factory or seeder.
 
 Rules for the data layer and the schema. SQL examples use PostgreSQL syntax because it's the usual choice; the rules apply to any relational database (translate `FOR UPDATE SKIP LOCKED`, advisory locks, `RETURNING` and `timestamptz` to your engine's equivalents, and if one is missing, write down what replaces it).
 
-Endpoints and error/status shapes are `backend/api`; the list pager is `backend/api-lists`; audit events go through `backend/domain-events`; data-map and retention policy are `security/privacy`; test layout is `testing/strategy`; table and column naming is `backend/naming`.
+Endpoints and error/status shapes are `backend/api`; the list pager is `backend/api-lists`; audit events go through `backend/domain-events`; data-map and retention policy are `security/privacy`; test layout is `testing/strategy`; table and column naming is `codebase/naming`.
 
 ## When to use
 

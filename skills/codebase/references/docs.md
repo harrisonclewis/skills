@@ -4,7 +4,7 @@ Read before changing an area, or when adding a doc or plan or a doc and the code
 
 A codebase stays consistent only if its rules are **written down** (docs) and **changed deliberately** (plans and recorded decisions). Every rule here exists because the alternative — conventions held in someone's head — decays with every change, and a stale doc or a guessed decision gets copied by the next person (or agent) who reads it.
 
-What the names *are* is owned by `backend/naming`; where code *lives* by `codebase/structure`; whether the rules hold is `codebase/convention-checks`'s. This skill owns the written record.
+What the names *are* is owned by `codebase/naming`; where code *lives* by `codebase/structure`; whether the rules hold is `codebase/convention-checks`'s. This skill owns the written record.
 
 ## When to use
 

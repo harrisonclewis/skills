@@ -2,7 +2,7 @@
 
 Read when building invitations, invitation links or a block-this-address flow.
 
-Inviting must answer the same for a registered, an unregistered and a blocked address; the tenant's own members list is the only place the inviter learns a fact. A block must never be observable to the person who triggered the mail. The principle is in `accounts/enumeration`; account deletion is `accounts/account-changes`; link tokens and their storage are `accounts/tokens`; mail delivery and the block-list check are `production/email`; role rules are `security/authorisation`; names are `backend/naming`.
+Inviting must answer the same for a registered, an unregistered and a blocked address; the tenant's own members list is the only place the inviter learns a fact. A block must never be observable to the person who triggered the mail. The principle is in `accounts/enumeration`; account deletion is `accounts/account-changes`; link tokens and their storage are `accounts/tokens`; mail delivery and the block-list check are `production/email`; role rules are `security/authorisation`; names are `codebase/naming`.
 
 ## When to use
 

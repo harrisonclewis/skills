@@ -4,7 +4,7 @@ Skills from [harrisonclewis/skills](https://github.com/harrisonclewis/skills) ho
 
 ### Before planning or editing
 
-1. Open `.ai/rules/index.md`, read every rule file whose globs cover the files in scope, and load everything those rules name. `backend/database` means: load the `backend` skill and read its `references/database.md` in full. A task that spans areas loads each area's. Creating, moving or splitting a file also reads `codebase/structure`.
+1. Open `.ai/rules/index.md`, read every rule file whose globs cover the files in scope, and load everything those rules name. `backend/database` means: load the `backend` skill and read its `references/database.md` in full. A task that spans areas loads each area's. Creating, moving or splitting a file also reads `codebase/structure`. A reference to a skill that isn't installed doesn't apply to this project and is skipped.
 2. A rule's text below its managed block is this project's own convention and wins over a managed block and a skill's default. Between two rules, the narrower glob wins. When they conflict, follow the winner and say so.
 3. Name the skills and references you loaded in your final report.
 

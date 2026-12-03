@@ -4,7 +4,7 @@ Read when building sign-up, the code page, resend, email verification or policy 
 
 **No account exists until a code sent to the inbox is typed back, and every step before that looks the same for a new, taken, blocked or suspended address.** Sign-up is the last place an app would otherwise say "this email is registered"; verification closes it. The principle behind every rule here is in `accounts/enumeration`.
 
-Rate-limit mechanics are `security/rate-limits`; code and token storage is `accounts/tokens`; mail templates and delivery are `production/email`; route and event names are `backend/naming`; the status codes and error bodies are `backend/api`.
+Rate-limit mechanics are `security/rate-limits`; code and token storage is `accounts/tokens`; mail templates and delivery are `production/email`; route and event names are `codebase/naming`; the status codes and error bodies are `backend/api`.
 
 ## When to use
 

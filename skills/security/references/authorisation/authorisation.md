@@ -1,6 +1,6 @@
 # Authorisation
 
-Read with `SKILL.md` section 7. Permission names follow `backend/naming` (`<resource>.<action>`, e.g. `project.store`, `tenant.member.destroy`).
+Read with `SKILL.md` section 7. Permission names follow `codebase/naming` (`<resource>.<action>`, e.g. `project.store`, `tenant.member.destroy`).
 
 ## The model
 

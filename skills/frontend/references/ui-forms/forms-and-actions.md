@@ -142,7 +142,7 @@ The collapsed section at the bottom of settings (table above):
 
 ### Delete is never a page
 
-Delete is a confirmation dialog opened from a ⋯ menu item or a danger zone row, calling the client's `destroy`. There is no `/projects/{id}/delete` page (see `backend/naming`). After deleting from the record's own page, navigate to its list. Deleting into a trash is not this dialog: it acts at once with Undo on the toast.
+Delete is a confirmation dialog opened from a ⋯ menu item or a danger zone row, calling the client's `destroy`. There is no `/projects/{id}/delete` page (see `codebase/naming`). After deleting from the record's own page, navigate to its list. Deleting into a trash is not this dialog: it acts at once with Undo on the toast.
 
 ## Examples
 

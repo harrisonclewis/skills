@@ -6,7 +6,7 @@ Install once, and your agents pick up the right guidance whenever they touch an 
 
 ## Install or update
 
-Paste this into your coding agent from the root of a project. It installs the first time and updates after that; from then on, `/update-skills` runs the same procedure.
+Paste this into your coding agent from the root of a project. It installs the first time and updates after that; from then on, `/update-skills` runs the same procedure. The first install asks which parts you need (backend and API, UI, AI features), and later updates offer to add more.
 
 ```text
 Install or update the skills and rules from https://github.com/harrisonclewis/skills in this project: shallow-clone it to a temp folder and follow skills/update-skills/SKILL.md from the clone. Don't commit anything.
@@ -88,7 +88,6 @@ How the server side is built in any stack.
 - [**api-lists**](skills/backend/references/api-lists.md): The API contract for **paginated lists**, with **page and cursor envelopes**, **search**, **filters** and **fixed sort maps**.
 - [**database**](skills/backend/references/database.md): Builds persistence with **safe SQL**, **transactions and lock order**, **migrations**, the **new-table checklist**, **factories** and **seeders**.
 - [**domain-events**](skills/backend/references/domain-events.md): Records **audit events** in the change's transaction and runs side effects through the **outbox** and **idempotent listeners**.
-- [**naming**](skills/backend/references/naming.md): Sets one naming vocabulary across **routes**, **handlers**, **pages**, **client calls**, **permissions**, **events** and **rate limits**, based on Laravel resource actions.
 
 ### Accounts: [`accounts`](skills/accounts/SKILL.md)
 
@@ -162,9 +161,10 @@ What to test at each tier and how each kind of test is built.
 
 ### Codebase: [`codebase`](skills/codebase/SKILL.md)
 
-Structure, checks, the dev loop, CI, docs and working on a shared machine.
+Naming, structure, checks, the dev loop, CI, docs and working on a shared machine.
 
 - [**structure**](skills/codebase/references/structure.md): Decides **where code goes** and **what may import what**, from the route registry and handler layers to frontend folders and test placement.
+- [**naming**](skills/codebase/references/naming.md): Sets one naming vocabulary across **routes**, **handlers**, **pages**, **client calls**, **permissions**, **events** and **rate limits**, based on Laravel resource actions.
 - [**convention-checks**](skills/codebase/references/convention-checks.md): **Convention checks written as tests**, **fixing the name, not the check**, **comment style** and the **fixed vocabulary**.
 - [**dev-loop**](skills/codebase/references/dev-loop.md): **One command surface** for laptops and CI, **`make dev`**, **Docker Compose**, the **check gate** and **operator commands**.
 - [**ci**](skills/codebase/references/ci.md): A **CI pipeline** that runs the **same commands as a laptop** and **fails on everything**.
@@ -176,7 +176,7 @@ Structure, checks, the dev loop, CI, docs and working on a shared machine.
 
 You run these; agents never load them on their own (`/build`, or in an agent without slash commands, "run the build skill").
 
-- [**update-skills**](skills/update-skills/SKILL.md): Installs or updates the **skills and rules** from the repository: **agents and scope**, your **`.ai/skills.json`**, the **`map`** run, and a report of every file changed.
+- [**update-skills**](skills/update-skills/SKILL.md): Installs or updates the **skills and rules** from the repository: **bundles**, **agents and scope**, your **`.ai/skills.json`**, the **`map`** run, and a report of every file changed.
 - [**map**](skills/map/SKILL.md): Maps project **folders** to **rule files**: writes `.ai/rules/`, its **index**, the `AGENTS.md` block and the Claude Code wiring, and repairs drift; **`--check`** reports without writing.
 - [**audit**](skills/audit/SKILL.md): Checks an existing app **against the installed skills**: **one issue file per gap** with evidence, a **drift comparison**, a **phased fix plan**, **`--changes`** for a quick audit of what you're about to ship, and **`--fix`** to build the fixes unattended.
 - [**docs**](skills/docs/SKILL.md): Sets up and syncs your **internal** and **public docs**: a **report of stale, missing and leaked pages** before any edit, and **nothing invented**; **`--check`** reports only.

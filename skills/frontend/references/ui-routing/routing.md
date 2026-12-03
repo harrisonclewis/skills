@@ -1,6 +1,6 @@
 # Routing and navigation
 
-How pages are registered, how they get their data, and what may travel in a URL. File and folder names for pages (`pages/project/[project].<ext>` etc.) and page actions (`index`, `show`, `create`, `edit`) are defined in `backend/naming`; this file does not repeat them.
+How pages are registered, how they get their data, and what may travel in a URL. File and folder names for pages (`pages/project/[project].<ext>` etc.) and page actions (`index`, `show`, `create`, `edit`) are defined in `codebase/naming`; this file does not repeat them.
 
 ## The route registry
 

@@ -23,13 +23,13 @@ Writes the project side of the skills: the area rules in `.ai/rules/`, their ind
 
 | File | Read when |
 | --- | --- |
-| [assets/base.md](assets/base.md) | Every run: the text that becomes the managed block in `AGENTS.md`. |
+| [assets/base.md](assets/base.md) | Every run: the text that becomes the managed block in `AGENTS.md`, filtered as in section 3. |
 | [references/areas.md](references/areas.md) | Every run: the areas, what to look for, and the rule text each one writes. |
 
 ## 1. Rules
 
 1. **Never commit**, and never write outside `.ai/rules/`, the managed blocks and the wiring in section 2.
-2. **`.ai/skills.json` decides agents, scope and installed skills.** Read it first; without it, stop and say to run `update-skills`.
+2. **`.ai/skills.json` decides agents, scope, bundles and installed skills.** Read it first; without it, stop and say to run `update-skills`.
 3. **Never change text outside our markers** in `AGENTS.md`, `CLAUDE.md` or a rule file. Project notes are the project's; keep them byte for byte.
 4. **Never drop a glob the project added.** In a rule file without our markers (Boost or the project wrote it), change only its `paths:` (merge the globs) and add our block below the frontmatter.
 5. **Never write a lasting convention yourself.** Propose it in the report; a person records it below the matching rule's managed block.
@@ -41,7 +41,7 @@ Writes the project side of the skills: the area rules in `.ai/rules/`, their ind
 | --- | --- |
 | `.ai/rules/<area>.md` | One file per area the project has, from `references/areas.md` (section 3). |
 | `.ai/rules/index.md` | Rebuilt from the `paths:` frontmatter of every `.ai/rules/*.md` and `.ai/rules/boost/*.md`, in `assets/base.md`'s format. |
-| `AGENTS.md` | `assets/base.md` between `<!-- harrisonclewis/skills:start -->` and `<!-- harrisonclewis/skills:end -->`, replacing that block if it exists and appending it if not. |
+| `AGENTS.md` | `assets/base.md`, with every Always line dropped when none of its references belongs to an installed skill, between `<!-- harrisonclewis/skills:start -->` and `<!-- harrisonclewis/skills:end -->`, replacing that block if it exists and appending it if not. |
 | `CLAUDE.md` | Only when `.ai/skills.json` lists `claude-code`: create it with `@AGENTS.md` when missing; when it exists without importing `@AGENTS.md`, put the same block in it. |
 | `.claude/rules/ai-rules` | Same condition: a relative symlink to `../../.ai/rules`, skipped where symlinks aren't possible. |
 
@@ -69,29 +69,33 @@ Nothing else: not `.gitignore`, not the skills, not the project's code.
   ```
 
 - A rule file without our markers: add our block below its frontmatter and merge the globs. On a re-map, replace only the block and add new globs; never drop a glob the project added.
+- **Filter the Always lines.** Drop one only when none of the references it names belongs to an installed skill. The `--check` comparison of the block uses that same filtered text.
+- **A skill from an uninstalled bundle is expected.** A rule or reference naming one is not a finding. A skill `.ai/skills.json` lists from the foundation or a selected bundle but that isn't on disk is still a finding.
+- **An area from an uninstalled bundle still gets its rule file.** Write it as normal, then in the report name the bundle (`update-skills`'s Bundles table has the mapping) and suggest running `/update-skills` and adding it.
 
 ## 4. Steps
 
-1. **Read the install facts.** `.ai/skills.json` gives `agents`, `scope` and `skills`; the skills live where they say (project `.claude/skills` or `.agents/skills`, home `~/.claude/skills` or `~/.agents/skills`). A skill it lists that isn't on disk is a finding, not a reason to stop.
+1. **Read the install facts.** `.ai/skills.json` gives `agents`, `scope`, `bundles` and `skills` (no `bundles` key means All); the skills live where they say (project `.claude/skills` or `.agents/skills`, home `~/.claude/skills` or `~/.agents/skills`). A skill it lists that isn't on disk is a finding, not a reason to stop.
 2. **List the source.** `git ls-files`, minus generated and gitignored paths, grouped into folders. Without a repository, ask what the source is; say the globs were not checked against files.
 3. **Check.** Compare that list and the installed skills against the rules, the index, the blocks and the wiring:
    - a source folder no glob covers;
    - a glob that matches no tracked file, usually a folder that moved or was renamed;
    - a folder routed to `core` or a broad glob that now fits a specific area;
    - an index out of sync with the `paths:` frontmatter;
-   - a managed block whose text differs from this version's `assets/base.md` or area text;
-   - a rule naming a skill or reference that isn't installed;
+   - a managed block whose text differs from this version's `assets/base.md` filtered to the installed skills or from an area's text;
+   - a rule naming a skill from the foundation or a selected bundle that isn't installed (one from an uninstalled bundle is expected);
    - a missing `AGENTS.md` block, or, for Claude Code, a missing `CLAUDE.md` import or `.claude/rules/ai-rules` symlink;
    - a lasting convention in a plan's Decisions, a findings "Decisions made while building", or an audit's accepted deviation that isn't below the matching rule's managed block. Propose these; never write them.
 
-   With `--check`, report these and stop.
+   With `--check`, report these and any uninstalled-bundle suggestions, and stop.
 4. **Show the mapping changes as one diff and wait for an OK.** A new area file, or a glob added, moved or removed, changes what agents load, so it is not a mechanical fix. On the first map the whole map is that diff: ask once, in one message, whether the map (areas, globs, skills) is right, and, if the project has no public docs folder, where public docs go (suggest `docs/public/`, or none). Wait for the answer.
-5. **Apply.** Write the approved map (or leave it as it was), then the mechanical fixes directly, with no second question: rebuild the index, refresh a managed block that differs, add missing wiring.
-6. **Report** the files changed, the conventions proposed, any text outside our markers in `AGENTS.md` that covers the same ground (its own skills list or routing), and anything left for the user: a dead glob with no obvious owner, a rule naming a missing skill, a map change they declined.
+5. **Apply.** Write the approved map (or leave it as it was), then the mechanical fixes directly, with no second question: rebuild the index, refresh a managed block that differs (filtered as in section 3), add missing wiring.
+6. **Report** the files changed, the conventions proposed, any text outside our markers in `AGENTS.md` that covers the same ground (its own skills list or routing), and anything left for the user: a dead glob with no obvious owner, a listed skill missing from disk, a map change they declined. For an area whose skills belong to an uninstalled bundle, name the bundle and suggest `/update-skills` with that bundle added.
 
 ## Pre-merge checklist
 
 - [ ] Every source folder is covered by a glob, no glob matches nothing, and the index is rebuilt from the frontmatter.
 - [ ] No text outside our markers changed, no project glob was dropped, and project notes are intact.
-- [ ] Managed blocks match `assets/base.md` and `references/areas.md`; Claude Code wiring exists only when `.ai/skills.json` lists it.
+- [ ] Managed blocks match `assets/base.md` filtered to the installed skills and `references/areas.md`; Claude Code wiring exists only when `.ai/skills.json` lists it.
+- [ ] Every Always line without an installed reference was dropped, and areas from uninstalled bundles were written and reported with their bundle.
 - [ ] Mapping changes were shown as one diff and approved; `--check` wrote nothing; nothing was committed.

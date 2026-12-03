@@ -17,7 +17,7 @@ Read this when building sign-up, the "enter the code" page, resend, email verifi
 | `POST /api/auth/registrations/resend` | New code for the same pending row | yes (`register`) |
 | `POST /api/auth/registrations/verify {code}` | Complete it | no |
 
-(Names follow `backend/naming`; the shape matters more than the exact paths.)
+(Names follow `codebase/naming`; the shape matters more than the exact paths.)
 
 ### Request handler, in this order
 

@@ -4,7 +4,7 @@ Read when creating, moving or splitting a file or module, or where code goes.
 
 The goal: anyone (human or agent) can predict where a piece of code lives from what it does, and every layer can be read, tested and replaced on its own. A wrong placement is copied by the next change that looks at it, so structure is enforced by tests, not by memory (`codebase/convention-checks` owns how those checks are written).
 
-Names of routes, actions, pages and methods are owned by `backend/naming`; this skill owns **where** things live and **what may import what**.
+Names of routes, actions, pages and methods are owned by `codebase/naming`; this skill owns **where** things live and **what may import what**.
 
 ## When to use
 
@@ -33,7 +33,7 @@ Deep detail:
 
 - An **area** is the URL's first segment after `/api`, named singular: `/api/workspaces/*` → `workspace`, `/api/admin/*` → `admin`, `/api/auth/*` → `account`. Rename an area if it would collide with a core package (`auth` area vs `auth` primitives package → `account`).
 - Small groups of routes join the closest existing area rather than founding a new one for one or two routes (signed-out link pages live with `account`).
-- **One controller per resource, one per file**, named after the resource: `endpoints/workspace/projects.<ext>` holds `Projects` with `index`, `show`, `store`, `update`, `destroy` (actions per `backend/naming`). The file also holds that resource's input types and validation. Helpers stay private to the file/module.
+- **One controller per resource, one per file**, named after the resource: `endpoints/workspace/projects.<ext>` holds `Projects` with `index`, `show`, `store`, `update`, `destroy` (actions per `codebase/naming`). The file also holds that resource's input types and validation. Helpers stay private to the file/module.
 - An area module **exports only its controllers**.
 - **Areas NEVER import each other.** Only the registry imports areas. When two areas need the same code, **move it down**: into the HTTP core (server, middleware, JSON responses, sessions) or into a **leaf package** that imports nothing of the app (`input` parsing, `ratelimit`, `clientip`).
   - Why: cross-area imports create cycles and make "admin" code reachable from "workspace" code. Pushing shared code down keeps the dependency graph a tree you can draw.
@@ -107,7 +107,7 @@ request → middleware (security, session, tenant, permission, limit)
   - Why: CSRF headers, error shapes, retries, challenges and auth redirects are handled once. A stray `fetch` silently skips them.
 - Session and current tenant are read through one hook/store each (`useSession()`, `useWorkspace()`), never re-fetched ad hoc.
 - Shared route loaders live in `lib/loaders.<ext>`.
-- Pages follow the folder rule in `backend/naming` (every page is a folder with `index.<ext>`; a record page is `[param].<ext>`).
+- Pages follow the folder rule in `codebase/naming` (every page is a folder with `index.<ext>`; a record page is `[param].<ext>`).
 
 ## 6. Components exist only for reused UI
 
@@ -156,7 +156,7 @@ request → middleware (security, session, tenant, permission, limit)
 
 ## 11. File naming and size
 
-- **Files are kebab-case**: `confirmation-dialog.<ext>`, `use-delayed-loading.<ext>`, `project-table.<ext>`. Applies to components, lib, types and test helpers; pages follow `backend/naming` (`index.<ext>`, `[param].<ext>`, `layout.<ext>`).
+- **Files are kebab-case**: `confirmation-dialog.<ext>`, `use-delayed-loading.<ext>`, `project-table.<ext>`. Applies to components, lib, types and test helpers; pages follow `codebase/naming` (`index.<ext>`, `[param].<ext>`, `layout.<ext>`).
   - Exception: where the language makes file names part of its semantics (Python modules must be importable identifiers; Go's `_test` suffix), follow the language and record the choice in the docs once.
   - Why: one rule works on case-insensitive file systems and never fights the import path.
 - **Keep files focused.** Split business rules, persistence, HTTP boundaries and presentation into named functions and small modules. **NEVER** write a single-file app, a 1,000-line page, or a "utils" grab-bag.

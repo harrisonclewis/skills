@@ -68,7 +68,7 @@ line in the feature folder's README. Name which.
 The rule or flow being introduced, stated so someone could apply it without you.
 Tables for vocabularies, numbered steps for flows, short code for shapes.
 Name the files and modules involved and where new code goes (`codebase/structure`).
-Names come from `backend/naming`.
+Names come from `codebase/naming`.
 
 ## API and data changes
 

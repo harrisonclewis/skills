@@ -1,6 +1,6 @@
 # Audit events, the outbox and listeners
 
-Every meaningful thing that happens is recorded as a row in an `events` table: an **audit trail** of who did what, when, from where. The same rows drive side effects: **listeners** (send an email, post a webhook, update a search index) react to events without the handler knowing they exist. Event and listener naming (`<resource>.<past-tense fact>`, at most 3 snake_case segments) belongs to `backend/naming`.
+Every meaningful thing that happens is recorded as a row in an `events` table: an **audit trail** of who did what, when, from where. The same rows drive side effects: **listeners** (send an email, post a webhook, update a search index) react to events without the handler knowing they exist. Event and listener naming (`<resource>.<past-tense fact>`, at most 3 snake_case segments) belongs to `codebase/naming`.
 
 ## Recording
 
@@ -43,7 +43,7 @@ function updateProject(ctx, tenantID, actor, id, input):
 
 Internal IDs in columns are for scoping and joins; they never appear in a payload. Actor, IP, request ID and user agent come from request middleware (attached to the context), not from each handler.
 
-**The name `CHECK`** mirrors the naming rule in `backend/naming` (two or three snake_case segments, each starting with a letter), so a bad name can't reach the audit trail even through a path that skips the code's own check: `CHECK (name ~ '^[a-z][a-z_]*(\.[a-z][a-z_]*){1,2}$')`. Test the same regex in code: it accepts `project.created` and `workspace.member.removed`, and refuses `Workspace.created`, `workspace..created`, `workspace.created.`, `workspace.1created` and any four-segment name.
+**The name `CHECK`** mirrors the naming rule in `codebase/naming` (two or three snake_case segments, each starting with a letter), so a bad name can't reach the audit trail even through a path that skips the code's own check: `CHECK (name ~ '^[a-z][a-z_]*(\.[a-z][a-z_]*){1,2}$')`. Test the same regex in code: it accepts `project.created` and `workspace.member.removed`, and refuses `Workspace.created`, `workspace..created`, `workspace.created.`, `workspace.1created` and any four-segment name.
 
 **Indexes** follow the queries the log actually serves, each ending in `created_at DESC` because every read is "newest first within a scope": `(user_id, created_at DESC)` for events about an account, `(tenant_id, created_at DESC)` for a tenant's log, `(name, created_at DESC)` for "login attempts for this email in the last day", and a plain `(created_at)` so the retention prune deletes by age without a full scan.
 

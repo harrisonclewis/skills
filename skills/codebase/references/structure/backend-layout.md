@@ -129,7 +129,7 @@ The details of each step are owned by `security/csrf-and-headers`, `security/rat
 
 ## Data layer rules
 
-- Every query is a named method on the store (`IndexProjects`, `FindProject`, `CreateProject`, domain verbs; names per `backend/naming`).
+- Every query is a named method on the store (`IndexProjects`, `FindProject`, `CreateProject`, domain verbs; names per `codebase/naming`).
 - Use the query builder with placeholders; raw SQL strings only in migrations and the `database` package's DB-level statements (schemas, advisory locks). See `backend/database`.
 - A store method receives the **authorised** tenant/principal from the controller and scopes by it; it never trusts an owner ID from the request body.
 - One store method may serve several routes. A filter is a field on the query object, not a new method.

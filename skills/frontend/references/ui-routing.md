@@ -2,7 +2,7 @@
 
 Read when adding a page, route, layout, tab or redirect.
 
-The rules for pages, URLs and navigation in a single-page app talking to a JSON API. Framework names (React, Vue, Svelte) and helper names are illustrations: build the same contract with whatever the stack offers. Page file and route naming is owned by `backend/naming`; where code lives by `codebase/structure`; loading data by `frontend/ui-data`; how to test UI by `testing/ui-tests`; CSRF, sessions and headers by `security/csrf-and-headers`.
+The rules for pages, URLs and navigation in a single-page app talking to a JSON API. Framework names (React, Vue, Svelte) and helper names are illustrations: build the same contract with whatever the stack offers. Page file and route naming is owned by `codebase/naming`; where code lives by `codebase/structure`; loading data by `frontend/ui-data`; how to test UI by `testing/ui-tests`; CSRF, sessions and headers by `security/csrf-and-headers`.
 
 ## When to use
 
@@ -19,7 +19,7 @@ The rules for pages, URLs and navigation in a single-page app talking to a JSON 
 
 ## 1. Routing and pages
 
-- **MUST register every page in one explicit route registry** (URL → page file), not file-system routing. One file to review, one place to derive the route patterns used by error reporting and `?next=` allowlists. File and folder names follow `backend/naming`.
+- **MUST register every page in one explicit route registry** (URL → page file), not file-system routing. One file to review, one place to derive the route patterns used by error reporting and `?next=` allowlists. File and folder names follow `codebase/naming`.
 - **MUST build URLs with typed helpers** (`routes.project.show(tenantId, projectId)`), never by string concatenation in components. API paths live only in the API client module; nothing else calls `fetch` or writes `/api/...`.
 - **Pages render on the first frame and fetch their own data**, showing skeletons until it arrives. Moving between pages never waits on the network. **NEVER add a data loader to a page** just to fetch its content.
 - **Route loaders (pre-render guards) do only two things:** load the session once for the signed-in area, and redirect (signed out → login with `?next=`, no tenant → onboarding, signed in on a guest page → app). API down → a "service unavailable" page with the error's reference.
@@ -33,7 +33,7 @@ The rules for pages, URLs and navigation in a single-page app talking to a JSON 
 
 ## Pre-merge checklist
 
-- [ ] New page is in the route registry, named per `backend/naming`, with typed URL helpers; return-path allowlist and route-pattern lists updated.
+- [ ] New page is in the route registry, named per `codebase/naming`, with typed URL helpers; return-path allowlist and route-pattern lists updated.
 - [ ] Page renders instantly with a skeleton; no page data loader.
 - [ ] URL IDs validated by the API's rule; invalid or 404 → "not found".
 - [ ] Navigation uses links; transient data is in navigation state, not the URL.

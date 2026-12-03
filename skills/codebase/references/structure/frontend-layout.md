@@ -61,7 +61,7 @@ web/src/
   test/                           test-only helpers (pick, hover, render-with-providers)
 ```
 
-Page folders follow `backend/naming` (singular resource folder, `index.<ext>`, `[param].<ext>`, `[param]/edit.<ext>`, delete is a dialog never a page). Framework file-based routing (Next.js, Nuxt, SvelteKit) still gets one place listing every URL: either the explicit `routes.<ext>` or, where the framework forbids it, a test that lists the routes from the file tree and compares against `lib/routes.<ext>`.
+Page folders follow `codebase/naming` (singular resource folder, `index.<ext>`, `[param].<ext>`, `[param]/edit.<ext>`, delete is a dialog never a page). Framework file-based routing (Next.js, Nuxt, SvelteKit) still gets one place listing every URL: either the explicit `routes.<ext>` or, where the framework forbids it, a test that lists the routes from the file tree and compares against `lib/routes.<ext>`.
 
 ## What goes where: decision table
 
@@ -111,7 +111,7 @@ api.projects(ws).update(prj, in)  -> PATCH ...
 api.projects(ws).destroy(prj)     -> DELETE ...
 ```
 
-- One file per resource; methods and typed paths use the API's action names (`backend/naming`).
+- One file per resource; methods and typed paths use the API's action names (`codebase/naming`).
 - Only `lib/api/client.<ext>` calls `fetch`; resource files call it.
 - Cache keys (SWR, TanStack Query, Vue Query, Svelte stores) are built from `paths.*` and include the user ID, so one user's cache is never shown to the next (`frontend/ui-data`).
 - **Typed paths carry their response type.** In TypeScript: `type ApiPath<T> = string & { readonly response?: T }`, so `useResource(paths.projects(ws).index())` infers `Page<Project>`. Nobody writes the type by hand, and a path can't be paired with the wrong one. The field is compile-time only (a phantom type).

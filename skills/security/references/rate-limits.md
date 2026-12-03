@@ -4,7 +4,7 @@ Read when adding an endpoint that creates rows, sends mail or checks a secret, o
 
 A rate limit slows how fast something happens; a quota caps how many rows can exist. Both are metered by default, counted after the CSRF/Origin check and before any side effect, and never reveal whether an account exists.
 
-Related skills: `security/defaults` (input validation and the CSRF/Origin check that runs first), `backend/naming` (the `<feature>:<counted-by>` vocabulary), `backend/api` (error shapes and status codes), `testing/strategy` (how the limit tests are written).
+Related skills: `security/defaults` (input validation and the CSRF/Origin check that runs first), `codebase/naming` (the `<feature>:<counted-by>` vocabulary), `backend/api` (error shapes and status codes), `testing/strategy` (how the limit tests are written).
 
 ## When to use
 

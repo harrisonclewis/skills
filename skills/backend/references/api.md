@@ -4,7 +4,7 @@ Read when adding or changing an endpoint, middleware or response shape.
 
 The API is the only gate between untrusted input and the data. Every rule below exists because breaking it has caused a data leak, an enumeration oracle, a deadlock, a lost write or a migration outage somewhere. Follow them literally; where a rule says **Prefer**, deviate only with a written reason.
 
-Names of routes, handlers, permissions, events and rate limits belong to `backend/naming`. Auth and session, CSRF and origin, authorisation, API keys and token storage belong to `security/defaults`, `security/csrf-and-headers`, `security/authorisation` and `accounts/tokens`. Rate limits, quotas and CAPTCHA belong to `security/rate-limits`. Logging, metrics and timeouts at the server level belong to `production/observability`. Lists belong to `backend/api-lists`, persistence and migrations to `backend/database`, audit events and side effects to `backend/domain-events`. Test layout belongs to `testing/strategy` and `testing/api-tests`.
+Names of routes, handlers, permissions, events and rate limits belong to `codebase/naming`. Auth and session, CSRF and origin, authorisation, API keys and token storage belong to `security/defaults`, `security/csrf-and-headers`, `security/authorisation` and `accounts/tokens`. Rate limits, quotas and CAPTCHA belong to `security/rate-limits`. Logging, metrics and timeouts at the server level belong to `production/observability`. Lists belong to `backend/api-lists`, persistence and migrations to `backend/database`, audit events and side effects to `backend/domain-events`. Test layout belongs to `testing/strategy` and `testing/api-tests`.
 
 ## When to use
 
@@ -108,7 +108,7 @@ Every request passes the same pipeline, cheapest and most general rejection firs
 - Every record a user can open, link or search has a **public ID**: a type prefix + `_` + 14 base62 characters (`prj_j292s2S2j7Qx4B`, about 83 random bits). Internal numeric IDs stay inside the server (joins, foreign keys, sort tie-breaks) and **NEVER** appear in a request or response: sequential IDs reveal volume and invite guessing.
 - **The database generates it** (a column default calling a `public_id('prj')` function), with a `CHECK` on the format. Application code never generates IDs, so every insert path (API, factories, seeders, manual SQL) gets one the same way. Inserts read it back (`RETURNING`).
 - **Shape is checked before any query**: wrong prefix or shape is the 404 from section 4 without touching the database.
-- Prefixes are 3 lowercase letters, unique per type; the catalogue lives with `backend/naming`.
+- Prefixes are 3 lowercase letters, unique per type; the catalogue lives with `codebase/naming`.
 
 ### Tenant scoping through membership
 
@@ -118,7 +118,7 @@ Every request passes the same pipeline, cheapest and most general rejection firs
 
 ### Permissions and capabilities in responses
 
-- Permissions are `<resource>.<action>` (see `backend/naming`), granted by role in one server-side table.
+- Permissions are `<resource>.<action>` (see `codebase/naming`), granted by role in one server-side table.
 - Every tenant response (the list included) carries what the caller may do, computed from the role at no extra query cost:
 
   ```json
@@ -133,7 +133,7 @@ Every request passes the same pipeline, cheapest and most general rejection firs
 ## Pre-merge checklist
 
 Endpoint
-- [ ] Route, handler, permission and event names follow `backend/naming`; the route is in the one route registry.
+- [ ] Route, handler, permission and event names follow `codebase/naming`; the route is in the one route registry.
 - [ ] Middleware order: auth -> tenant (404) -> permission (403) -> limits -> handler. Creating rows has a per-user limit; anything unbounded has a quota.
 - [ ] Body capped, unknown fields 400, query params allow-listed, nothing coerced; text through the shared validator; enums closed.
 - [ ] No token, secret or personal data in a path or query string.

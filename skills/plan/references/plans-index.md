@@ -59,7 +59,7 @@ Rules:
 ## How the open plans fit together
 
 A section after the table. It names whatever is shared across plans, so two builders don't each invent their own:
-- **Shared names:** where they come from (`backend/naming`, the naming doc), and which plan introduces which.
+- **Shared names:** where they come from (`codebase/naming`, the naming doc), and which plan introduces which.
 - **Shared locks:** "Deletion and invitations take the same tenant row lock, always in `id` order."
 - **Shared components:** "Plan 3 adds `ConfirmationDialog`; every later confirmation uses it."
 - **Ownership of shared payloads:** "Plan 6 owns the `rate_limit.reached` payload."

@@ -68,7 +68,7 @@ A table is not done until every item holds. Make as many of these as possible fa
 
 1. **Create migration**
    - `id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY` (internal: foreign keys, joins, tie-breaks, batched deletes).
-   - `public_id text NOT NULL UNIQUE DEFAULT public_id('<pfx>') CHECK (public_id ~ '^<pfx>_[0-9A-Za-z]{14}$')` if users open, link or search its records. Pick the prefix with `backend/naming`.
+   - `public_id text NOT NULL UNIQUE DEFAULT public_id('<pfx>') CHECK (public_id ~ '^<pfx>_[0-9A-Za-z]{14}$')` if users open, link or search its records. Pick the prefix with `codebase/naming`.
    - For tenant data: `tenant_id bigint NOT NULL REFERENCES tenants(id) ON DELETE CASCADE`.
    - Other foreign keys with a deliberate `ON DELETE` (`CASCADE` for owned rows, `SET NULL` for history and "created by").
    - `CHECK` constraints matching validation (lengths, enums, formats, "both or neither" pairs, durations in hours).

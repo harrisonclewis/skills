@@ -4,7 +4,7 @@ Read before any endpoint or flow change.
 
 These are defaults, not features: they apply to every endpoint, page and job without anyone asking. Most rules exist because an attacker only needs the one place you forgot.
 
-Out of scope here (see the named skills): rate limits and quotas, CAPTCHA/challenges (`security/rate-limits`); admin dashboards and admin step-up (`security/admin-console`); monitoring and alerting (`production/observability`, `production/alerting`); privacy, retention and compliance (`security/privacy`); email delivery (`production/email`); serving the web app and CSP hashes (`production/web-delivery`). Naming of permissions and events is owned by `backend/naming`; status codes and error bodies by `backend/api`; how to test these rules by `testing/strategy` and `testing/security-tests`.
+Out of scope here (see the named skills): rate limits and quotas, CAPTCHA/challenges (`security/rate-limits`); admin dashboards and admin step-up (`security/admin-console`); monitoring and alerting (`production/observability`, `production/alerting`); privacy, retention and compliance (`security/privacy`); email delivery (`production/email`); serving the web app and CSP hashes (`production/web-delivery`). Naming of permissions and events is owned by `codebase/naming`; status codes and error bodies by `backend/api`; how to test these rules by `testing/strategy` and `testing/security-tests`.
 
 ## When to use
 

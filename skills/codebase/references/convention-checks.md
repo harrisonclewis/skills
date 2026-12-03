@@ -2,7 +2,7 @@
 
 Read when adding or changing a check, a check fails, or you write declarations and comments.
 
-Every naming and structure rule is enforced by an ordinary test (or lint rule/script) that fails `test` or `check` the moment a name is wrong. The rules themselves are `backend/naming`'s and `codebase/structure`'s; this skill owns the machinery that keeps them true, and the style the checks enforce.
+Every naming and structure rule is enforced by an ordinary test (or lint rule/script) that fails `test` or `check` the moment a name is wrong. The rules themselves are `codebase/naming`'s and `codebase/structure`'s; this skill owns the machinery that keeps them true, and the style the checks enforce.
 
 ## When to use
 
@@ -74,7 +74,7 @@ RegisterGlobal = Limit{…}
 
 ## 5. A fixed vocabulary
 
-Keep a **Say / Not** table in the naming doc and use only the left column, in code, docs, UI copy where relevant, commit messages and conversation. The canonical list is owned by `backend/naming`; the common ones:
+Keep a **Say / Not** table in the naming doc and use only the left column, in code, docs, UI copy where relevant, commit messages and conversation. The canonical list is owned by `codebase/naming`; the common ones:
 
 | Say | Not | Where |
 | --- | --- | --- |

@@ -151,7 +151,7 @@ A script run by `check`:
 
 ## Catalogue of checks worth having
 
-Naming (rules owned by `backend/naming`): controller layout and action names; every route is a controller action, no PUT; permission names `<resource>.<action>`; event names and resources; rate-limit names `<feature>:<counted-by>`; API client method names; page route constants; page/layout export names; page folders; kebab-case files.
+Naming (rules owned by `codebase/naming`): controller layout and action names; every route is a controller action, no PUT; permission names `<resource>.<action>`; event names and resources; rate-limit names `<feature>:<counted-by>`; API client method names; page route constants; page/layout export names; page folders; kebab-case files.
 Structure (rules owned by `codebase/structure`): area imports; entrypoint imports; SQL only in the data layer; HTTP only in the API client; library wrappers; admin isolation; test-only imports.
 Data (owned by `testing/api-tests`/`security/privacy`): every table has a factory; every table is in the data map.
 Docs: the link check.

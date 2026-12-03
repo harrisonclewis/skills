@@ -6,7 +6,7 @@ Read when building or reviewing a signed-out flow taking an email, ID, token or 
 
 Why: a list of which emails have accounts feeds credential stuffing and targeted phishing; a list of account states (no MFA, suspended, locked) tells attackers where to aim; for some products having an account at all is sensitive; and "this address is blocked" tells a harasser a person reads it.
 
-Related skills: `accounts/tokens` (token/code storage, API key format), `security/csrf-and-headers` (CSRF middleware, headers), `security/authorisation` (permissions), `accounts/sign-in` (sessions, passwords, MFA, fresh proof), `security/rate-limits` (rate-limit and CAPTCHA mechanics), `security/admin-console` (privileged console), `security/privacy` (erasure), `backend/api` (status codes, error bodies), `testing/strategy` and `testing/security-tests` (race tests, fakes), `backend/naming` (permission, event and limit names).
+Related skills: `accounts/tokens` (token/code storage, API key format), `security/csrf-and-headers` (CSRF middleware, headers), `security/authorisation` (permissions), `accounts/sign-in` (sessions, passwords, MFA, fresh proof), `security/rate-limits` (rate-limit and CAPTCHA mechanics), `security/admin-console` (privileged console), `security/privacy` (erasure), `backend/api` (status codes, error bodies), `testing/strategy` and `testing/security-tests` (race tests, fakes), `codebase/naming` (permission, event and limit names).
 
 The flow-by-flow designs live in the other auth skills: `accounts/sign-up`, `accounts/sign-in`, `accounts/account-changes`, `accounts/invitations`. This skill is the principle and the toolbox they all use, plus the hidden-resource failures.
 

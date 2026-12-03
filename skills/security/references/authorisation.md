@@ -2,7 +2,7 @@
 
 Read when adding a role, permission, tenant-scoped route or privileged action.
 
-Every route that acts on data names who may do it, and the answer comes from the server's own tables, never from the request. Permission names follow `backend/naming` (`<resource>.<action>`, e.g. `project.store`, `tenant.member.destroy`). The status/404 rules are `backend/api`; the lock order and transactions are `backend/database`; sessions and the factor a fresh proof uses are `accounts/sign-in`; the hidden admin door and operator roles are `security/admin-console`.
+Every route that acts on data names who may do it, and the answer comes from the server's own tables, never from the request. Permission names follow `codebase/naming` (`<resource>.<action>`, e.g. `project.store`, `tenant.member.destroy`). The status/404 rules are `backend/api`; the lock order and transactions are `backend/database`; sessions and the factor a fresh proof uses are `accounts/sign-in`; the hidden admin door and operator roles are `security/admin-console`.
 
 ## When to use
 
@@ -18,7 +18,7 @@ Every route that acts on data names who may do it, and the answer comes from the
 
 ## 1. Authorisation
 
-- **Every mutation route names its permission** (`<resource>.<action>`, per `backend/naming`) at registration. The router **MUST refuse to start** (panic/throw at boot) if a tenant-scoped mutation is registered without one. A route every member may do names an explicit "any member" permission, so "forgot" and "everyone" never look the same.
+- **Every mutation route names its permission** (`<resource>.<action>`, per `codebase/naming`) at registration. The router **MUST refuse to start** (panic/throw at boot) if a tenant-scoped mutation is registered without one. A route every member may do names an explicit "any member" permission, so "forgot" and "everyone" never look the same.
 - **Every path to the same effect checks the same permission.** Bulk, batch, import, export, background-job and legacy routes enforce authorisation per item, because "authenticated" is never "authorised". Compare sibling routes for equivalent checks, not just presence, and a body field never widens what the permission allows.
 - **One grants table** maps role to permissions. Nothing else encodes "admins can...". Unknown roles, scopes and modes grant **nothing** (fail closed: `default: return false`).
 - **Tenant and user come from the authenticated context, never the request.** Load the tenant by joining through the caller's membership in one query; put tenant and role in the request context. NEVER accept `tenantId`, `userId`, `ownerId` or `role` from a body or query to decide access. Every query takes the tenant ID from context.

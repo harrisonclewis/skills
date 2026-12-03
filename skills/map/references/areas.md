@@ -34,7 +34,7 @@ Look for: `app/Http/Controllers`, `routes/`, `internal/http`, `internal/handlers
 
 # HTTP endpoints
 
-Load `backend/api` and `backend/naming`; also `security/authorisation` for a mutation or tenant-scoped route, `backend/api-lists` for a list endpoint, `security/rate-limits` for a route that creates rows, sends mail or checks a secret, `security/defaults` for anything signed out.
+Load `backend/api` and `codebase/naming`; also `security/authorisation` for a mutation or tenant-scoped route, `backend/api-lists` for a list endpoint, `security/rate-limits` for a route that creates rows, sends mail or checks a secret, `security/defaults` for anything signed out.
 
 - Errors are `{"error": "..."}` with `field` when one input is at fault; a 500 says only "Something went wrong" plus the request ID.
 - Missing, malformed, another tenant's and not-a-member are the same 404; check tenant before permission.
@@ -71,7 +71,7 @@ Look for: `app/Policies`, `internal/authz`, `src/permissions`, `*/permissions.py
 
 # Permissions and roles
 
-Load `security/authorisation` and `backend/naming`.
+Load `security/authorisation` and `codebase/naming`.
 
 - One grants table maps roles to permissions; unknown roles grant nothing.
 - Every mutation route names its `<resource>.<action>` permission at registration, and boot fails if one doesn't.
@@ -223,7 +223,7 @@ Look for: `tests/Arch`, `arch_test.go`, `*.arch.test.*`, `checks/`, convention o
 
 # Convention checks
 
-Load `codebase/convention-checks`, `backend/naming` and `codebase/structure`.
+Load `codebase/convention-checks`, `codebase/naming` and `codebase/structure`.
 
 - A failing convention check is fixed by renaming or moving the code, not by weakening the check.
 
@@ -303,7 +303,7 @@ Look for: any source folder no other area covers: CLIs, workers, libraries, doma
 
 # Core code
 
-Load `codebase/structure` and `testing/strategy`; also `security/defaults` for code that handles input, secrets, files, shell commands or the network, `production/observability` for logging and errors, `production/config` for settings, `backend/naming` for new public names.
+Load `codebase/structure` and `testing/strategy`; also `security/defaults` for code that handles input, secrets, files, shell commands or the network, `production/observability` for logging and errors, `production/config` for settings, `codebase/naming` for new public names.
 
 - New code goes where `codebase/structure` says; extend an existing module before adding one.
 - Never build shell commands, SQL or paths from input by concatenation.

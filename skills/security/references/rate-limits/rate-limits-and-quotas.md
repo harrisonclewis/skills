@@ -24,7 +24,7 @@ request → origin/content-type checks → session + CSRF
 
 ## Naming: `<feature>:<counted-by>`
 
-`counted-by` is one of `per-ip`, `per-account`, `per-email`, `per-user`, `per-key`, `per-tenant` (written as your tenant noun, e.g. `per-workspace`) or `global`. The `backend/naming` skill owns the vocabulary. A level is appended for events and metrics: `auth:per-ip:challenge`, `register:global:block`.
+`counted-by` is one of `per-ip`, `per-account`, `per-email`, `per-user`, `per-key`, `per-tenant` (written as your tenant noun, e.g. `per-workspace`) or `global`. The `codebase/naming` skill owns the vocabulary. A level is appended for events and metrics: `auth:per-ip:challenge`, `register:global:block`.
 
 - **ALWAYS** declare every limit in one registry file (e.g. `limits.<ext>`). A test lists them and checks every name matches `^[a-z-]+:(per-[a-z]+|global)$`.
 - **NEVER** invent a new counted-by kind ad hoc. Agree it first and add it to the naming skill. An existing name may fit with a comment: the "revoke other sessions" limit counts **per session** but is still named `sessions-revoke:per-user`.

@@ -13,7 +13,7 @@ Read when setting up a new project, adding an area/layer, or when one of these c
 | No stray HTTP | `fetch`/HTTP library and `/api/` strings only in `lib/api/` | `no-restricted-globals` / `no-restricted-imports` / `no-restricted-syntax` for string literals starting `/api/` |
 | Library wrappers | Each third-party library imported only from its wrapper module(s) | `no-restricted-imports` with an allow-list per library; a test that the allow-list names files that still exist |
 | Admin isolation | Admin modules imported only from admin paths; app bundle contains no admin module or admin string | Lint rule + bundler plugin + post-build grep script |
-| Page folders | Every page file is `index`, `create`, `[param]`, `edit` or `layout` (per `backend/naming`); anything else is a folder with `index`; a folder with pages has its own `index` or `layout` | Walk `pages/` (not the route list, so unregistered files are caught too) |
+| Page folders | Every page file is `index`, `create`, `[param]`, `edit` or `layout` (per `codebase/naming`); anything else is a folder with `index`; a folder with pages has its own `index` or `layout` | Walk `pages/` (not the route list, so unregistered files are caught too) |
 | Kebab-case files | Files in `components/`, `lib/`, `types/`, `test/` are kebab-case (allowing build markers like `.server`) | Walk the folders, regex `^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z]+)*$` |
 | Test-only imports | Test helper modules are imported only by test files | Lint rule on the helper path |
 | Build-time modules | Build-only modules never reach the client bundle | Grep the built client assets for their symbols |

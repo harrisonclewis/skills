@@ -4,7 +4,7 @@ Read when building sign-in, sessions, MFA, the account lock or a step-up check.
 
 Sign-in is where an outsider first gets to guess. It must answer the same way to an unknown address, a wrong password and a malformed one, and it must reveal an account's state only after the caller has proved the password (and the second factor when one is on). The full principle and every observable channel are in `accounts/enumeration`.
 
-Token and code storage is `accounts/tokens`; CSRF/Origin middleware and headers are `security/csrf-and-headers`; rate-limit and CAPTCHA mechanics are `security/rate-limits`; permission names are `backend/naming`; mail delivery is `production/email`.
+Token and code storage is `accounts/tokens`; CSRF/Origin middleware and headers are `security/csrf-and-headers`; rate-limit and CAPTCHA mechanics are `security/rate-limits`; permission names are `codebase/naming`; mail delivery is `production/email`.
 
 ## When to use
 
