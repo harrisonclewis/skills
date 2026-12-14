@@ -45,7 +45,7 @@ Checks an existing codebase against the skills its `.ai/rules/` route to, hunts 
 
 ## 2. Where audits are saved
 
-Each audit is one folder: `.agents/audits/<YYYY-MM-DD>/` (`-2`, `-3` for a second run the same day), holding `README.md`, `issues/<nn>-<slug>.md` (one file per confirmed or needs-validation issue) and `PLAN.md`. A `--changes` audit writes `.agents/audits/<YYYY-MM-DD>-changes/` (`-changes-2`, `-changes-3` for repeats) with `README.md` and `issues/`, and no `PLAN.md`. Everything an audit writes, including what `--fix` writes while building, stays in that folder. Format: [references/audit-report.md](references/audit-report.md).
+Each audit is one folder: `.agents/audits/<YYYY-MM-DD>/` (`-2`, `-3` for a second run the same day), holding `README.md`, `issues/<nn>-<slug>.md` (one file per confirmed or needs-validation issue) and a phased fix plan in `plan/README.md` with `plan/phases/NN-<slug>.md`. A `--changes` audit writes `.agents/audits/<YYYY-MM-DD>-changes/` (`-changes-2`, `-changes-3` for repeats) with `README.md` and `issues/`, and no plan. Everything an audit writes, including what `--fix` writes while building, stays in that folder. Format: [references/audit-report.md](references/audit-report.md).
 
 Issue files describe exploitable bugs in detail. If `.agents/audits/` isn't gitignored, say so in the report and recommend ignoring it in a public repository; don't change `.gitignore` yourself.
 
@@ -67,12 +67,13 @@ Issue files describe exploitable bugs in detail. If `.agents/audits/` isn't giti
 7. **Verify.** Give every Critical, High and Medium lead to a fresh reviewer that didn't find it, with only the claim, its evidence and the files, told to **try to disprove it** and return confirmed, needs validation or rejected. It never sees the finder's reasoning, the same rule as `build`'s blind review. Without sub-agents, re-read each one yourself, adversarially, and mark it "self-verified".
 8. **Coverage critic** (whole-project audits). One fresh read-only reviewer gets the map and the coverage table and looks only for gaps: entry points nobody checked, sibling paths to the same effect, a skill an area needs but its rule doesn't name. Check what it finds; record anything left as deferred.
 9. **Write** the issue files (numbered across the audit, each with its fingerprint) and the audit's `README.md`.
-10. **Write the plan** as `PLAN.md` in the audit folder, with the `plan` template. It needs no plans-index row; `/build <path to PLAN.md>` builds it, and its findings file and screenshots go beside it (`FINDINGS.md`, `screenshots/`):
+10. **Write the plan** as `plan/README.md` plus `plan/phases/NN-<slug>.md` in the audit folder, with the `plan` templates. It needs no plans-index row; `/build <path to plan/README.md>` builds it, and its findings and screenshots go at the audit folder's root (`FINDINGS.md`, `screenshots/`):
     - **Skills:** every skill an issue names.
     - **Phases**, each one reviewable commit, in this order: Critical and High; Medium security; Medium correctness and data; UI, copy and accessibility; tests, docs and rules coverage (that phase tells the user to run `map`, never edits globs). Split a phase that would touch more than one area heavily. Each phase links its issue files.
-    - **Checks for you:** each needs-validation issue's check, so the owner can settle it.
+    - **Goals per phase**, in the `plan` format: for each fixed issue, its reproduction no longer works and its replay test passes; plus the checks that the phase's UI, docs or rules coverage landed. They cover every issue in the phase, and the plan's own Goals check the audit's scope end to end.
+    - **Checks for you:** each needs-validation issue's check, so the owner can settle it. These are not Goals: the audit can't run them.
     - **Decisions:** every Your call, with your recommendation (fix it, or accept the deviation and record it).
-11. **Report** to the user: counts by severity, the five issues that matter most, what drifted since the last audit, what the coverage table left deferred or blocked, the checks and Decisions waiting for them, and the audit and plan paths. Without `--fix`, stop here.
+11. **Report** to the user: counts by severity, the five issues that matter most, what drifted since the last audit, what the coverage table left deferred or blocked, the checks and Decisions waiting for them, and the audit and plan folders. Without `--fix`, stop here.
 
 When the user accepts a deviation, record it below the managed block of the matching rule, with the date and reason ("Accepted 2026-12-02: list endpoints return bare arrays; the mobile app depends on it"), and set that issue's status to `accepted`. Later audits skip it.
 
@@ -82,13 +83,13 @@ When the user accepts a deviation, record it below the managed block of the matc
 
 1. Record the user's words and the date at the top of `read/questions.md` in the audit folder (`overnight`'s format).
 2. Confirm every Decision as recommended, including each Your call. An accepted deviation is recorded in its rule as above.
-3. Build the plan phase by phase with `build`'s loop, including the blind security review. Commit each phase per `ship`. With `--changes`, see section 5: the fixes stay in the working tree and nothing is committed. **Never push**, open a PR, deploy, delete data, run a destructive migration on a database that holds data that matters, or loosen a check: `overnight`'s limits apply in full.
+3. Build the plan phase by phase with `build`'s loop, including the blind security review and the phase's Goals, run by you against the local app and recorded in `FINDINGS.md`. A Goal you can't check goes to `read/questions.md` with the exact command. Commit each phase per `ship`. With `--changes`, see section 5: the fixes stay in the working tree and nothing is committed. **Never push**, open a PR, deploy, delete data, run a destructive migration on a database that holds data that matters, or loosen a check: `overnight`'s limits apply in full.
 4. Fix confirmed issues only. Needs-validation issues stay open with their check in `read/questions.md`. An issue that can't be fixed safely without the user (a breaking API change for existing clients, a data migration) gets the safest reversible default or is left `open`, and goes in `read/questions.md`. Set each fixed issue's status to `fixed` with the commit.
 5. Re-audit the scope once at the end and report what's fixed, what's still open, and the questions waiting in the audit folder's `read/questions.md`.
 
 ## 5. `--changes [base]`: audit the change
 
-A quick pass over what one change touched, not the project. Run it before `/ship`, after a chat-driven change or around `/ui-verify`. It keeps section 1's rules, the three outcomes, the severity table, grouping repeats and the blind verify; it drops previous-audit matching, the coverage critic and `PLAN.md`.
+A quick pass over what one change touched, not the project. Run it before `/ship`, after a chat-driven change or around `/ui-verify`. It keeps section 1's rules, the three outcomes, the severity table, grouping repeats and the blind verify; it drops previous-audit matching, the coverage critic and the plan folder.
 
 1. **Base.** With no ref, everything not yet on the default branch: the merge base of `HEAD` and the default branch's upstream (`git symbolic-ref refs/remotes/origin/HEAD`; falling back to `origin/main`, `origin/master`, then local `main` or `master`), plus uncommitted and untracked non-ignored files. `--changes HEAD` is uncommitted work only; any other ref is the base. Resolve it to a commit and keep its SHA for the README. If no default branch resolves, stop and ask for a base.
 2. **Files.** Collect the changed paths: `git diff --name-only <base>...HEAD` plus `git status --porcelain` for staged, unstaged and untracked non-ignored files. A deletion is part of the change: read what it removed. With no changed files, say so and stop.
@@ -96,7 +97,7 @@ A quick pass over what one change touched, not the project. Run it before `/ship
 4. **Read the change and one hop.** Read the diff, then the direct callers and callees of the changed code and the entry points that expose it. A finding must involve the changed lines or what they newly expose. A pre-existing problem seen nearby goes in **Seen outside the change** as a lead for a full audit, never as an issue.
 5. **Check.** Check the change against each loaded reference's numbered rules and **Pre-merge checklist** and the Always list, and run the obvious-things sweep from [references/hunts.md](references/hunts.md) over the change. Run `map --check`'s checks only for folders the change added or moved.
 6. **Verify.** Give every Critical, High and Medium lead the blind verify of section 3's step 7, or mark it self-verified.
-7. **Write** to `.agents/audits/<YYYY-MM-DD>-changes/` (`-changes-2`… for repeats) in [references/audit-report.md](references/audit-report.md)'s formats: `README.md`, `issues/`, no `PLAN.md`. The README states the base, its SHA and the file count, covers only the touched areas, and lists the leads outside the change.
+7. **Write** to `.agents/audits/<YYYY-MM-DD>-changes/` (`-changes-2`… for repeats) in [references/audit-report.md](references/audit-report.md)'s formats: `README.md`, `issues/`, no plan folder. The README states the base, its SHA and the file count, covers only the touched areas, and lists the leads outside the change.
 8. **Report** the issues by severity, each with `file:line` and the recommended fix, then the leads outside the change, then suggest `/audit --fix --changes` or fixing and re-running.
 
 **`--fix --changes`.** The limits in section 4 apply. There is no plan: fix the confirmed issues in the working tree and commit nothing, because the change isn't shipped yet; each fix carries a regression test. A fix that adds security logic gets a blind review of the fix alone, briefed as `build`'s security reviewer role and told only the diff. Re-check the scope once, then report what's fixed and what's still open. Never push, deploy or loosen a check.
@@ -124,6 +125,7 @@ High or Medium: does the result fully defeat a control for an action with real c
 - [ ] Every coverage row is checked, issue, blocked, deferred or not applicable; a partial audit says so.
 - [ ] With `--changes`: every finding involves the changed lines or what they expose, nearby pre-existing problems are under "Seen outside the change", and the README names the base, its SHA and the file count.
 - [ ] The project's own conventions and accepted deviations produced no issues.
-- [ ] The plan's phases cover every confirmed issue except Nits, every needs-validation issue is under Checks for you, and every Your call is a Decision.
+- [ ] The plan folder's phases cover every confirmed issue except Nits, every needs-validation issue is under Checks for you, and every Your call is a Decision.
+- [ ] Every phase ends in **Goals** that prove its issues' reproductions no longer work and their replay tests pass; a Goal the build couldn't check is in `read/questions.md`.
 - [ ] With `--fix` on a plan: nothing pushed, every phase committed separately, every issue's status current.
 - [ ] With `--fix --changes`: nothing committed, pushed or deployed, every fix has a regression test, and new security logic in a fix had a blind review of the fix.

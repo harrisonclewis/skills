@@ -32,8 +32,8 @@ Last updated 2026-11-01, during the overnight run.
 
 | # | Question | Default now | Details |
 | --- | --- | --- | --- |
-| 1 | **Should a correct code reset the wrong-code count?** Today a session gets 5 wrong codes in its whole life, then it ends. Safer against a stolen cookie, but someone who mistypes 5 times in one session must sign in again | No reset | [<plan> findings](../findings/<plan>.md#security-review) |
-| 2 | **Production now refuses to start without `<CONFIG_VAR>`.** Add it to your deployment before releasing | As planned | [<plan> findings](../findings/<plan>.md#what-you-must-configure) |
+| 1 | **Should a correct code reset the wrong-code count?** Today a session gets 5 wrong codes in its whole life, then it ends. Safer against a stolen cookie, but someone who mistypes 5 times in one session must sign in again | No reset | [<plan> findings](../<plan>/findings.md#security-review) |
+| 2 | **Production now refuses to start without `<CONFIG_VAR>`.** Add it to your deployment before releasing | As planned | [<plan> findings](../<plan>/findings.md#what-you-must-configure) |
 
 ## Every open plan: recommendations taken as accepted
 
@@ -74,7 +74,7 @@ What has shipped on branch `<integration-branch>`, and what's next. Nothing is p
 
 | Plan | Commit | Checks | Findings |
 | --- | --- | --- | --- |
-| `<plan>`: `<one-line summary>` | `<short-sha>` | check, test, build; e2e `<n>/<n>` | [<plan> findings](../findings/<plan>.md) |
+| `<plan>`: `<one-line summary>` | `<short-sha>` | check, test, build; e2e `<n>/<n>` | [<plan> findings](../<plan>/findings.md) |
 
 Security reviews found:
 - **<plan>:** one medium (a guard could be bypassed) and several lower.
@@ -96,7 +96,7 @@ All were fixed before committing, apart from the few listed as accepted in each 
 | --- | --- | --- | --- |
 | Main | this checkout | `<integration-branch>` | <plan> (**done**) → <plan> (**building**) |
 | ui | `../app-ui` | `run/ui` | <plan> (**done**, reviewed, fixed) → <plan> (**building**) |
-| Not part of this run | | | <plan>: cancelled at your request; the file is left untouched |
+| Not part of this run | | | <plan>: cancelled at your request; the folder is left untouched |
 
 Keeping them apart: <databases, migration ranges, test-run budget, merge rule> (parallel-worktrees.md).
 
@@ -123,13 +123,13 @@ knowing beyond them. Your own notes file (`discoveries.md` at the repo root) is 
 ## In the code
 
 - **Display names accept control characters.** Every other free-text input refuses them; a NUL byte
-  probably answers 500. Fixed with the notes work. See [<plan> findings](../findings/<plan>.md).
+  probably answers 500. Fixed with the notes work. See [<plan> findings](../<plan>/findings.md).
 - **The admin modules are listed by hand in two places** (the build guard and the lint rule). A comment in each says to keep them in sync.
 
 ## On this machine
 
 - **The browser for e2e isn't found by default.** E2E needs `<BROWSER_PATH>=<path>`.
-- **Other sessions are working in this checkout.** `.agents/plans/features/<plan>.md` appeared during the run and is kept out of these commits.
+- **Other sessions are working in this checkout.** `.agents/plans/features/<plan>/README.md` appeared during the run and is kept out of these commits.
 - **The local dev database was rebuilt** for migration edits. Run the seed command after pulling if your data looks gone.
 ```
 

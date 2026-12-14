@@ -39,8 +39,8 @@ What the names *are* is owned by `codebase/naming`; where code *lives* by `codeb
 
 ## 3. Plans before architectural changes
 
-- **MUST** write a plan in `.agents/plans/features/<name>.md`, and have the user confirm its decisions, **before writing code**, for: a new feature; a new table, package, event, listener or endpoint family; a new dependency; any change to auth, security, rate limits, or how layers fit together; a convention change (renaming across layers, or moving files by a new rule). Bug fixes and changes within an existing design don't need a plan, and small items from the user's notes can be built as one batch without one (`triage`).
-- The template, the lifecycle (draft → confirmed → built → As built → `implemented/`), the plans index and the build loop are owned by `plan`.
+- **MUST** write a plan folder in `.agents/plans/features/<name>/` (a `README.md` and one file per phase in `phases/`), and have the user confirm its decisions, **before writing code**, for: a new feature; a new table, package, event, listener or endpoint family; a new dependency; any change to auth, security, rate limits, or how layers fit together; a convention change (renaming across layers, or moving files by a new rule). Bug fixes and changes within an existing design don't need a plan, and small items from the user's notes can be built as one batch without one (`triage`).
+- The template, the folder layout, the lifecycle (draft → confirmed → phase built with its Goals ticked → As built → the folder `git mv`-ed to `implemented/` after the last phase), the plans index and the build loop are owned by `plan`.
 
 ## 4. Record decisions with dates and overrides
 
@@ -54,4 +54,4 @@ What the names *are* is owned by `codebase/naming`; where code *lives* by `codeb
 - [ ] Read every doc (and plan) for each area touched before the first edit.
 - [ ] No unresolved doc/code disagreement — or the user was told and decided.
 - [ ] Every doc the change made untrue updated in this change; new docs indexed; doc links pass.
-- [ ] Architectural change? A plan exists with confirmed, dated decisions; on completion: Status, As built, moved to `implemented/`.
+- [ ] Architectural change? A plan folder exists with confirmed, dated decisions and a phase that ends in Goals; on completion: Status, As built, Goals ticked, and the folder moved to `implemented/` after the last phase.

@@ -180,13 +180,13 @@ You run these; agents never load them on their own (`/build`, or in an agent wit
 
 - [**update-skills**](skills/update-skills/SKILL.md): Installs or updates the **skills and rules** from the repository: **bundles**, **agents and scope**, your **`.ai/skills.json`**, the **`map`** run, and a report of every file changed.
 - [**map**](skills/map/SKILL.md): Maps project **folders** to **rule files**: writes `.ai/rules/`, its **index**, the `AGENTS.md` block and the Claude Code wiring, and repairs drift; **`--check`** reports without writing.
-- [**audit**](skills/audit/SKILL.md): Checks an existing app **against the installed skills**: **one issue file per gap** with evidence, a **drift comparison**, a **phased fix plan**, **`--changes`** for a quick audit of what you're about to ship, and **`--fix`** to build the fixes unattended.
+- [**audit**](skills/audit/SKILL.md): Checks an existing app **against the installed skills**: **one issue file per gap** with evidence, a **drift comparison**, a **phased fix plan** (`plan/` folder), **`--changes`** for a quick audit of what you're about to ship, and **`--fix`** to build the fixes unattended.
 - [**docs**](skills/docs/SKILL.md): Sets up and syncs your **internal** and **public docs**: a **report of stale, missing and leaked pages** before any edit, and **nothing invented**; **`--check`** reports only.
 - [**fix**](skills/fix/SKILL.md): Fixes **one bug**: a **failing test first**, the **root cause**, a **sibling sweep**, a **regression test**, and a hand-off to `plan` or a **security review** when the fix grows.
 - [**realign**](skills/realign/SKILL.md): Puts a drifted session **back on the rules**: re-reads them from disk, checks the change, fixes what was missed, and ends with the **rules in force**; **`--check`** reports only, **`--skip-code`** skips the code checks.
 - [**triage**](skills/triage/SKILL.md): Turns **raw notes** into routed work: a **notes batch**, a **plan** or a **question**.
-- [**plan**](skills/plan/SKILL.md): Writes a **plan** with **decisions and recommendations**, and queues it in the **plans index**.
-- [**build**](skills/build/SKILL.md): Builds one plan through the loop: **builder**, **diff check**, **blind security review**, **fixes**, **docs** and a **findings file**.
+- [**plan**](skills/plan/SKILL.md): Writes a **plan folder**: a README and one **phase** per reviewable commit, with **decisions**, **Goals** as the completion gate and an **index row**.
+- [**build**](skills/build/SKILL.md): Builds one plan or phase through the loop: **builder**, **diff check**, **blind security review**, **fixes**, **docs**, **checks**, the **phase's Goals** and a **findings file**.
 - [**overnight**](skills/overnight/SKILL.md): Builds the queue **unattended** with **recorded defaults**, the **`read/` hand-off folder** and **parallel worktrees**.
 - [**ship**](skills/ship/SKILL.md): **Commits** a reviewed plan, then **pushes** and opens a **PR** only with your go-ahead.
 - [**release**](skills/release/SKILL.md): Cuts and publishes a release of any package with **preflight**, **every check on the release commit**, release notes in **one fixed structure**, the **user's go-ahead**, an **annotated tag**, **checked assets** and **fix-forward** rules, reading each project's facts from its `RELEASING.md`.

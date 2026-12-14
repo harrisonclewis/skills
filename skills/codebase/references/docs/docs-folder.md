@@ -22,8 +22,9 @@ docs/
     README.md             folder layout, where new code goes, dependencies
     pages.md  api.md  design.md  forms-and-actions.md  testing.md  …
 .agents/plans/
-  features/<name>.md          open plans
-  features/implemented/       shipped plans (historical record)
+  features/<name>/README.md       an open plan: overview, shared design, phases table, Decisions and Goals
+  features/<name>/phases/         one file per reviewable commit, each ending in Goals
+  features/implemented/           shipped plans, whole folders (historical record)
 ```
 
 ## The agent guide's doc table

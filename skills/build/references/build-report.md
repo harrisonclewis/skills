@@ -2,7 +2,9 @@
 
 Read when writing or updating the findings for a plan, a phase, or a batch of the user's notes.
 
-Every plan built by agents gets `findings/<plan>.md`, beside the `read/` folder it reports into (`plan`). It is the plan's build report: what shipped, where the build differs, what the user must decide or configure, and the independent security review. The plan says what was intended. The findings file says what happened.
+Every plan built by agents gets `findings.md` in its plan folder, `.agents/plans/features/<plan>/findings.md`, beside the `README.md`, `phases/`, `screenshots/` and `read/` (`plan`). It is the plan's build report: what shipped, where the build differs, what the user must decide or configure, the Goals evidence, and the independent security review. The plan says what was intended. The findings file says what happened.
+
+An audit's plan folder keeps its findings at the audit root as `FINDINGS.md`, with `screenshots/` beside it. The sections are the same, and the header links `plan/README.md`.
 
 **Why a separate file and not just the plan:** the plan stays readable as a design. The findings file can be long, with commit tables, severity tables and exact check counts, and it keeps the reviewer's words apart from the builder's.
 
@@ -13,17 +15,18 @@ Every plan built by agents gets `findings/<plan>.md`, beside the `read/` folder 
 | Header, What shipped, Where the build differs, Decisions made while building, Stronger than the plan asked, Fixed without asking, What you must configure, Risks that remain, For later plans, Environment notes | Builder drafts, orchestrator checks against the diff |
 | For you to decide | Orchestrator (also copied to `read/questions.md`) |
 | Checks | Orchestrator, from runs it watched itself |
+| Goals | Orchestrator, from checks it ran against the real thing |
 | Security review | Pasted from the security reviewer's output, unedited apart from the Resolution column and Fix results |
 
-A section with nothing in it is **left out**, unlike the plan, where every section is kept. "Security review" and "Checks" are never left out.
+A section with nothing in it is **left out**, unlike the plan, where every section is kept. "Checks", "Goals" and "Security review" are never left out.
 
 ## Sections, in order
 
 ```markdown
 # Findings: <plan id>, <plan title>
 
-Plan: [<plan>](../../implemented/<plan>.md). Built on the <line> worktree (`../app-<line>`, branch `run/<line>`)
-[, with every recommendation in its Decisions table taken as accepted]. Screenshots are in [<plan>/](../../screenshots/<plan>/).
+Plan: [README.md](README.md). Built on the <line> worktree (`../app-<line>`, branch `run/<line>`)
+[, with every recommendation in its Decisions table taken as accepted]. Screenshots are in [screenshots/](screenshots/).
 
 ## What shipped
 
@@ -36,7 +39,7 @@ A summary list or table of the user-visible result, then the commits:
 | `<short-sha>` | Web: dialogs and the new page |
 | `<short-sha>` | Docs; the plan implemented and moved |
 
-Screenshot links, each described: [the dialog](../../screenshots/<plan>/<dialog>.png), [on a phone](../../screenshots/<plan>/<phone>.png).
+Screenshot links, each described: [the dialog](screenshots/<dialog>.png), [on a phone](screenshots/<phone>.png).
 
 ## Where the build differs from the plan (recorded in the plan)
 
@@ -85,12 +88,25 @@ Exact commands and exact results, never "all green":
 - e2e: `<n>` of `<n>`.
 Flakes are named: which test flaked, how often, and that it passed alone afterwards (for example, one flaky run of an untouched test that passed alone 3 of 3 times).
 
+## Goals
+
+The phase file's `## Goals`, copied item by item, each ticked with the evidence that it passes:
+
+| # | Goal | Check | Result |
+| --- | --- | --- | --- |
+| 1 | <the Goal, as written in the phase file> | `<command>` / <the behaviour checked> | <result, count or screenshot link> |
+
+- **The orchestrator runs each one against the real thing**, not a dev shortcut, and pastes the command and its result.
+- **An unticked Goal stays in the table**, with what is still needed. It is also in "For you to decide" and `read/questions.md`, with the exact command for the user.
+- **A waived Goal** says so, with the date, the user's words and the reason. The phase's As built repeats it.
+- The plan's own Goals are recorded the same way after the last phase.
+
 ## Security review
 
 (the reviewer's output: see below)
 ```
 
-**Phased plans** repeat the per-build sections under `## Phase 1`, `## Phase 2` and so on (`### What shipped`, `### Where the build differs`, `### Security review`). A phase's review fixes get their own heading: `## Phase 1 fixes (\`<short-sha>\`..\`<short-sha>\`)`.
+**Phased plans** repeat the per-build sections under `## Phase 01`, `## Phase 02` and so on (`### What shipped`, `### Where the build differs`, `### Goals`, `### Security review`). A phase's review fixes get their own heading: `## Phase 01 fixes (\`<short-sha>\`..\`<short-sha>\`)`. A phase that leaves a Goal unticked says why there.
 
 **Builds from the user's notes** (a batch of small items, not a plan) use a per-note table instead of What shipped:
 
@@ -99,7 +115,7 @@ Flakes are named: which test flaked, how often, and that it passed alone afterwa
 
 | Note | Commit | What changed | Screenshot |
 | --- | --- | --- | --- |
-| "Forgot password" under the password input | `<short-sha>` | It's now the field's description, 12px below the input | [<the page>](../../screenshots/<plan>/<page>.png) |
+| "Forgot password" under the password input | `<short-sha>` | It's now the field's description, 12px below the input | [<the page>](screenshots/<page>.png) |
 ```
 
 They add two sections (`triage`):

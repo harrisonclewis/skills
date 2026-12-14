@@ -5,8 +5,10 @@ Read when writing an audit's `README.md` (whole, area or `--changes`), an issue 
 ```
 .agents/audits/<YYYY-MM-DD>/
   README.md                 summary, coverage, drift, checks for you, Your call, rejected leads
-  PLAN.md                   the phased fix plan (`plan` template)
-  FINDINGS.md               written by `build` while fixing
+  plan/
+    README.md               the phased fix plan (`plan` template)
+    phases/01-<slug>.md     one phase, one reviewable commit, ending in Goals
+  FINDINGS.md               written by `build` while fixing, one `## Phase NN` section per phase
   screenshots/              `build`'s evidence for UI fixes
   read/                     `--fix` hand-off: questions.md, progress.md
   issues/
@@ -14,9 +16,11 @@ Read when writing an audit's `README.md` (whole, area or `--changes`), an issue 
     02-unknown-json-fields-accepted.md
 ```
 
-The issues are the evidence; `PLAN.md` is what gets built. Keep them apart so the plan stays readable and each issue can be long.
+The issues are the evidence; `plan/README.md` is what gets built. Keep them apart so the plan stays readable and each issue can be long.
 
-A `--changes` audit writes `.agents/audits/<YYYY-MM-DD>-changes/` (`-changes-2`… for repeats): the same `README.md` and `issues/`, no `PLAN.md`.
+The plan folder follows the `plan` templates exactly: a README with the overview, shared design, phases table, plan-level Decisions and Goals, and one file per phase in `phases/`. Each phase's **Goals** prove that phase's issues are fixed (their reproductions no longer work and their replay tests pass) and are ticked by `build`'s orchestrator with the evidence in `FINDINGS.md`. `/build <path to plan/README.md>` builds it.
+
+A `--changes` audit writes `.agents/audits/<YYYY-MM-DD>-changes/` (`-changes-2`… for repeats): the same `README.md` and `issues/`, no plan folder.
 
 ## README.md
 
@@ -24,7 +28,7 @@ A `--changes` audit writes `.agents/audits/<YYYY-MM-DD>-changes/` (`-changes-2`�
 # Audit <YYYY-MM-DD>
 
 Scope: <whole project | area http | skill enumeration> (<complete | partial: why>). Skills version: <from .ai/skills.json>.
-Previous audit: [<date>](../<date>/README.md) | none. Plan: [PLAN.md](PLAN.md). Mode: report | --fix.
+Previous audit: [<date>](../<date>/README.md) | none. Plan: [plan/README.md](plan/README.md). Mode: report | --fix.
 Source: <commit>, <clean | uncommitted changes>. Checks run: <command: result>, or "none".
 
 ## Summary
