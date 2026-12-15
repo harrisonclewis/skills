@@ -50,7 +50,7 @@ db.raw(`ORDER BY ${req.query.sort}`)
 - Scrubbing is a backstop. Never build an error, exception or panic message from a secret, a password, or a typed value.
 - **Panics/uncaught exceptions** are recovered into the generic 500; their value is logged only through the scrubbing helper.
 - **Request IDs** are server-generated (`req_` + random); an incoming `X-Request-ID` is ignored (it would let a client forge log correlation).
-- **500 body:** `{"error": "Something went wrong. Please try again.", "requestId": "req_..."}`. The detail is in the log under that ID.
+- **500 body:** `{"error": {"code": "internal", "message": "Something went wrong. Please try again.", "requestId": "req_..."}}`. The detail is in the log under that ID.
 - Slow-query logs record timing and the statement shape, never values.
 - **Client error reports** send the route pattern, never `location.href`; strip quoted JSON from parse-error messages; scrub on receipt; any page showing them labels them user-reported and never links them.
 - Metric labels and similar come only from fixed sets, never from request values (`production/observability`).

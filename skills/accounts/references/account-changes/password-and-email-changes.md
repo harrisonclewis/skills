@@ -10,7 +10,7 @@ Read this when building password reset, a signed-in password change, an email ch
 POST /api/auth/password-resets {email}            # Challengeable("password_reset"); no hashing slot needed
 
 mail off → 503 for everyone
-email shape → 422
+email shape → 422 validation_failed with fields
 auth:per-ip → password-reset:per-ip → password-reset:per-email (typed, every address) → password-reset:global
 record auth.password_reset.requested {email, ip}
 202, empty body
@@ -33,9 +33,9 @@ record auth.password_reset.sent
 
 ### Page and completion
 
-- The page `/auth/forgot-password/<token>` first calls `POST …/check {token}` → 204 or 422 `field: "token"`. The token travels to the API **only in a JSON body**. The page is never challengeable and loads nothing third-party.
+- The page `/auth/forgot-password/<token>` first calls `POST …/check {token}` → 204 or 422 `validation_failed` with a `fields` entry for `token`. The token travels to the API **only in a JSON body**. The page is never challengeable and loads nothing third-party.
 - `PATCH /api/auth/password-resets {token, newPassword}` under `auth:per-ip` + hashing slot:
-  1. token shape, new-password rule (422);
+  1. token shape, new-password rule (422 `validation_failed` with `fields`);
   2. a cheap validity check before hashing (don't burn Argon2 on a dead link);
   3. tx: lock user, **then** the link (the same order as a password change, so they can't deadlock); recheck the link and that the user isn't suspended; save the hash; delete the link, **every** session and admin session; **clear the account lock and its failures**; mark the email verified; record `auth.password_reset.completed`;
   4. answer `{email}` so the login page can prefill it. **Nobody is signed in** (if MFA is on, a reset link alone must not create a session).
@@ -52,8 +52,8 @@ record auth.password_reset.sent
 | Locked | 202 identical | link; completing it clears the lock |
 | Unverified | 202 identical | link; completing it verifies the email |
 | Blocked address | 202 identical | n/a (only accountless addresses can be blocked) |
-| Dead, used or malformed token | 422 `token`, one message | |
-| Two tabs completing one link at once | one 200, one 422 `token` | |
+| Dead, used or malformed token | 422 `validation_failed`, `fields` entry for `token` (`invalid_value`), one message | |
+| Two tabs completing one link at once | one 200, one 422 `validation_failed` on `token` | |
 
 **Where the paths converge:** entirely at the request. The listener is the only place that knows.
 
@@ -66,7 +66,7 @@ UI copy is conditional for everyone: "If an account uses this email, we've sent 
 | UI steps | current password → optional `POST …/password/verify` (204/422) → new + confirm → `PATCH` | new + confirm (client-only check) → code → `PATCH` |
 | Body | `{currentPassword, newPassword}` | `{newPassword, code}`; any `currentPassword` is ignored |
 | Limit | `password-check:per-user` (user ID) | `mfa:per-account` (user ID); a blank code → 422 before counting |
-| Wrong factor | 422 `currentPassword` | 422 `code` (also when the right password is sent without a code) |
+| Wrong factor | 422 `validation_failed`, `fields` entry for `currentPassword` (`invalid_value`) | 422 `validation_failed`, `fields` entry for `code` (`required` when absent, `invalid_value` when wrong) |
 
 ```
 PATCH /api/auth/password            # recovery route: unmetered by the per-user budget, keeps its auth limits
@@ -74,7 +74,7 @@ tx: lock user row
     required factor from the locked row (MFA on → code; off → password)
     verify factor (consumes the TOTP step or recovery code)
     newPassword ≠ current?  (an Argon2 check against the current hash, only AFTER the factor passed)
-       → 422 {field: "newPassword"} and ROLLBACK, so the code isn't consumed
+       → 422 validation_failed, fields: [{field: "newPassword", code: "invalid_value", ...}] and ROLLBACK, so the code isn't consumed
     save hash; delete reset link; delete EVERY session (incl. this one) and admin sessions;
     clear the account lock; cancel any pending email change
     record auth.password_changed
@@ -83,7 +83,7 @@ listener: mail the owner "Your password was changed" (no acting link; "if this w
 ```
 
 - **Same-as-current is checked after the factor passed.** Otherwise "must differ from your current password" is a password oracle for a stolen session.
-- **The server decides the factor from the locked row.** A client sending `{currentPassword}` to an MFA account gets 422 on `code`.
+- **The server decides the factor from the locked row.** A client sending `{currentPassword}` to an MFA account gets 422 `validation_failed` with a `fields` entry for `code`.
 - **Recovery routes are unmetered by the per-user write budget** (but keep `auth:per-ip`, their own per-user limits and the hashing slot): a stolen session must not be able to burn the owner's budget and stop them changing the password.
 
 ## Change email (signed in)
@@ -95,9 +95,9 @@ A singleton resource for the current account: `GET` (resume this session's pendi
 ```
 POST /api/auth/email-change {email, currentPassword | code}
 
-body-only validation (email shape; same as current address → 422 field email: only reveals the account's own value)
+body-only validation (email shape; same as current address → 422 validation_failed with fields entry for email and field code invalid_value: only reveals the account's own value)
 email-change:per-user → email-change:per-email (destination, every address alike) → email-change:global
-fresh proof chosen by the locked row (password, or code when MFA is on) → 422 on the field
+fresh proof chosen by the locked row (password, or code when MFA is on) → 422 validation_failed with fields entry (field code invalid_value)
    a refused proof or limit leaves any earlier pending request usable
 replace this account's pending change (bound to user AND this session's digest)
 record auth.email_change.requested
@@ -116,17 +116,17 @@ record auth.email_change.requested
 
 ```
 PATCH {code}   (only the initiating session; destination taken from the row, never the body)
-  not issued yet → 409 {pending: true} (no attempt spent)
-  expired / replaced / cancelled / other session → 410
-  wrong → 422 {field: "code"}; 5th wrong → 410
+  not issued yet → 409 {"error": {"code": "code_pending", "message": "Your code is on its way. Try again in a moment."}} (no attempt spent)
+  expired / replaced / cancelled / other session → 410 gone
+  wrong → 422 validation_failed, fields: [{field: "code", code: "invalid_value", ...}]; 5th wrong → 410 gone
   right → tx: user lock → session lock → pending row → lockEmail(destination)
-          destination taken OR blocked → 409 "This email address cannot be used. Choose another address."   (one error for both; code holder only)
+          destination taken OR blocked → 409 conflict "This email address cannot be used. Choose another address."   (one error body, code and message for both; code holder only)
           reserve the completion cap inside the tx
           history row (old address, owned_from, released_at = now); new email; email_version + 1; email_changed_at
           delete reset links, verification codes, MFA challenges, unconfirmed TOTP setups
           revoke every app and admin session
           record auth.email_changed
-        then rotate this browser's session; if rotation fails after commit → 401 "Sign in with your new address"
+        then rotate this browser's session; if rotation fails after commit → 401 unauthenticated "Sign in with your new address"
 ```
 
 - **Notices to both inboxes**, from two independent listeners (one failing doesn't resend the other), each reading the **committed event's captured addresses**, never the current one. The old-inbox notice **never shows the new address**. Neither carries a reversal token; they're notices, not approvals; they aren't rate-limited (security mail).
@@ -139,14 +139,14 @@ PATCH {code}   (only the initiating session; destination taken from the row, nev
 
 ### Verification off
 
-`POST` completes directly after fresh proof: 200 with the session; the new address is **unverified**. Taken and blocked share the same generic 409, matching verification-off sign-up (an accepted leak of that mode; production runs with verification on). The `requested` event is still committed so the owner of a taken address gets the notice. Use a savepoint so a refused claim doesn't consume a recovery code.
+`POST` completes directly after fresh proof: 200 with the session; the new address is **unverified**. Taken and blocked share the same 409 `conflict` body, code and one-entry `fields` list (`field: "email"`, field code `taken`), matching verification-off sign-up (an accepted leak of that mode; production runs with verification on). The `requested` event is still committed so the owner of a taken address gets the notice. Use a savepoint so a refused claim doesn't consume a recovery code.
 
 ### What each caller sees
 
 | Caller | Sees |
 | --- | --- |
 | Initiating session | its own pending destination, expiry and state |
-| Another session of the same account | `{pending: null}`; `PATCH` → 410; may replace with fresh proof |
+| Another session of the same account | `{pending: null}`; `PATCH` → 410 `gone`; may replace with fresh proof |
 | Owner of the destination account | an informational notice only |
 | Blocked destination | nothing |
 | Stolen session without proof | can't start a change |
@@ -154,8 +154,8 @@ PATCH {code}   (only the initiating session; destination taken from the row, nev
 
 ### Tests
 
-- POST, GET (after the listener) and wrong-code `PATCH` for a free, a taken and a blocked destination: **byte-for-byte** (status, body with the address substituted, headers except request ID) and the same tables touched; only the inboxes differ. Status and `state` alone are not enough.
-- A right code after the destination was taken or blocked → the same 409 body for both.
+- POST, GET (after the listener) and wrong-code `PATCH` for a free, a taken and a blocked destination: **byte-for-byte** (status, body including `error.code`/`fields`, headers except request ID) and the same tables touched; only the inboxes differ. Status and `state` alone are not enough.
+- A right code after the destination was taken or blocked → the same 409 body, `conflict` code and `fields` for both.
 - Concurrent claims of one address by two accounts: one wins, the other 409, never 500.
 - A→B→A: a reset queued before the change is never delivered.
 

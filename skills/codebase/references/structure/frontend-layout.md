@@ -39,7 +39,7 @@ web/src/
       admin/                      admin-only feature UI
   lib/
     api/
-      client.<ext>                the one HTTP helper: fetch, CSRF header, error shape, auth redirect
+      client.<ext>                the one HTTP helper: fetch, CSRF header, error parsing (code/message/fields/requestId), auth redirect
       projects.<ext>              api.projects(ws).index/show/store/update/destroy; paths.projects(ws)…
       workspaces.<ext>
       admin.<ext>                 admin build only
@@ -112,7 +112,8 @@ api.projects(ws).destroy(prj)     -> DELETE ...
 ```
 
 - One file per resource; methods and typed paths use the API's action names (`codebase/naming`).
-- Only `lib/api/client.<ext>` calls `fetch`; resource files call it.
+- Only `lib/api/client.<ext>` calls `fetch`; resource files call it. The helper parses every API error body `{"error": {code, message, fields?, requestId?}}` once and exposes `error.code`, `error.message`, `error.fields` and `error.requestId`; callers branch on `error.code`, never on `message` or a status-plus-boolean.
+- Forms attach every `error.fields[]` entry `{field, code, message}` to its input by `field`; `ErrorNotice` shows `error.message` when there are no fields or an entry's field isn't on the form (`frontend/ui-data`).
 - Cache keys (SWR, TanStack Query, Vue Query, Svelte stores) are built from `paths.*` and include the user ID, so one user's cache is never shown to the next (`frontend/ui-data`).
 - **Typed paths carry their response type.** In TypeScript: `type ApiPath<T> = string & { readonly response?: T }`, so `useResource(paths.projects(ws).index())` infers `Page<Project>`. Nobody writes the type by hand, and a path can't be paired with the wrong one. The field is compile-time only (a phantom type).
 - **A resource client implements only the methods the API has.** Leave an unsupported one out (or commented with a pointer to the missing endpoint), never a stub that 404s at runtime.

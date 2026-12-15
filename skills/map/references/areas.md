@@ -36,7 +36,7 @@ Look for: `app/Http/Controllers`, `routes/`, `internal/http`, `internal/handlers
 
 Load `backend/api` and `codebase/naming`; also `security/authorisation` for a mutation or tenant-scoped route, `backend/api-lists` for a list endpoint, `security/rate-limits` for a route that creates rows, sends mail or checks a secret, `security/defaults` for anything signed out.
 
-- Errors are `{"error": "..."}` with `field` when one input is at fault; a 500 says only "Something went wrong" plus the request ID.
+- Errors are `{"error": {code, message, fields?}}`; `fields` lists every invalid input; a 500 says only "Something went wrong" plus `error.requestId`.
 - Missing, malformed, another tenant's and not-a-member are the same 404; check tenant before permission.
 - Bodies are capped, strict and single-object; unknown fields are 400; nothing is coerced.
 - Handlers never build queries; the tenant comes from the path and the user from the session.

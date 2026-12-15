@@ -23,7 +23,7 @@ verify = constant-time compare; needsRehash(stored) when its parameters are belo
 POST /api/auth/sessions {email, password}        # Challengeable("login")
 
 1. decode; normalise email (trim, lowercase)
-   malformed email or password > 128 bytes → the same 401 as a wrong password (no 422 here)
+   malformed email or password > 128 bytes → the same 401 invalid_credentials as a wrong password (no 422 here)
 2. auth:per-ip (+ hashing slot; 503 when busy)
 3. login:per-email   (typed address, every address alike; its own counter, shared with no other flow)
 4. row  = SELECT id, password_hash FROM users WHERE email = $1     -- one fixed-shape index lookup
@@ -32,7 +32,7 @@ POST /api/auth/sessions {email, password}        # Challengeable("login")
 6. if !ok:
        record auth.login_attempted {result: row ? "wrong_password" : "unknown_account"}   -- same insert shape
        count a failure for the lock (same upsert for every address, see below)
-       → 401 {"error": "Email or password is incorrect."}
+       → 401 {"error": {"code": "invalid_credentials", "message": "Email or password is incorrect."}}
 7. --- proof boundary: everything below runs only for the right password ---
    if needsRehash(row.password_hash): store a new hash with current params
    state = SELECT mfa_enabled_at, suspended_at, email_verified_at, email_version FROM users ...
@@ -52,9 +52,9 @@ POST /api/auth/sessions {email, password}        # Challengeable("login")
 POST /api/auth/sessions/mfa {code}              # not Challengeable: the password already proved something
 
 challenge = find by sha256(mfa cookie), purpose "login", not expired, same email_version
-  missing / expired → 401 "Enter your password again."
+  missing / expired → 401 unauthenticated "Enter your password again."
 mfa:per-account (user ID, from any IP; 5 / 15 min) + auth:per-ip block level
-wrong code → 422 {field: "code"}; 5th wrong → delete challenge, 401 "Too many wrong codes. Enter your password again."
+wrong code → 422 validation_failed, fields entry for code (field code invalid_value); 5th wrong → delete challenge, 401 unauthenticated "Too many wrong codes. Enter your password again."
 right code → delete challenge; finishSignIn(user)
 ```
 
@@ -66,13 +66,13 @@ Runs only after full proof (password, plus code when MFA is on), under the user 
 
 ```
 finishSignIn(user):
-  lock user row; recheck email_version (an email change in between → 401 "Sign in again")
-  if suspended:  record result "suspended"; 403 {"error": "This account has been suspended. Contact support.", "suspended": true}
+  lock user row; recheck email_version (an email change in between → 401 unauthenticated "Sign in again")
+  if suspended:  record result "suspended"; 403 {"error": {"code": "account_suspended", "message": "This account has been suspended. Contact support."}}
   if locked(user.email):  record result "locked" (the listener mails the owner)
-                 403 {"error": "This account has been blocked due to repeated failed login attempts. Check your email to unblock.", "locked": true}
+                 403 {"error": {"code": "account_locked", "message": "This account has been blocked due to repeated failed login attempts. Check your email to unblock."}}
   create session (rotation, cap), clear the lock's failure count
   record auth.logged_in → 200 {user, csrfToken, ...}
-  if unverified and verification is required: the session exists, but every route except the allow-list answers 403 {verificationRequired: true}
+  if unverified and verification is required: the session exists, but every route except the allow-list answers 403 {"error": {"code": "verification_required", ...}}
 ```
 
 `createSession` also refuses suspended users under the lock, as a backstop for any path that forgets.
@@ -81,14 +81,14 @@ finishSignIn(user):
 
 | Case | Password step | Code step |
 | --- | --- | --- |
-| Unknown email | 401 (dummy hash) | n/a |
-| Known, wrong password, any state | 401 **identical** | n/a |
+| Unknown email | 401 `invalid_credentials` (dummy hash) | n/a |
+| Known, wrong password, any state | 401 `invalid_credentials` **identical** | n/a |
 | Right password, MFA off, active | 200 session | n/a |
-| Right password, MFA off, suspended | 403 suspended, no session | n/a |
-| Right password, MFA off, locked | 403 locked, no session, owner mailed | n/a |
-| Right password, MFA off, unverified (required mode) | 200 session, then 403 `verificationRequired` everywhere else | n/a |
-| Right password, MFA on, **any state** | 200 `{mfaRequired}` (identical for active, suspended, locked) | wrong: 422, identical for every state |
-| Right code, active / suspended / locked / unverified | | session / 403 suspended / 403 locked + mail / session + gate |
+| Right password, MFA off, suspended | 403 `account_suspended`, no session | n/a |
+| Right password, MFA off, locked | 403 `account_locked`, no session, owner mailed | n/a |
+| Right password, MFA off, unverified (required mode) | 200 session, then 403 `verification_required` everywhere else | n/a |
+| Right password, MFA on, **any state** | 200 `{mfaRequired}` (identical for active, suspended, locked) | wrong: 422 `validation_failed`, identical for every state |
+| Right code, active / suspended / locked / unverified | | session / 403 `account_suspended` / 403 `account_locked` + mail / session + gate |
 
 **Where the paths converge:** unknown and wrong passwords at the dummy hash and the single message; every account state at the password step when MFA is on; every state at "wrong code". The web client treats a 403 at the code step like a 401: back to the password step, showing the server's message.
 
@@ -161,11 +161,11 @@ Bound it, in this order:
 
 ### Tests
 
-- Wrong passwords before, at and after the threshold: byte-identical 401s, identical to an unknown address at the same counts.
+- Wrong passwords before, at and after the threshold: byte-identical 401s (`invalid_credentials`), identical to an unknown address at the same counts.
 - The failure upsert touches the same tables for known and unknown addresses (query hook); `users` is read once (the hash fetch) on both.
-- Right password while locked (MFA off): 403 with the exact message, no session, one notice queued; MFA on: `{mfaRequired}` identical to an unlocked account, wrong codes identical, right code → 403 + notice.
+- Right password while locked (MFA off): 403 `account_locked` with the exact message, no session, one notice queued; MFA on: `{mfaRequired}` identical to an unlocked account, wrong codes identical, right code → 403 `account_locked` + notice.
 - The notice cap: the 4th successful-but-locked sign-in in a day sends nothing and records the crossing once.
-- Unblock link: check, unblock, single use, dead link → 422 `token`; GET never unblocks.
+- Unblock link: check, unblock, single use, dead link → 422 `validation_failed` with a `fields` entry for `token`; GET never unblocks.
 - Reset completion clears the lock; expiry clears it.
 
 ## MFA (TOTP)
@@ -204,7 +204,7 @@ Sensitive signed-in actions re-prove in **the same request and transaction**. Th
 | --- | --- | --- |
 | Change password | current password | a code **instead of** the password |
 | Change email | current password | a code instead of the password |
-| Delete account / delete tenant | current password | **a code** (the password alone is refused with 422 on `code`) |
+| Delete account / delete tenant | current password | **a code** (the password alone is refused with 422 `validation_failed` in `fields` for `code`) |
 | Export personal data, MFA setup, create/broaden API key | current password | a code (MFA setup: n/a) |
 | Disable MFA, new recovery codes | n/a | password **and** code |
 | Admin actions | n/a | a code from the last 5 minutes (step-up window) |
@@ -212,13 +212,13 @@ Sensitive signed-in actions re-prove in **the same request and transaction**. Th
 ```
 tx:
   user = SELECT ... FROM users WHERE id = $session_user FOR UPDATE
-  if user.mfa_enabled_at: consumeCode(user, body.code)          → 422 {field: "code"}
-  else:                   verifyPassword(user, body.currentPassword) → 422 {field: "currentPassword"}
+  if user.mfa_enabled_at: consumeCode(user, body.code)          → 422 validation_failed, fields: [{field: "code", code: "invalid_value", ...}]
+  else:                   verifyPassword(user, body.currentPassword) → 422 validation_failed, fields: [{field: "currentPassword", code: "invalid_value", ...}]
   ... the action, in the same transaction; a refusal later rolls back so the code isn't consumed ...
 ```
 
 - **Why a code instead of the password** when MFA is on: a stolen session plus a phished password must not be enough. (Session plus second factor without the password is: the same trade-off as GitHub's sudo mode.)
-- **Wrong proof is 422 on the field, never 401**: clients treat 401 as "session expired" and sign the user out.
+- **Wrong proof is 422 `validation_failed` in `fields` (field code `invalid_value`), never 401**: clients treat 401 as "session expired" and sign the user out.
 - A UX pre-check endpoint ("is my current password right?" so the form can advance) is fine, but the action checks again; nothing remembers that the first check passed.
 - Signed-in password checks count against `password-check:per-user` (keyed by user ID), **not** the anonymous `login:per-email`; code checks against `mfa:per-account`. See `accounts/enumeration` (`known-pitfalls.md`) for why they must not share.
-- An MFA change racing the action (detected under the lock) → 422 asking for the proof again, not 500.
+- An MFA change racing the action (detected under the lock) → 422 `validation_failed` asking for the proof again, not 500.

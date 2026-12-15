@@ -66,7 +66,7 @@ Why: a silently disabled button is the most common "the app is broken" report.
 
 ### Errors and success
 
-- A form's failure: the error notice below the action row. A one-off button's failure: an error toast. A field-specific failure: under the field. Success: a toast. (`frontend/ui-data`)
+- A form's failure: the error notice below the action row. A one-off button's failure: an error toast. Each `error.fields[]` entry: its `message` under the matching input by `field`; when `fields` is absent or an entry's field isn't on the form, show `error.message` in `ErrorNotice`. Success: a toast. (`frontend/ui-data`)
 
 ### Read-only vs disabled fields
 
@@ -127,7 +127,7 @@ The collapsed section at the bottom of settings (table above):
   disabled={typed !== project.name}  disabledReason="Fill in required fields"
   onConfirm={() => api.projects(t).destroy(project.id)}           // runs through the action hook
   onConfirmed={() => toast.success("Acme deleted.")}
-  onError={showOnField}                                           // optional: API error naming a field
+  onError={showFields}                                            // optional: attach error.fields entries; ErrorNotice shows error.message when no field matches
 >
   {optional fields: type-to-confirm, password}
 </ConfirmationDialog>
@@ -180,7 +180,7 @@ Look at it at phone width and desktop width. Every action is at the bottom right
 | A settings Save that is always enabled | Disabled until the normalised value differs and is valid |
 | A disabled Save with no `disabledReason` | "No changes made" or "Fill in required fields" |
 | A create, sign-in or wizard submit disabled until valid | Keep it enabled and validate on submit |
-| Validation shown only in a toast or at the top of the form | Under each field, `aria-invalid`, focus the first invalid one |
+| Validation shown only in a toast or at the top of the form | Under each field from `error.fields[]`, `aria-invalid`, focus the first invalid one; `error.message` in `ErrorNotice` when no field matches |
 | `onClick` on the submit button | `onSubmit` on the form |
 | A Cancel, Reveal or Copy button without `type="button"` | Add it |
 | A confirmation built from `Dialog` by hand | The one confirmation component |

@@ -86,6 +86,6 @@ Content-Security-Policy:
 | Request deadline | 10 s | A context/deadline every DB query and outbound call inherits |
 | Server timeouts | read-header, read, write, idle all set | Defaults are often "infinite"; slowloris holds connections open |
 | Outbound calls | explicit timeout, no redirects to private addresses | `production/alerting` for SSRF rules on webhooks |
-| JSON | reject unknown fields; validate every length | 400 for unknown fields, 422 for invalid values (`backend/api`) |
+| JSON | reject unknown fields; validate every length | 400 `bad_request` for unknown fields, 422 `validation_failed` with `fields` for invalid values (`backend/api`) |
 
 Every list endpoint has a maximum page size; every free-text field has a maximum length. Nothing a client sends is unbounded.

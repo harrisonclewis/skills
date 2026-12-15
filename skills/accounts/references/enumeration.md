@@ -40,20 +40,21 @@ The flow-by-flow designs live in the other auth skills: `accounts/sign-up`, `acc
 
 ## 2. Hidden resources
 
-- **Bearer failures:** one `401 {"error": "Invalid API credential."}` + `WWW-Authenticate: Bearer` for missing, malformed, unknown, wrong, revoked, expired and ineligible-owner keys, with a dummy constant-time compare when there's nothing to compare. A valid key on another tenant's path → the unknown-route 404, without querying that tenant. **Scope before permission** (404 before 403).
+- **Bearer failures:** one `401 {"error": {"code": "invalid_credential", "message": "Invalid API credential."}}` + `WWW-Authenticate: Bearer` for missing, malformed, unknown, wrong, revoked, expired and ineligible-owner keys, with a dummy constant-time compare when there's nothing to compare. A valid key on another tenant's path → the unknown-route 404 `not_found`, without querying that tenant. **Scope before permission** (404 before 403).
+- **The code is part of the identical answer.** A code must never reveal more than the message and status already do: wherever responses must be identical, `error.code` is identical too. Sign-in uses `invalid_credentials` for wrong password and unknown email alike; every Bearer failure uses `invalid_credential`; missing, foreign, malformed and hidden resources use `not_found`.
 - **Hidden admin door:** a wrong, near-miss or missing key, admin disabled, or the right key from outside the allowlist → **exactly** `/nowhere`, served by the same handler. A catch-all `/api/admin/` route behind the gate prevents 405 leaks. Constant-time comparison against all configured keys, no early exit. No admin code in the public bundle.
-- **Tenant 404s:** look the tenant up **through the caller's membership in one query**; non-member, missing and malformed are one 404; child IDs are always `WHERE public_id = ? AND tenant_id = ?`.
-- **Records:** missing, malformed ID, another tenant's, and "not a member" are the **same 404**, with no query for a malformed ID. 403 is only for "you are a member but your role lacks this permission". Test byte for byte, not status only.
+- **Tenant 404s:** look the tenant up **through the caller's membership in one query**; non-member, missing and malformed are one 404 `not_found`; child IDs are always `WHERE public_id = ? AND tenant_id = ?`.
+- **Records:** missing, malformed ID, another tenant's, and "not a member" are the **same 404** body with code `not_found`, with no query for a malformed ID. 403 is only for "you are a member but your role lacks this permission". Test byte for byte, not status only.
 - Detail: [enumeration/hidden-resources.md](enumeration/hidden-resources.md).
 
 ## 3. Races and errors
 
-- **MUST** map every store error a race can produce to its documented status (a used link → 422, a claimed address → 409, suspended mid-flight → 401). An unmapped error reaching 500 is a bug.
+- **MUST** map every store error a race can produce to its documented status and error code (a used link → 422 `validation_failed`, a claimed address → 409 `conflict`, suspended mid-flight → 401 `unauthenticated`). An unmapped error reaching 500 is a bug.
 - A refused proof or limit leaves earlier state usable (a pending change, an unused code).
 
 ## 4. Testing
 
-- **ALWAYS** assert "same answer" with `sameAnswer`: status, **body bytes**, every header except the request ID, with explicit substitution of values that legitimately differ. **NEVER** key sets, parsed JSON or status only.
+- **ALWAYS** assert "same answer" with `sameAnswer`: status, **body bytes** (including `error.code` and `fields`), every header except the request ID, with explicit substitution of values that legitimately differ. **NEVER** key sets, parsed JSON or status only.
 - **ALWAYS** assert the **tables touched** via a query hook instead of timing, and that `users` isn't among them where the design says so.
 - **ALWAYS** test the dummy-hash path with a counting verifier.
 - One comparison test per flow, named after the property. List: [enumeration/testing-auth.md](enumeration/testing-auth.md).

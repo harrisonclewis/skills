@@ -16,7 +16,7 @@ save = useAction(async (input) => {
 result = await save.run(form)   // { ok: true, value } | { ok: false }; NEVER throws
 save.busy     // true from run() until settled
 save.loading  // true once busy has lasted 200 ms, then held >= 400 ms
-save.error    // the last failure (message, field, status, requestId), or null
+save.error    // the last failure ({ code, message, fields?, requestId? }), or null
 ```
 
 | Flag | True | Use it for |
@@ -37,21 +37,30 @@ Why two flags: a 50 ms request that greys out the form and flashes a spinner loo
 - **An error shows at once**, even while the spinner is still held for its 400 ms minimum. Holding the error back to match the spinner only delays the answer.
 - **Fields stay editable during the first 200 ms** (until `loading`); an edit made then isn't in the request already sent. This is an accepted trade-off for not greying out fast saves; a guard that must hold from the first millisecond (no closing the dialog, no second submit) reads `busy`, never `loading`.
 
+## The API client error
+
+The one HTTP client helper parses the API's error envelope `{"error": {code, message, fields?, requestId?}}` and exposes `error.code`, `error.message`, `error.fields` and `error.requestId`. `fields` is an ordered list of `{field, code, message}` (dot paths for nested inputs); clients branch on `error.code`, never on `message`, a boolean extra or status-plus-boolean. `requestId` is read only from `error.requestId` in the response body (500 only), never from a header or URL.
+
 ## Where errors go
 
 | Situation | Shown as |
 | --- | --- |
 | A form (fields + submit) | an error notice (`role="alert"`) **below the action row**, the fields still filled in |
-| The API names a field (`error.field === "currentPassword"`) | the message **under that field** (`aria-invalid`, `aria-describedby`); clear the field if it's a code or password |
-| A button with no fields (Sign out other sessions, Acknowledge) | an **error toast** (`toast.error(message)`) |
+| `error.fields` entries match form inputs (e.g. `field: "currentPassword"`, `code: "invalid_value"`) | each entry's `message` **under its field** (`aria-invalid`, `aria-describedby`); clear the input if it holds a code or password |
+| `error.fields` is absent, or an entry's `field` isn't on the form | show `error.message` in `ErrorNotice` below the action row; never drop it |
+| A button with no fields (Sign out other sessions, Acknowledge) | an **error toast** (`toast.error(error.message)`) |
 | Inside a dialog (including confirmations) | **in the dialog**, which stays open with everything typed |
 | A failed load | the page's notice with Retry, beside the kept data ([data-loading.md](data-loading.md)) |
-| 401 | navigate to login with `?next=` |
-| 429 | the API's message ("Try again in 12 minutes."), no auto-retry |
-| 428 challenge (CAPTCHA) | handled centrally by the API client: it opens one challenge dialog, resends the request once with the token; `busy` stays true meanwhile; Cancel becomes an ordinary error ("Check cancelled.") with the form kept. Pages never handle it. |
+| `error.code === "unauthenticated"` | navigate to login with `?next=` |
+| `error.code === "invalid_credentials"` | show the sign-in form error; stay on the page |
+| `error.code === "account_suspended"` / `"account_locked"` | show the API's `message` as the sign-in error; branch on the code, not on a status flag |
+| `error.code === "verification_required"` | navigate to the email-verification gate with `?next=` |
+| `error.code === "step_up_required"` | open the code prompt and retry the action once it succeeds |
+| `error.code === "rate_limited"` | the API's `message` ("Try again in 12 minutes."), no auto-retry |
+| `error.code === "challenge_required"` (CAPTCHA) | handled centrally by the API client: it opens one challenge dialog, resends the request once with the token; `busy` stays true meanwhile; Cancel becomes an ordinary error ("Check cancelled.") with the form kept. Pages never handle it. |
 | Timeout / network | "Couldn’t reach the server. Check your connection and try again." in the same place as other errors |
 
-Show the API's message: the API writes human messages for 4xx. A 5xx has a generic message plus its request ID (below). An **error toast stays until dismissed** (`design/design-system`): on a form-less page it is the only record of the failure.
+Show the API's `error.message` for whole-form failures and field `message`s for field failures: the API writes human messages for 4xx. A 5xx has `code: "internal"`, a generic message and `requestId` inside `error` (below). An **error toast stays until dismissed** (`design/design-system`): on a form-less page it is the only record of the failure.
 
 ## Every success is a toast
 
@@ -64,7 +73,7 @@ Show the API's message: the API writes human messages for 4xx. A 5xx has a gener
 
 ## The request ID
 
-- A 5xx response body carries the request's ID (`{ "message": "Something went wrong.", "requestId": "req_…" }`). The API client exposes it as `error.requestId`, reading it **only in the shape the API sends** (never a header the client invented, never a value from the URL).
+- A 5xx response body carries the request's ID inside `error` (`{"error": {"code": "internal", "message": "Something went wrong.", "requestId": "req_…"}}`). The API client exposes it as `error.requestId`, reading it **only in the shape the API sends** (never a header the client invented, never a value from the URL).
 - The error notice shows **"Reference: req_…"** under the message, selectable as a whole (`user-select: all`), and the "service unavailable" page shows it too.
 - Why: the user can quote it to support, and the server's log lines are found by it (see `production/observability`). Without it, "I got an error at about 3pm" is unsearchable.
 
@@ -88,7 +97,7 @@ onSubmit(event):
 <Dialog open onClose={() => !create.busy && close()}>
   <form onSubmit>
     <Fieldset disabled={create.loading}> …fields… </Fieldset>
-    <ErrorNotice error={create.error} />   // binds the error to Notice variant="error" (`design/design-system`)
+    <ErrorNotice error={create.error} />   // error.message/unmatched fields; binds to Notice variant="error" (`design/design-system`)
     <DialogActions>
       <Button plain onClick={close} disabled={create.busy}>Cancel</Button>
       <Button type="submit" loading={create.loading}>Create project</Button>
@@ -113,7 +122,9 @@ onSubmit(event):
 | A retry loop or an auto-retry around a mutation | Retry on the user's explicit click only |
 | An Undo that calls the API directly | Run it through the action hook and revalidate |
 | A 5xx error rendered without its request ID | "Reference: req_…", selectable |
-| `error.requestId` read from a header or a URL value | The response body's shape |
+| `error.requestId` read from a header, a URL value or outside `error` | `error.requestId` in the response body |
+| Branching on HTTP status plus a boolean flag | `error.code` (`account_suspended`, `account_locked`, `step_up_required`, `verification_required`, `challenge_required`) |
+| Showing only the first field error or indexing `fields` as a key→message map | Attach every `fields[]` entry to its input; show unmatched entries in `ErrorNotice` |
 | A repeated identical error announced only once | Re-key the alert per failure |
 | A submit that runs on a second click while one is in flight | The hook's re-entry guard |
 | CSRF read or sent from a component | The API client reads it from the session |

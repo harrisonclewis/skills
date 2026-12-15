@@ -93,9 +93,9 @@ Details of the challenge flow are in `references/captcha-and-bot-defence.md`.
 
 ## Responses
 
-- **429**, "Too many requests. Try again in 12 minutes." (or "Too many attempts…" for auth limits). `Retry-After` gives the seconds left in the window, rounded up. The message rounds the same remaining time to human units: "a minute", "12 minutes", "an hour", or whole hours past one hour.
-- **503** with the shared limit's own message ("Sign-up is busy. Try again later.") and `Retry-After`. Use 503, not 429, because the client itself did nothing wrong.
-- **428** for a challenge: `{"error": "Complete the check to continue.", "challenge": {"provider": "...", "siteKey": "...", "action": "login"}}`.
+- **429 `rate_limited`**, "Too many requests. Try again in 12 minutes." (or "Too many attempts…" for auth limits). `Retry-After` gives the seconds left in the window, rounded up. The message rounds the same remaining time to human units: "a minute", "12 minutes", "an hour", or whole hours past one hour.
+- **503 `service_unavailable`** with the shared limit's own message ("Sign-up is busy. Try again later.") and `Retry-After`. Use 503, not 429, because the client itself did nothing wrong.
+- **428 `challenge_required`** for a challenge: `{"error": {"code": "challenge_required", "message": "Complete the check to continue.", "challenge": {"provider": "...", "siteKey": "...", "action": "login"}}}`.
 - The client shows the API's message as it is and **never retries a 4xx automatically**. Auto-retrying a 429 burns more of the budget.
 
 ## Recording: one event per window, plus a metric for every refusal
@@ -125,7 +125,7 @@ Details of the challenge flow are in `references/captcha-and-bot-defence.md`.
   COMMIT;
   ```
 
-- **422** with a plain message and **no `field`**, because no form field is wrong: "A tenant can have up to 1,000 projects." The UI shows it in the create dialog.
+- **422 `quota_reached`** with a plain message and **no `fields`**, because no form field is wrong: `{"error": {"code": "quota_reached", "message": "A tenant can have up to 1,000 projects."}}`. The UI shows it in the create dialog.
 - Count everything that will occupy a slot. Members **plus live invitations** count against the member quota, so 100 pending invitations can't overshoot it on acceptance. Acceptance itself fails only when the tenant is already full without that invitation.
 - Lowering a quota later keeps the existing rows and refuses only new ones. An integrity check (see `production/alerting`) reports tenants strictly over quota.
 - Quotas stop **creating**, not being given. Being made an owner by someone else isn't refused at the cap.

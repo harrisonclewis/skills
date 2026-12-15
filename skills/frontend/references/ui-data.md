@@ -26,7 +26,7 @@ How a page reads display data and how every create, update, delete and named act
   | --- | --- | --- |
   | `data` | last loaded data, **kept while a new path loads and if the new request fails** | the content |
   | `loading` | nothing loaded for this path yet | skeleton |
-  | `error` | the load failed (API message) | error notice with **Retry**, beside the kept data |
+  | `error` | the load failed (`{ code, message, fields?, requestId? }`) | error notice with **Retry**, beside the kept data |
   | `missing` | the API answered 404 | "not found" |
   | `refreshing` | revalidating in the background | nothing (or dim if the key changed) |
   | `refresh()` | reload | Retry, after a mutation |
@@ -46,13 +46,13 @@ How a page reads display data and how every create, update, delete and named act
   result = await save.run(form)   // { ok: true, value } | { ok: false }; never throws
   save.busy     // true at once, until settled         -> logic (refuse to close the dialog)
   save.loading  // true once busy lasts 200 ms, then shown >= 400 ms -> spinner, disabled fields
-  save.error    // last failure, with the request ID    -> inline error notice
+  save.error    // last failure ({ code, message, fields?, requestId? }) -> inline error notice
   ```
 
 - **`run` ignores calls while one is in flight** (double click = one request) and **awaits everything the action awaits, including the navigation that ends it**, so the button keeps spinning until the next page has loaded.
-- **Where errors go:** form → error notice below its action row; error naming a field (`error.field`) → under that field; button with no fields → error toast; failed load → notice with Retry beside kept data; inside a dialog → stays in the dialog with the typed values; 401 → login with `?next=`.
+- **Where errors go:** form → error notice below its action row; each `error.fields[]` entry → its `message` under its input by `field` (dot paths for nested inputs); when `fields` is absent or an entry's field isn't on the form → show `error.message` in `ErrorNotice`; button with no fields → error toast; failed load → notice with Retry beside kept data; inside a dialog → stays in the dialog with the typed values; `error.code === "unauthenticated"` → login with `?next=`. Branch on `error.code`, not on a status plus a boolean flag.
 - **Every success is a toast** ("Project created."), not a `done` state or inline banner. A frequent, reversible action (archive, move, delete into a trash) runs at once and its toast offers **Undo**; irreversible, shared or bulk actions confirm first. If the action navigates out of the layout that hosts the toaster, pass the message in navigation state and show it on arrival.
-- **A 5xx shows its request ID** ("Reference: req_…", selectable) under the error, so a user can quote it and support can find the log lines.
+- **A 5xx shows its request ID** (`error.requestId`, "Reference: req_…", selectable) under the error, so a user can quote it and support can find the log lines.
 
 ## 3. Dev double-render discipline
 

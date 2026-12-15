@@ -23,7 +23,7 @@ Read this when building sign-up, the "enter the code" page, resend, email verifi
 
 ```
 1. decode (unknown fields → 400)
-2. body-only validation → 422: email shape (trim, lowercase, ≤254 bytes),
+2. body-only validation → 422 validation_failed with every failing field in fields: email shape (trim, lowercase, ≤254 bytes),
    password (≥12 Unicode chars, ≤128 UTF-8 bytes), name, policy versions
 3. auth:per-ip  (+ acquire a hashing slot; 503 when busy)
 4. register:per-ip → register:per-email (typed address, every address alike) → register:global
@@ -65,16 +65,16 @@ record auth.registration.sent {existingAccount}   # operator-only event
 ```
 tx:
   row = lock pending row WHERE cookie_digest = sha256(cookie)      -- never by email
-  if none or expired: 401 "This sign-up has expired. Start again."
-  if code_hash IS NULL: 409 {pending: true}  (mail not issued yet; no attempt spent)
+  if none or expired: 401 unauthenticated "This sign-up has expired. Start again."
+  if code_hash IS NULL: 409 {"error": {"code": "code_pending", "message": "Your code is on its way. Try again in a moment."}}  (mail not issued yet; no attempt spent)
   candidate = isSixDigits(code) ? code : FIXED_NON_CODE             -- no fast path for junk
   if !constantTimeEqual(HMAC(codeKey, candidate), row.code_hash):
-      attempts++; if attempts >= 5: delete row; 401 "Too many wrong codes. Start again."
-      else 422 {field: "code"}
+      attempts++; if attempts >= 5: delete row; 401 unauthenticated "Too many wrong codes. Start again."
+      else 422 validation_failed, fields: [{field: "code", code: "invalid_value", message: "Code is incorrect."}]
   lockEmail(row.email)                        -- the shared email-keyed lock
-  if blocked(row.email): delete rows; 401 "This address has been blocked…"   (code holder only)
+  if blocked(row.email): delete rows; 401 unauthenticated "This address has been blocked…"   (code holder only)
   INSERT users (... email_verified_at = now()) ON CONFLICT (email) DO NOTHING
-  if conflict: 409 "You already have an account. Sign in instead."          (code holder only)
+  if conflict: 409 conflict "You already have an account. Sign in instead."          (code holder only)
   delete every pending row for row.email
   event auth.registered {verifiedBy: "code"}
   create session (rotation) → 201
@@ -89,7 +89,7 @@ tx:
 | Inbox | the code | "You already have an account" (≤5/day) | nothing | "You already have an account" (harmless: inbox only) |
 | `check` / `resend` | 200 / 202 | identical | identical | identical |
 | Wrong code ×4, then 5th | 422 ×4, 401 | identical (HMAC of an unsent code) | identical | identical |
-| Right code | 201 + session | unreachable (no code was sent), unless the account appeared after the code went out → 409 | unreachable, unless blocked after the code went out → 401 "blocked" | unreachable |
+| Right code | 201 + session | unreachable (no code was sent), unless the account appeared after the code went out → 409 `conflict` | unreachable, unless blocked after the code went out → 401 "blocked" | unreachable |
 
 **Where the paths converge:** at the request (no lookup), at the row (every row gets a real-looking HMAC), at the code check (constant-time compare against that HMAC), and at the redirect (every address goes to the code page). They diverge only in the inbox.
 
@@ -103,7 +103,7 @@ If rows were found by email, an owner and a stranger signing up the same new add
 
 ## Sign-up with verification off (development only)
 
-Same validation and limits (no `register:per-email`), hash, then insert the user directly. A taken **or blocked** address answers **409 "Unable to create this account. Try signing in or use a different email."** Blocked is folded into taken so a block is no more visible than an account.
+Same validation and limits (no `register:per-email`), hash, then insert the user directly. A taken **or blocked** address answers **409 `{"error": {"code": "conflict", "message": "Unable to create this account. Try signing in or use a different email.", "fields": [{"field": "email", "code": "taken", "message": "Email cannot be used. Try signing in or use a different email."}]}}`**. Blocked is folded into taken so a block is no more visible than an account; the body, code and `fields` are identical for both.
 
 This mode **necessarily leaks existence**: there is nothing to send the difference to. Therefore:
 
@@ -114,16 +114,16 @@ This mode **necessarily leaks existence**: there is nothing to send the differen
 
 Accounts created before verification existed (or while it was off) have `email_verified_at = NULL`.
 
-- Verifying is a **signed-in** flow (nothing to hide from the owner): request a code (`email-verification:per-user` 3/h, plus a global cap), enter it (422 wrong, 410 ended or too many tries, 409 already verified, 200).
-- "Verification required" mode: sign-in works normally (password, then code); then the session middleware answers **every** route 403 `{verificationRequired: true}` except an explicit allow-list (read session, sign out, sign out others, the verification routes, the email-change routes so someone who lost the old inbox can fix it). Mark the allow-list with a wrapper in the route table and test its exact size, so a new route is gated by default.
+- Verifying is a **signed-in** flow (nothing to hide from the owner): request a code (`email-verification:per-user` 3/h, plus a global cap), enter it (422 `validation_failed` on `code`, 410 `gone` ended or too many tries, 409 `conflict` already verified, 200).
+- "Verification required" mode: sign-in works normally (password, then code); then the session middleware answers **every** route 403 `{"error": {"code": "verification_required", ...}}` except an explicit allow-list (read session, sign out, sign out others, the verification routes, the email-change routes so someone who lost the old inbox can fix it). Mark the allow-list with a wrapper in the route table and test its exact size, so a new route is gated by default.
 - So "unverified" is revealed only after full sign-in.
 - A completed password reset marks the email verified (the link went only to that inbox).
 - Invitation links **never** verify an address: possession of a link proves possession of the link, not the inbox (links get forwarded).
 
 ## Policy agreement at sign-up (if you have terms to accept)
 
-- The client sends the exact versions it showed; the server accepts only the current ones (422 `field: "policies"` otherwise).
-- The check reads **only the body and the server's versions**, never `users`, and runs with body validation, before every per-email limit, the hash and any lookup. The same 422 for every address.
+- The client sends the exact versions it showed; the server accepts only the current ones (422 `validation_failed`, `fields: [{field: "policies", code: "invalid_value", ...}]` otherwise).
+- The check reads **only the body and the server's versions**, never `users`, and runs with body validation, before every per-email limit, the hash and any lookup. The same 422 body and code for every address.
 - The pending row stores the versions; completion copies them to the user with the acceptance time = the sign-up's submission time.
 - A sign-up started before policies were switched on ends at verify with "This sign-up has expired. Start again.", the same for every address.
 - With policies off, the policy pages are unknown URLs (the same 404 as `/nowhere`).

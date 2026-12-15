@@ -13,9 +13,9 @@ Order: mail off → 503; decode; email shape; role valid and assignable by the c
 | No account | 201 `{invitation}`; later listed with `sentAt` | a link is emailed |
 | Has an account | **identical** 201 | the same email; the page offers both sign-in and sign-up |
 | Blocked | **identical** 201, listed with `sentAt` like any other | `sent_at` is set when the link is issued, before `Send`, which refuses; no `.sent` event |
-| Already a member of this tenant | 422 `email` "Already a member" | only what the inviter's members list already shows |
-| Live invitation exists | 422 "Already invited" | tenant-local fact |
-| Per-address limit | 429 | counted for every address; message generic ("Too many invitations. Try again in N minutes.") |
+| Already a member of this tenant | 422 `validation_failed`, `fields` entry for `email` (`taken`) "Email is already a member of this workspace." | only what the inviter's members list already shows |
+| Live invitation exists | 422 `validation_failed`, `fields` entry for `email` (`taken`) "Email already has a live invitation." | tenant-local fact |
+| Per-address limit | 429 `rate_limited` | counted for every address; message generic ("Too many invitations. Try again in N minutes.") |
 
 - The store's only `users` read is the membership join for *this* tenant; the same queries run for every address.
 - The listener mints the 256-bit token (never stored raw; a rerun replaces it), emails `APP_ORIGIN/auth/invitations/<token>`, and records `tenant.invitation.sent`.
@@ -23,10 +23,10 @@ Order: mail off → 503; decode; email shape; role valid and assignable by the c
 
 ### The link page, check and accept
 
-- `POST /api/invitations/check {token}` (signed out, `auth:per-ip`): live → `{tenant: {name}, invitedBy: {name, email}, email, role, expiresAt}`; malformed, unknown, expired, revoked, accepted or tenant deleted → the **same** 422 `token` "This invitation has expired or was revoked." Shape check before any query.
+- `POST /api/invitations/check {token}` (signed out, `auth:per-ip`): live → `{tenant: {name}, invitedBy: {name, email}, email, role, expiresAt}`; malformed, unknown, expired, revoked, accepted or tenant deleted → the **same** 422 `validation_failed` with a `fields` entry for `token` (`invalid_value`) "This invitation token has expired or was revoked." Shape check before any query.
 - The page **always offers both** "Sign in to accept" and "Create an account", whether or not the invitee has an account. Login and register show the invitation callout whenever `?next=` is an invitation link, by calling `check` themselves.
-- `POST /api/invitations/accept {token}` (session): dead → the same 422; right token but signed in as a different address → 403 "This invitation was sent to a different email address" (reveals nothing beyond what `check` showed the token holder). Lock order: account row (re-read, so a racing email change can't accept with a stale address) → tenant → invitation (the same order as revoke; the reverse deadlocks).
-- **A suspension racing the accept** (detected under the lock) answers like a dead session: **401**, never 500. Every store error sentinel has a mapped status (see `accounts/enumeration`, `known-pitfalls.md`).
+- `POST /api/invitations/accept {token}` (session): dead → the same 422; right token but signed in as a different address → 403 `forbidden` "This invitation was sent to a different email address" (reveals nothing beyond what `check` showed the token holder). Lock order: account row (re-read, so a racing email change can't accept with a stale address) → tenant → invitation (the same order as revoke; the reverse deadlocks).
+- **A suspension racing the accept** (detected under the lock) answers like a dead session: **401 `unauthenticated`**, never 500. Every store error sentinel has a mapped status and code (see `accounts/enumeration`, `known-pitfalls.md`).
 - **Joining is always deliberate:** sign-in and sign-up never look up invitations. The page joins at once only with navigation state set by its own buttons; a crafted `?next=` shows an explicit **Join** step.
 - The invitation email shows the inviter's address, so a misleading tenant name can be judged; fixed subject; every name escaped; never an `owner` invitation (invite as admin, then promote).
 - With verification off, someone holding a leaked link who registers the invited address first can join. Bounded by single use, 7 days and revocation; verification on closes it.
@@ -37,14 +37,14 @@ Order: mail off → 503; decode; email shape; role valid and assignable by the c
 | --- | --- |
 | Inviter | 201 for everyone; Sent / Expired; never "blocked", never "has an account" |
 | Invitee (inbox) | tenant name, inviter's name and email, role |
-| Someone else signed in with the link | 403 "different email" |
+| Someone else signed in with the link | 403 `forbidden` "different email" |
 | Anyone without the link | nothing: accepting needs a 256-bit token stored only as a digest |
 
 ### Tests
 
 - Inviting a registered, an unregistered and a blocked address: **byte-for-byte** 201 bodies and headers after substituting the fields that legitimately differ (the typed address, the new invitation's public ID, timestamps under a frozen clock). **Not** an equal set of JSON keys.
 - The listing after the listener: identical rows (`sentAt` set) for all three.
-- Dead-token classes produce one 422 body; accept under a racing suspension → 401.
+- Dead-token classes produce one 422 body, code and `fields`; accept under a racing suspension → 401 `unauthenticated`.
 
 ## Email blocks ("Block this address")
 
@@ -53,12 +53,12 @@ Invitations (and any mail sent to an address someone else typed) carry a **block
 | Caller | Sees |
 | --- | --- |
 | Link holder, address without an account | `check` → `{email, registered: false, blocked}`; block/unblock 204, idempotent |
-| Link holder, address **with** an account | `registered: true`; the page explains it can't be blocked while an account uses it (delete the account or change its email first); `POST` → 409 |
-| Dead or malformed link | 422 `token` |
+| Link holder, address **with** an account | `registered: true`; the page explains it can't be blocked while an account uses it (delete the account or change its email first); `POST` → 409 `conflict` |
+| Dead or malformed link | 422 `validation_failed`, `fields` entry for `token` (`invalid_value`) |
 | Inviter of a blocked address | 201, listed with `sentAt`, exactly as any address |
-| Sign-up, verification on | 202 and the code page, as any address; no code arrives; identical help text; verify with a code sent before the block → 401 "This address has been blocked…" (code holder only) |
-| Sign-up, verification off | the taken address's 409 |
-| Email change to a blocked address | on: 202, `state: "code"`, nothing sent; off: the generic 409 |
+| Sign-up, verification on | 202 and the code page, as any address; no code arrives; identical help text; verify with a code sent before the block → 401 `unauthenticated` "This address has been blocked…" (code holder only) |
+| Sign-up, verification off | the taken address's 409 `conflict` body and `fields` |
+| Email change to a blocked address | on: 202, `state: "code"`, nothing sent; off: the generic 409 `conflict` |
 | Operator | can list and **unblock** (role + step-up + reason, audited); can never block |
 
 Rules:

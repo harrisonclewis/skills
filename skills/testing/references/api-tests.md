@@ -46,7 +46,7 @@ Every endpoint MUST have integration tests for:
 | # | Case | Assert |
 | --- | --- | --- |
 | 1 | Success | Status (`store` 201, `update` 200, `destroy` 204), body shape, type-prefixed public IDs |
-| 2 | Validation | Table-driven: each bad value → 422 naming its `field`; unknown fields 400; wrong content type 415; hostile text (NUL, U+202E, U+200B); **nothing persisted** |
+| 2 | Validation | Table-driven: each bad value → 422 `validation_failed` with the expected `error.fields` entries (`field`, `code`, `message`); every failing field returned in one response, body order; unknown fields 400 `bad_request`; wrong content type 415 `unsupported_media_type`; hostile text (NUL, U+202E, U+200B); **nothing persisted** |
 | 3 | 401 | No session, expired session, revoked session |
 | 4 | 403 | No CSRF token; missing or foreign Origin; a role without the permission |
 | 5 | 404 | A non-member on every tenant route; another tenant's record reached through your own tenant's path; unknown and already-deleted IDs. All give the same answer |

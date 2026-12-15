@@ -7,7 +7,7 @@ Every byte from the client is hostile until a validator says otherwise. "Be libe
 ```
 1. allow-list and parse query params      -> 400 on anything unexpected
 2. decode the body (capped, strict)        -> 400
-3. validate values with shared validators  -> 422 {error, field}
+3. validate values with shared validators  -> 422 validation_failed with error.fields
 4. call the data layer with typed values + the tenant's internal ID
 ```
 
@@ -30,7 +30,8 @@ Example (pseudocode):
 type ProjectInput { name: string, description: string, status: string, color: string }
 
 input = decodeStrict(request.body, ProjectInput, maxBytes = 16 KiB)   // 400 on any shape problem
-if err = validateProject(input): return 422 {error: err.message, field: err.field}
+if fields = validateProject(input): return 422 {"error": {"code": "validation_failed",
+    "message": "Check the highlighted fields.", "fields": fields}}   // every failing field, body order
 ```
 
 In stacks whose JSON decoder ignores unknown keys by default (most do), turn on the strict mode or validate the key set yourself: e.g. a schema with `additionalProperties: false`, `.strict()` in a schema library, a "disallow unknown fields" decoder option.
@@ -74,7 +75,7 @@ Email addresses: parse with a real address parser, lower-case the stored form, c
 
 ## Enums
 
-- Closed sets defined once in server code (`ProjectStatuses = ["Planned", "In progress", "Completed"]`), checked on input (422 with `field`), mirrored as a `CHECK` in the table, and exported to the client's types.
+- Closed sets defined once in server code (`ProjectStatuses = ["Planned", "In progress", "Completed"]`), checked on input (422 `validation_failed` with a `fields` entry whose field code is `invalid_value`), mirrored as a `CHECK` in the table, and exported to the client's types.
 - An enum with a natural order (workflow states, roles from most to least access) sorts in that order, using the server's list passed as a bound parameter (`array_position(?::text[], status)` in PostgreSQL, a `CASE` built from the list elsewhere), never alphabetically and never with SQL built from the value.
 - A role you may assign is checked against the caller's own `assignableRoles`, not just "is a valid role" (an admin can't make someone owner).
 
@@ -82,9 +83,9 @@ Email addresses: parse with a real address parser, lower-case the stored form, c
 
 ```
 id = parsePublicID("prj", request.pathParam("project"))
-if !id.ok: return 404 {"error": "Not found."}       // no query at all
+if !id.ok: return 404 {"error": {"code": "not_found", "message": "Not found."}}       // no query at all
 row = data.getProject(ctx, tenant.internalID, id)  // WHERE public_id = ? AND tenant_id = ?
-if row missing: return 404 {"error": "Not found."}
+if row missing: return 404 {"error": {"code": "not_found", "message": "Not found."}}
 ```
 
 - Shape: `^prj_[0-9A-Za-z]{14}$`. Exact prefix for this route's type.
@@ -96,14 +97,14 @@ if row missing: return 404 {"error": "Not found."}
 Invitation links, password-reset links, email-verification links, unsubscribe and block links carry a secret token. The API takes it **only in the JSON body**:
 
 ```http
-POST /api/invitations/check    {"token": "k7J..."}   -> 200 {workspace, invitedBy, email, role, expiresAt} | 422 field "token"
-POST /api/invitations/accept   {"token": "k7J..."}   -> 200 the tenant | 422 field "token"
+POST /api/invitations/check    {"token": "k7J..."}   -> 200 {workspace, invitedBy, email, role, expiresAt} | 422 validation_failed, fields: [{field: "token", ...}]
+POST /api/invitations/accept   {"token": "k7J..."}   -> 200 the tenant | 422 validation_failed, fields: [{field: "token", ...}]
 ```
 
 Why: request URLs are written to access logs, proxy and CDN logs, browser history, analytics tools, error trackers and `Referer` headers sent to third parties. Bodies are not. The same goes for any secret, personal data (emails) or search terms you'd rather not log: if it's sensitive, it's a POST body. How the web page reading a link handles the token in its own URL is covered by `accounts/tokens`.
 
 - Store only a digest of the token (SHA-256) and compare digests; the raw token exists only in the email and the request.
-- A dead link (expired, used, unknown) is 422 with `field: "token"`, one message for all three.
+- A dead link (expired, used, unknown) is 422 `validation_failed` with a `fields` entry for `token`, field code `invalid_value`, one message for all three.
 
 ## Things the server derives, never accepts
 
@@ -115,4 +116,4 @@ Why: request URLs are written to access logs, proxy and CDN logs, browser histor
 | Role of a new tenant's creator | Fixed (`owner`) |
 | Prices, totals, permissions, quotas | Server-side tables |
 
-If a client sends one of these, it's an unknown field: 400.
+If a client sends one of these, it's an unknown field: 400 `bad_request`.

@@ -38,7 +38,7 @@ Each one is a separate oracle. A design is only as strong as the weakest channel
 | Channel | How it leaks | Default defence |
 | --- | --- | --- |
 | **Status** | 401 vs 404, 202 vs 409, 403 "suspended" before the password | One status per flow for every unproven input |
-| **Body** | "No account with that email", different JSON keys, a field present only sometimes, field order, trailing newline | Byte-identical text; the typed value echoed the same way for everyone |
+| **Body and error code** | "No account with that email", a different `error.code` or `fields`, different JSON keys, a field present only sometimes, field order, trailing newline | Byte-identical body including the same `error.code` and `fields`; the typed value echoed the same way for everyone |
 | **Headers** | an extra `Set-Cookie` only for real accounts, a different `Content-Length`, `Retry-After`, `WWW-Authenticate` sometimes | Same headers in the same order; the only allowed difference is the request ID |
 | **Cookies** | a flow cookie set only when the account exists; a different `Max-Age` | Set the same cookie (random value) for every input |
 | **Timing** | unknown email answers in 1 ms, known in 60 ms (password hash); an extra query for real rows | Dummy hash; no request-time lookup (202 + listener); one fixed-shape query |
@@ -64,10 +64,10 @@ Every flow in this skill is built from these. When designing a new flow, name wh
 | Status | Means | Use for |
 | --- | --- | --- |
 | **202** | "We'll do whatever is appropriate" | Reset requests, sign-up with verification, resend, email change requests |
-| **401** (one body) | "Those credentials don't work" | Every bad password, unknown email, malformed input at sign-in, every bad API key |
-| **404** (one body per resource) | "You can't see this" | Missing, malformed, another tenant's, not a member, hidden route, wrong admin key |
+| **401** (one body and code) | "Those credentials don't work" | Every bad password, unknown email, malformed input at sign-in, every bad API key (`invalid_credentials` or `invalid_credential`) |
+| **404** (one body and code per resource) | "You can't see this" | Missing, malformed, another tenant's, not a member, hidden route, wrong admin key (`not_found`) |
 | **403** | "You're established, but not allowed" | Only after membership/ownership is proven: a member lacking a permission; an account state after full sign-in |
-| **422** (on a field) | "This input is wrong" | Body-only validation (runs before any lookup), and wrong proof by an already-signed-in user |
+| **422** (with `fields`) | "This input is wrong" | Body-only validation (runs before any lookup), and wrong proof by an already-signed-in user |
 | **409** | "Conflicts with existing state" | Only after proof (a right code), or in a mode whose leak is accepted and documented |
 | **429 / 428 / 503** | Rate limit, challenge, busy | Decided by counters that treat every address alike, before any lookup |
 
@@ -76,7 +76,7 @@ Every flow in this skill is built from these. When designing a new flow, name wh
 | # | Technique | Why (one line) |
 | --- | --- | --- |
 | 1 | **Dummy hash** for an unknown email, made at startup with the real hash function and current parameters | An unknown email costs one full password hash, like a real one |
-| 2 | **One failure message** for unknown email, wrong password, malformed email, over-long password | Body and status can't separate them |
+| 2 | **One failure message and code** (`invalid_credentials`) for unknown email, wrong password, malformed email, over-long password | Body, code and status can't separate them |
 | 3 | **Record the attempt event on every path**, same insert shape (nullable user) | Equal write cost; the result goes to the audit trail |
 | 4 | **202 + listener instead of lookup**: record an intent event, answer, look the account up after the response | Nothing to time: the request never reads `users` |
 | 5 | **Pending rows**: no user row until an emailed code is right | Sign-up can't say "taken"; `users` holds only verified accounts |
@@ -125,7 +125,7 @@ Write these down in the security docs so nobody "fixes" them into worse ones or 
 
 ## Common mistakes
 
-- **Fixing the body and forgetting a channel.** The message is identical, but the 401 for a known email takes 60 ms and the unknown one 1 ms.
+- **Fixing the body and forgetting a channel.** The message and `error.code` are identical, but the 401 for a known email takes 60 ms and the unknown one 1 ms.
 - **Comparing JSON key sets or parsed objects in tests.** Field order, whitespace and value differences survive. Compare bytes.
 - **"Helpful" UX that branches.** "This email is already registered — sign in instead?" on the sign-up form. Every sign-up goes to the code page; the inbox says the rest.
 - **A request-time per-account limit.** "At most 5 'you already have an account' emails a day" enforced in the handler returns 429 only for taken addresses.

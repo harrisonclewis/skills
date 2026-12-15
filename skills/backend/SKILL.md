@@ -18,7 +18,7 @@ How the server side is built in any stack: the HTTP contract, lists, persistence
 
 ## Always
 
-- Errors are `{"error": "..."}` with `field` when one input is at fault; a 500 says only "Something went wrong" and the request ID.
+- Errors are `{"error": {code, message, fields?}}`; `fields` lists every invalid input; a 500 says only "Something went wrong" and `error.requestId`.
 - Missing, malformed, another tenant's and not-a-member get the same 404; check the tenant before the permission.
 - Strict input: capped bodies, unknown fields rejected, nothing coerced.
 - SQL values are bound parameters; a change, its rechecks and its audit event commit in one transaction.

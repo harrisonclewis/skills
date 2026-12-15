@@ -104,7 +104,7 @@ request → middleware (security, session, tenant, permission, limit)
 | Styles | `styles/` | global CSS entry, element defaults | — |
 
 - **`fetch` (or axios, `XMLHttpRequest`, any HTTP call) lives ONLY in the API client.** **NEVER** call it or write an `/api/...` string in a page, component or hook. Components call `api.projects(ws).store(input)`; cache keys use the client's typed paths (`paths.projects(ws).index()`).
-  - Why: CSRF headers, error shapes, retries, challenges and auth redirects are handled once. A stray `fetch` silently skips them.
+  - Why: CSRF headers, error parsing (`code`/`message`/`fields`/`requestId`), retries, challenges and auth redirects are handled once. A stray `fetch` silently skips them.
 - Session and current tenant are read through one hook/store each (`useSession()`, `useWorkspace()`), never re-fetched ad hoc.
 - Shared route loaders live in `lib/loaders.<ext>`.
 - Pages follow the folder rule in `codebase/naming` (every page is a folder with `index.<ext>`; a record page is `[param].<ext>`).

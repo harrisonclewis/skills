@@ -27,7 +27,7 @@ Every request passes the same pipeline, cheapest and most general rejection firs
 1  Request context   client IP (trusted-proxy rules), a server-generated request ID (X-Request-ID on every response)
 2  Security          security headers, Cache-Control: no-store; request deadline (e.g. 10 s);
                      on mutations: exact Origin, Content-Type: application/json (else 415)
-3  Panic recovery    any panic -> the generic 500 with requestId
+3  Panic recovery    any panic -> the generic 500 with error.requestId
 4  Router            method + path; unknown path -> JSON 404; known path, wrong method -> 405
 5  Authentication    session cookie or bearer credential -> user (else 401); CSRF on cookie mutations (403)
 6  Tenant            {tenant} in the path -> the caller's membership row -> tenant + role (else 404)
@@ -47,15 +47,20 @@ Every request passes the same pipeline, cheapest and most general rejection firs
 ## 2. Response and error shape
 
 - Responses are JSON, field names `camelCase`, timestamps RFC 3339 in UTC (`2026-10-30T12:00:00Z`), the record's public ID as `"id"`.
-- **Errors are always** `{"error": "<human sentence>"}`, plus `"field": "<bodyKey>"` when exactly one input field is at fault:
+- **Errors are always** `{"error": {...}}` with nothing else at the top level (no top-level `field` or state flag). `error.code` (stable snake_case, from the catalogue in [api/status-codes.md](api/status-codes.md)) and `error.message` (the human sentence) are always present; clients branch on `code` and never parse `message`.
 
   ```json
-  {"error": "Name must be 1-100 characters.", "field": "name"}
+  422 {"error": {"code": "validation_failed", "message": "Check the highlighted fields.",
+       "fields": [{"field": "name", "code": "required", "message": "Name is required."},
+                  {"field": "description", "code": "required", "message": "Description is required."}]}}
+  409 {"error": {"code": "last_owner", "message": "You're the last owner of this workspace."}}
+  500 {"error": {"code": "internal", "message": "Something went wrong. Please try again.", "requestId": "req_..."}}
   ```
 
-  `field` is the exact JSON key the client sent, so the form can attach the message to its input.
-- **A route may add documented, machine-readable extras** (`{"error": "...", "suspended": true}`, a list of the blocking records) - never free-form debug data.
-- **A 500 answers only** `{"error": "Something went wrong. Please try again.", "requestId": "req_..."}`. The cause goes to the log under that ID. **NEVER** put an exception message, SQL, stack or upstream response in a body: it leaks schema and internals, and attackers mine it.
+- **`error.fields`** is present only when one or more inputs are at fault; any 4xx can carry it (e.g. a 409 already-taken value on one input carries a one-entry list). It is an ordered list, never a key-to-message map, of `{field, code, message}`: `field` is the exact request JSON key (camelCase), nested inputs use a dot path with array indices (`members.0.email`); `code` is from the shared field vocabulary in [api/status-codes.md](api/status-codes.md); `message` names the field so it reads on its own. Validation reports every failing field in one response, first failed rule per field, in body order.
+- **A route may put typed, documented data keys inside `error`** when the client needs them: a CAPTCHA `challenge` object, a capped list of blocking records. Boolean flags are codes (`account_suspended`, `account_locked`, `step_up_required`, `verification_required`, `challenge_required`, `code_pending`), not error keys. Never free-form debug data or a generic `details` bag.
+- **A 500 answers only** `{"error": {"code": "internal", "message": "Something went wrong. Please try again.", "requestId": "req_..."}}`. The cause goes to the log under that ID. **NEVER** put an exception message, SQL, stack or upstream response in a body: it leaks schema and internals, and attackers mine it.
+- **Codes never reveal more than the message and status already do.** Wherever responses must be identical, the code is identical too: wrong password and unknown email both answer `invalid_credentials`, every Bearer failure answers `invalid_credential`, missing/foreign/malformed IDs answer `not_found`, and hidden admin routes answer exactly like an unknown route with `not_found`.
 - The request ID is always the server's own, never echoed from the client or a proxy (a client-chosen ID could collide with or impersonate another request in the logs).
 - Success: `store` 201 with the record, `update` 200 with the record, `destroy` 204 with no body, `show` 200 with the record, `index` 200 with the list envelope (see `backend/api-lists`).
 - **Prefer** a PATCH body carrying the whole editable representation (all editable fields): one validator for create and update, no ambiguity between "absent" and "null".
@@ -74,17 +79,18 @@ Every request passes the same pipeline, cheapest and most general rejection firs
 | 405 | Known path, wrong method |
 | 409 | Input is fine but the current state forbids it (last owner leaving, already enabled, already taken) |
 | 415 | A mutation without `Content-Type: application/json` (a body-less DELETE is exempt) |
-| 422 | Parsed but invalid: a rule on a value (`field` set), or a quota reached (no `field`) |
-| 429 | This caller is rate limited; `Retry-After` in seconds |
-| 500 | Our fault; generic message + `requestId` |
+| 422 | Parsed but invalid: one or more rules on values (`validation_failed` with `fields`), or a quota reached (`quota_reached`, no `fields`) |
+| 428 | A rate limit's challenge level wants a CAPTCHA; code `challenge_required` with the `challenge` object |
+| 429 | This caller is rate limited; code `rate_limited`, `Retry-After` in seconds |
+| 500 | Our fault; code `internal`, generic message + `requestId` inside `error` |
 | 503 | A dependency is down, a limit shared by everyone is reached, a feature is switched off, or the server is draining; `Retry-After` |
 
-- **NEVER** reuse a code for a different meaning (e.g. 401 for "wrong current password" while signed in - the client would treat the session as dead and sign the user out; that is 422 with `field: "currentPassword"`).
+- **NEVER** reuse a status or error `code` for a different meaning (e.g. 401 for "wrong current password" while signed in - the client would treat the session as dead and sign the user out; that is 422 `validation_failed` with a `fields` entry for `currentPassword` and field code `invalid_value`).
 - Full decision rules, edge cases and body examples: [api/status-codes.md](api/status-codes.md).
 
 ## 4. The same-answer 404
 
-**MUST** answer a missing record, another tenant's record and a malformed ID with the **same status, body and headers**: `404 {"error": "Not found."}`.
+**MUST** answer a missing record, another tenant's record and a malformed ID with the **same status, body, headers and error code**: `404 {"error": {"code": "not_found", "message": "Not found."}}`.
 
 - Different answers ("forbidden" vs "not found") let anyone probe which IDs exist in other tenants.
 - Scope the lookup itself (`WHERE public_id = ? AND tenant_id = ?`), so "not yours" is literally "no row". **NEVER** fetch by ID and then compare the owner in code - one forgotten comparison is a cross-tenant leak.
@@ -96,7 +102,7 @@ Every request passes the same pipeline, cheapest and most general rejection firs
 - **Query parameters:** each handler names the parameters it accepts; anything else, a repeat, or a malformed value is 400.
 - **Nothing is coerced.** `"2"` is not `2`, `+2`, ` 2` and `1e3` are not page numbers, `"true"` is not `true`. Coercion hides client bugs and creates parser differentials.
 - **One shared text validator** for every human-typed string: trim, length in characters (not bytes), valid UTF-8, no control characters, no invisible formatting characters (bidi overrides, zero-width), line breaks and tabs only in multi-line fields. A new field can't forget a rule it gets for free.
-- **Enums** are closed sets checked server-side (`status` in `Planned | In progress | Completed`); unknown is 422 with `field`.
+- **Enums** are closed sets checked server-side (`status` in `Planned | In progress | Completed`); unknown is 422 `validation_failed` with `fields` entry for `status` and field code `invalid_value`.
 - **The tenant comes from the path**, never the body; the server never accepts an ID it can derive.
 - **Tokens (invitation, reset, verification links) go in the JSON body, NEVER the URL path or query.** URLs end up in access logs, proxy logs, browser history, analytics and `Referer` headers. A link token is checked by a named action: `POST /api/invitations/check {"token": "..."}`.
 - Details and the validator's exact rules: [api/input-validation.md](api/input-validation.md).
@@ -138,8 +144,8 @@ Endpoint
 - [ ] Body capped, unknown fields 400, query params allow-listed, nothing coerced; text through the shared validator; enums closed.
 - [ ] No token, secret or personal data in a path or query string.
 - [ ] Path IDs are public IDs, shape-checked before any query; missing / not yours / malformed give one identical 404.
-- [ ] Errors are `{error, field?}`; 500 carries only the generic message and `requestId`; every status code matches its single meaning.
+- [ ] Errors are `{"error": {code, message, fields?, requestId?}}`; validation returns every failing field in `fields` (ordered list, dot paths, shared field codes); 500 carries only `code: "internal"`, the generic message and `requestId` inside `error`; every status and code matches its single meaning.
 - [ ] Tenant responses carry `permissions` and capabilities; every list field is `[]`, never `null`.
 
 Tests (see `testing/strategy` and `testing/api-tests`)
-- [ ] Success, validation (422 with `field`), 401, non-member (404), another tenant's record (404), each role allowed/denied, and the event written.
+- [ ] Success, validation (422 `validation_failed` asserting `code` and `fields`), 401 `unauthenticated`, non-member (404 `not_found`), another tenant's record (404 `not_found`), each role allowed/denied, and the event written.

@@ -111,13 +111,13 @@ Anything a user can create without bound gets a hard cap (tenants per user, proj
 ```sql
 BEGIN;
 SELECT id FROM tenants WHERE id = $1 FOR UPDATE;        -- the parent the quota belongs to
-SELECT count(*) FROM projects WHERE tenant_id = $1;     -- refuse past the cap -> 422 without field
+SELECT count(*) FROM projects WHERE tenant_id = $1;     -- refuse past the cap -> 422 quota_reached, no fields
 INSERT INTO projects (...) VALUES (...) RETURNING *;
 INSERT INTO events (...) VALUES (...);
 COMMIT;
 ```
 
-Without the lock, 50 parallel requests at 999/1000 all see 999 and all insert. The quota error is a typed error the handler maps to `422 {"error": "A workspace can have up to 1,000 projects."}`. Quotas are separate from rate limits (which bound requests per time window, see `security/rate-limits`) and stay on even when rate limits are switched off for tests.
+Without the lock, 50 parallel requests at 999/1000 all see 999 and all insert. The quota error is a typed error the handler maps to `422 {"error": {"code": "quota_reached", "message": "A workspace can have up to 1,000 projects."}}`. Quotas are separate from rate limits (which bound requests per time window, see `security/rate-limits`) and stay on even when rate limits are switched off for tests.
 
 ## Deleting
 

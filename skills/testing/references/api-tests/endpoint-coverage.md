@@ -16,33 +16,46 @@ The examples use `PATCH /api/tenants/{tenant}/projects/{project}` (`update`, per
 
 ```
 cases = [
-  {name: "empty name",          body: {name: ""},               status: 422, field: "name"},
-  {name: "name too long",       body: {name: "x" * 81},         status: 422, field: "name"},
+  {name: "empty name",          body: {name: ""},               status: 422, errorCode: "validation_failed",
+   fields: [{field: "name", code: "required"}]},
+  {name: "name too long",       body: {name: "x" * 81},         status: 422, errorCode: "validation_failed",
+   fields: [{field: "name", code: "too_long"}]},
   {name: "80 multibyte chars",  body: {name: "é" * 80},         status: 200},             # characters, not bytes
-  {name: "NUL",                 body: {name: "a\u0000b"},       status: 422, field: "name"},
-  {name: "bidi override",       body: {name: "a‮b"},       status: 422, field: "name"},
-  {name: "zero-width space",    body: {name: "a​b"},       status: 422, field: "name"},
+  {name: "NUL",                 body: {name: "a\u0000b"},       status: 422, errorCode: "validation_failed",
+   fields: [{field: "name", code: "invalid_format"}]},
+  {name: "bidi override",       body: {name: "a‮b"},       status: 422, errorCode: "validation_failed",
+   fields: [{field: "name", code: "invalid_format"}]},
+  {name: "zero-width space",    body: {name: "a​b"},       status: 422, errorCode: "validation_failed",
+   fields: [{field: "name", code: "invalid_format"}]},
   {name: "emoji with ZWJ",      body: {name: "👩‍💻"},             status: 200},
-  {name: "unknown status",      body: {status: "nope"},         status: 422, field: "status"},
-  {name: "unknown field",       body: {nmae: "x"},              status: 400},
-  {name: "not JSON",            raw:  "name=x", type: "text/plain", status: 415},
+  {name: "unknown status",      body: {status: "nope"},         status: 422, errorCode: "validation_failed",
+   fields: [{field: "status", code: "invalid_value"}]},
+  {name: "unknown field",       body: {nmae: "x"},              status: 400, errorCode: "bad_request"},
+  {name: "not JSON",            raw:  "name=x", type: "text/plain", status: 415, errorCode: "unsupported_media_type"},
 ]
 for c in cases:
   run c.name:
     resp = send(...)
     assert resp.status == c.status
-    if c.field: assert resp.body.field == c.field
+    if c.status >= 400:
+      assert resp.body.error.code == c.errorCode
+      if c.fields:
+        assert [(f.field, f.code) for f in resp.body.error.fields] == [(f.field, f.code) for f in c.fields]
+        assert all(f.message for f in resp.body.error.fields)
+      else:
+        assert "fields" not in resp.body.error
     assert projectInDB(...).name == original.name                 # nothing persisted on refusal
     assert eventsNamed("project.updated") is empty               # nothing recorded
 ```
 
+- Add a case with two invalid fields and assert both `error.fields` entries are returned in body order, with only the first failed rule per field.
 - Pure parsing and validation functions (pagination params, filters, text rules) also get their own table-driven **unit** tests. The integration table proves they are wired in.
 - **Common mistake:** asserting only the status. A 422 that still wrote half the change is a bug.
 
 ### 3. 401: not signed in
 
-- No cookie, an expired session, a session revoked (logout, password change). Each gets 401 and changes nothing.
-- For token-authenticated routes: no token, a malformed one, a revoked one, an expired one.
+- No cookie, an expired session, a session revoked (logout, password change). Each gets 401 `unauthenticated` and changes nothing.
+- For token-authenticated routes: no token, a malformed one, a revoked one, an expired one — all 401 `invalid_credential`.
 
 ### 4. 403: forged or not permitted
 
@@ -57,7 +70,7 @@ for c in cases:
 - **A non-member on every tenant route** → 404, not 403. A 403 would confirm the tenant exists.
 - **Cross-tenant ID swap:** your own tenant in the path, another tenant's `{project}` → 404. This is the classic IDOR. Test it on every route that takes a nested ID.
 - An unknown ID, a malformed ID and an already-deleted record (a second `destroy`) → 404.
-- All of these answers are **identical** to each other (compare bodies).
+- All of these answers are **identical** to each other, including `error.code === "not_found"` (compare bodies).
 - Lists: another tenant's rows never appear, even when they match the filter.
 
 ### 6. No internal IDs
@@ -105,7 +118,7 @@ assert eventsNamed(db, "project.updated") is empty
 
 ### 10. Rate limit
 
-Pre-fill the counter to its threshold, send one request, and assert 429, `Retry-After`, nothing created and the refusal event recorded once. See `testing/security-tests`.
+Pre-fill the counter to its threshold, send one request, and assert 429 `rate_limited`, `Retry-After`, nothing created and the refusal event recorded once. See `testing/security-tests`.
 
 ## Matrices
 

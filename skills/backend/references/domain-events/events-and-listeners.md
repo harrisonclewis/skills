@@ -37,7 +37,7 @@ function updateProject(ctx, tenantID, actor, id, input):
 | `tenant_id` | The tenant for tenant-scoped events. `ON DELETE SET NULL`: history outlives the tenant, readable through the public ID in the payload, until pruned |
 | `payload` | The event's typed struct as JSON (`jsonb`) |
 | `ip` | The client address, for events recorded during a request; null for CLIs and listeners. The **only** place an IP is kept |
-| `request_id` | The server's request ID (`req_...`), linking the event to its log lines and to the `requestId` a user quotes from a 500; empty outside a request |
+| `request_id` | The server's request ID (`req_...`), linking the event to its log lines and to the `error.requestId` a user quotes from a 500; empty outside a request |
 | `user_agent` | Valid UTF-8, cut to e.g. 256 characters |
 | `created_at` | When |
 

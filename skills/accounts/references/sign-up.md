@@ -20,12 +20,12 @@ Rate-limit mechanics are `security/rate-limits`; code and token storage is `acco
 
 ## 1. Sign-up: no account until the inbox answers
 
-- **MUST** run with email verification **on** in production; the server refuses to start otherwise. Verification-off sign-up necessarily answers 409 for a taken address (fold "blocked" into that same 409) and is for development only.
+- **MUST** run with email verification **on** in production; the server refuses to start otherwise. Verification-off sign-up necessarily answers 409 `conflict` with one `fields` entry for `email` (`taken`) for a taken address (fold "blocked" into that same 409 code and body) and is for development only.
 - Register: validate → `auth:per-ip` → `register:per-ip` → `register:per-email` → `register:global` → hash (always) → insert a **pending row** → set a `Strict` flow cookie → **202 `{verificationRequired, email}`** for every address.
 - The listener decides: new address → a code; taken → "You already have an account" (no code; capped **in the listener**, e.g. 5/day); blocked → nothing (`Send` refuses).
 - **ALWAYS** store an HMAC on every pending row; a taken or blocked address gets the **HMAC of a code nobody is sent**, so every guess fails exactly like a wrong code.
 - **ALWAYS** find pending rows by the **cookie digest, never by email**: otherwise an owner can complete a stranger's simultaneous sign-up, with the stranger's password.
-- The right code takes the **email-keyed lock**, rechecks the block list (401 "blocked", code holder only) and creates the user with `ON CONFLICT DO NOTHING` (409, code holder only).
+- The right code takes the **email-keyed lock**, rechecks the block list (401 `unauthenticated` "blocked", code holder only) and creates the user with `ON CONFLICT DO NOTHING` (409 `conflict`, code holder only).
 - **NEVER** put requester-typed text (a name) in mail sent to an inbox the requester hasn't proven.
 
 Detail: `sign-up-and-verification.md` in this skill.

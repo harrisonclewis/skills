@@ -29,7 +29,7 @@ Each entry: **what was wrong → why it matters → the fix → the test.**
 - **Wrong:** deletion took the password only. Email change, password change and API-key creation already required the second factor.
 - **Why it matters:** a stolen session plus a phished password (exactly what MFA exists to defeat) could destroy an MFA-protected account or every tenant it owns, irreversibly.
 - **Fix:** deletion uses the same server-chosen fresh proof as every other sensitive action: password when MFA is off, a code (authenticator or recovery) when it's on. Audit the check.
-- **Test:** for each sensitive action, an MFA account sending only the right password gets 422 on `code`, and nothing is deleted.
+- **Test:** for each sensitive action, an MFA account sending only the right password gets 422 `validation_failed` with a `fields` entry for `code`, and nothing is deleted.
 
 ## 4. The CAPTCHA script could load on a page whose URL held a token
 
@@ -58,8 +58,8 @@ Each entry: **what was wrong → why it matters → the fix → the test.**
 ## 7. "Identical" was asserted by key sets or status codes
 
 - **Wrong:** sign-up and the admin door had byte-for-byte tests, but change email checked only status and `state`; invitations compared **the set of JSON keys**; tenant 404s and out-of-scope API-key 404s compared **status only**; a blocked invitation had no response comparison at all.
-- **Why it matters:** a future edit (a different message, an extra field, a header) passes every test and leaks.
-- **Fix:** `sameAnswer` (status, body bytes, every header except the request ID) with explicit substitution of legitimately different values, for every flow in the comparison table in `testing-auth.md`.
+- **Why it matters:** a future edit (a different message, `error.code` or `fields`, an extra key, a header) passes every test and leaks.
+- **Fix:** `sameAnswer` (status, body bytes including `error.code`/`fields`, every header except the request ID) with explicit substitution of legitimately different values, for every flow in the comparison table in `testing-auth.md`.
 - **Test:** the table is the test list.
 
 ## 8. Erasure of the current address wasn't time-bounded
@@ -73,7 +73,7 @@ Each entry: **what was wrong → why it matters → the fix → the test.**
 
 - **Wrong:** accepting an invitation while the account was suspended mid-flight returned the store's "suspended" error, which the handler didn't map: 500.
 - **Why it matters:** a 500 is an inconsistent, alertable answer and sometimes a distinguishable one.
-- **Fix:** every store error sentinel has a mapped status in every handler that can reach it (suspended mid-flight → 401 like a dead session; a claimed address → 409; a used link → 422 `token`). An unmapped error reaching the 500 path is a bug: log it at error level.
+- **Fix:** every store error sentinel has a mapped status and error code in every handler that can reach it (suspended mid-flight → 401 `unauthenticated` like a dead session; a claimed address → 409 `conflict`; a used link → 422 `validation_failed` with a `fields` entry for `token`). An unmapped error reaching the 500 path is a bug: log it at error level.
 - **Test:** race tests assert the loser's documented status (see `testing-auth.md`).
 
 ## 10. The per-email existence lookup did unequal work
@@ -85,7 +85,7 @@ Each entry: **what was wrong → why it matters → the fix → the test.**
 
 ## 11. Sign-up with verification off leaks by design
 
-- **Wrong (accepted, but dangerous as a default):** with verification off, a taken address answers 409. There's nowhere else to send the difference.
+- **Wrong (accepted, but dangerous as a default):** with verification off, a taken address answers 409 `conflict` with a `fields` entry for `email` (`taken`). There's nowhere else to send the difference.
 - **Why it matters:** if production ever runs in that mode, sign-up becomes an existence oracle.
 - **Fix:** verification is **on** in production; the server refuses to start otherwise. Document the leak next to the switch.
 - **Test:** production config with verification off fails to boot with a message naming the setting.
@@ -100,5 +100,5 @@ Each entry: **what was wrong → why it matters → the fix → the test.**
 ## Smaller items worth copying
 
 - **Tell-tale events need their real reason written down.** Hiding `invitation.sent` from the tenant log was load-bearing for block privacy, but the code comment said "delivery plumbing".
-- **Accepted leaks belong in the docs:** `{mfaRequired}`, verification-off 409, per-email 429 residue, previous-admin-key timing.
+- **Accepted leaks belong in the docs:** `{mfaRequired}`, verification-off 409 `conflict`, per-email 429 residue, previous-admin-key timing.
 - **"Contact support" needs a support path.** Notices that say it should link to a real process (and the docs should say what support can and can't do).

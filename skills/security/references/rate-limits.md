@@ -36,7 +36,7 @@ Page floods belong to the edge.
 - **MUST** write levels as `Above(n)` or `Never`, never a bare number. The challenge level (428, CAPTCHA) is always below the block level (429, or 503 "busy" for shared limits). Unsolved requests must never push a shared limit to block.
 - **ALWAYS** send `Retry-After` (time left in the window). Record **one** `rate_limit.reached` event per limit per level per window, and increment a metric for **every** refusal.
 - **Metered by default.** Opting a route out needs a written reason (recovery routes, self-reporting endpoints) and its own limits.
-- **Quotas** are checked inside the insert's transaction **under a row lock** on the parent and answered with **422** and no field.
+- **Quotas** are checked inside the insert's transaction **under a row lock** on the parent and answered with **422 `quota_reached`** and no `fields`.
 - **Operator spend is a limited resource.** Anything that costs money or shared capacity per request — paid APIs, LLM tokens, SMS, outbound email, heavy exports — gets a per-user or per-tenant budget and a global cap, checked before the call. Failures retry a bounded number of times, never without limit.
 - Store security counters in the database or Redis (exact across servers). Keep in-memory counters for reads only. Key them `<name>:<HMAC-SHA256(rateLimitKey, subject)>` with a key derived from the app key, so the table holds nothing reversible (a plain SHA-256 of an email or IP is reversed by hashing candidates).
 
@@ -60,7 +60,7 @@ CAPTCHA is a pressure valve on a rate limit, not a gate on every form.
 - [ ] Every signed-in route is metered by default. Each unmetered route has a written reason and its own limits.
 - [ ] Every route that creates rows, sends mail or checks a secret has a `<feature>:<counted-by>` limit, counted after CSRF and before side effects.
 - [ ] Email-keyed limits treat every address alike. No response or timing reveals whether an account exists.
-- [ ] Every unbounded table has a quota checked under a row lock (422).
+- [ ] Every unbounded table has a quota checked under a row lock (422 `quota_reached`, no `fields`).
 - [ ] Anything costing money or shared capacity per request has a per-user/tenant budget and a global cap checked before the call, with bounded retries.
 - [ ] 429/503 carry `Retry-After`. `rate_limit.reached` is written once per window, and a refusal metric is counted.
 - [ ] CAPTCHA is wired with server-side verification (hostname + action), fails closed, never appears on token pages, and production refuses test keys.

@@ -111,7 +111,7 @@ So **ALWAYS** log errors through a helper (e.g. `errorAttr(err)`) that runs the 
 - **Always yours. NEVER adopt a client's or proxy's `X-Request-ID` as the ID.** Most CDNs and proxies pass a client's own header through unchanged, so an adopted ID could be chosen by an attacker to pin their activity on someone else's log lines and events. Log a trusted proxy's ID separately as `proxyRequestId`, and only if it matches `^[A-Za-z0-9._-]{1,64}$`. Ignore it otherwise.
 - **Return it** in `X-Request-ID` on every response.
 - **Put it on every log line** written during the request: log through the request context and let the handler add `requestId`. Store it on every event row (validated shape, empty for CLI and background work), so an audit row leads straight to its log lines.
-- **Put it in every 500 body:** `{"error": "Something went wrong. Please try again.", "requestId": "req_…"}`. The UI shows "Reference: req_…" so users can quote it to support.
+- **Put it in every 500 body inside `error`:** `{"error": {"code": "internal", "message": "Something went wrong. Please try again.", "requestId": "req_…"}}`. The UI shows "Reference: req_…" so users can quote it to support.
 
 ## Errors and panics
 

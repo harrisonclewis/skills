@@ -36,7 +36,7 @@ Detail (grants table, route registration, lock order, matrix test): [authorisati
 - **The server chooses the factor** from the locked account row: second factor enabled means an authenticator/recovery code; otherwise the current password. The client cannot pick the weaker one; a correct password with no code when a code is required is refused.
 - Proof is checked **inside the action's request and transaction**, never by a separate "verify" endpoint whose success is remembered. (A UX pre-check endpoint is fine, but the action checks again.)
 - High-blast-radius deletes add a typed confirmation (the tenant's current name), rechecked under the lock.
-- A wrong proof is **422 on the field**, not 401, and a refused action leaves earlier state usable (a pending request, an unused code).
+- A wrong proof is **422 `validation_failed` with a `fields` entry** (field code `invalid_value`), not 401, and a refused action leaves earlier state usable (a pending request, an unused code).
 - **Secrets shown once:** a created API key, a TOTP seed, recovery codes. Returned only in the creating response, with `Cache-Control: no-store`. The client keeps them in the dialog's component state only; never in a global data cache, `localStorage`, URL, toast, log, event, error report or export. Navigating away or closing discards them. There is no "show again" endpoint.
 
 Detail: [authorisation/authorisation.md](authorisation/authorisation.md).

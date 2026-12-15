@@ -27,15 +27,15 @@ Test all three: the guard against token paths and encoded/double-encoded `?next=
 ## The flow
 
 ```
-POST /api/auth/login            → 428 {"error":"Complete the check to continue.",
-                                       "challenge":{"provider":"turnstile","siteKey":"0x4AAA…","action":"login"}}
+POST /api/auth/login            → 428 {"error":{"code":"challenge_required","message":"Complete the check to continue.",
+                                       "challenge":{"provider":"turnstile","siteKey":"0x4AAA…","action":"login"}}}
 (browser lazy-loads the provider script, renders the widget, gets a token)
 POST /api/auth/login            → 200 / 401 / 429
 X-Challenge-Token: <token>
 ```
 
 - The site key is public and comes in the 428, so the web build needs no CAPTCHA setting at build time.
-- The browser resends **once** with the token in a header (`X-Challenge-Token`). If the token is invalid, expired, reused or oversized (over 2,048 bytes), the answer is another 428, "The check failed. Try again."
+- The browser resends **once** with the token in a header (`X-Challenge-Token`). If the token is invalid, expired, reused or oversized (over 2,048 bytes), the answer is another 428 `challenge_required`, "The check failed. Try again."
 - **One token per request:** verify it once and memoise the result for that request. A sign-up past both `auth:per-ip`'s and `register:global`'s challenge levels spends one token, not two.
 - **Every check runs before any side effect** (hashing, inserts, queuing mail), so a 428 changed nothing and is safe to resend. The resend counts against the limits like any other request: a challenged login costs two attempts.
 - **Above the block level a valid token doesn't help:** 429, or 503 for a shared limit.
@@ -56,8 +56,8 @@ Client-side widgets prove nothing on their own. **ALWAYS** verify the token serv
 
 | Codes | Meaning | Answer | Log |
 | --- | --- | --- | --- |
-| `missing-input-secret`, `invalid-input-secret`, `bad-request`, `internal-error`, network failure, timeout, redirect | your configuration or the provider's outage | **503** "Verification is unavailable. Try again shortly." | error |
-| `timeout-or-duplicate`, `invalid-input-response`, any other | about the token | **428** "The check failed. Try again." | warn |
+| `missing-input-secret`, `invalid-input-secret`, `bad-request`, `internal-error`, network failure, timeout, redirect | your configuration or the provider's outage | **503** `service_unavailable` "Verification is unavailable. Try again shortly." | error |
+| `timeout-or-duplicate`, `invalid-input-response`, any other | about the token | **428** `challenge_required` "The check failed. Try again." | warn |
 
 5. Log the error codes and nothing else: **never the token or the secret**. If your log redaction blanks keys containing `code`, log them under a key such as `siteverifyErrors` that won't be redacted.
 6. **Fail closed:** while the provider can't be reached, every request above a challenge level gets 503. Below the challenge level the provider is never contacted, so its outage doesn't touch normal traffic.
@@ -113,7 +113,7 @@ Re-check these values against each provider's current documentation when impleme
 - Every 428 (and every 503 while the provider is unreachable) counts in `rate_limit_refused_total{limit="<name>:challenge"}`. Every 429 or 503 above a block level counts as `<name>:block`.
 - **Tests:**
   - below the level, nothing is challenged and the provider is never called;
-  - above it, 428 with the right action;
+  - above it, 428 `challenge_required` with the right action;
   - a valid token passes and is verified once per request;
   - an invalid, expired or oversized token gets 428 again;
   - provider down gets 503 (fail closed);

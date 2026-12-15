@@ -40,7 +40,7 @@ Detail and middleware pseudocode: [csrf-and-headers/csrf-and-headers.md](csrf-an
 - **NEVER load third-party resources** (CDN scripts, fonts, analytics, embeds). Self-host fonts and assets. A third-party script runs with full access to your users' sessions; a third-party font or image leaks every page view. Any exception is one named origin, added to CSP only while configured, and documented.
 - The app shell and any page holding user data is `no-store`; only content-hashed assets get long cache lifetimes.
 - **Caps:** request body (e.g. **16 KiB** default, raise per route only when needed), headers (e.g. 16 KiB), a per-request deadline (e.g. **10 s**), server read/write/idle timeouts. Unbounded input is a denial of service.
-- 500s answer a generic message plus the request ID, never the error.
+- 500s answer a generic `internal` error with `error.requestId`, never the error text.
 
 Detail, the header table, CSP and the middleware order: [csrf-and-headers/csrf-and-headers.md](csrf-and-headers/csrf-and-headers.md).
 

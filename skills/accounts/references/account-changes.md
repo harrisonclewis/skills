@@ -32,7 +32,7 @@ Detail: [account-changes/password-and-email-changes.md](account-changes/password
 
 ## 3. Change email
 
-- **Change email:** fresh proof; no destination lookup in the request; a taken destination's owner gets an "Email change requested" notice and the requester's pending row holds an HMAC of an unsent code, so `state` advances identically; the right code then a taken **or** blocked address → one generic 409. Notify both inboxes (the old notice never shows the new address); revoke every session; bump the email generation.
+- **Change email:** fresh proof; no destination lookup in the request; a taken destination's owner gets an "Email change requested" notice and the requester's pending row holds an HMAC of an unsent code, so `state` advances identically; the right code then a taken **or** blocked address → one generic 409 `conflict` body and code. Notify both inboxes (the old notice never shows the new address); revoke every session; bump the email generation.
 
 Detail: [account-changes/password-and-email-changes.md](account-changes/password-and-email-changes.md).
 
@@ -54,6 +54,6 @@ The rule and its exceptions are in [account-changes/password-and-email-changes.m
 - [ ] Reset request answers 202 with no lookup; the listener mints the token and sends nothing for unknown, suspended, pre-creation and pre-email-change requests.
 - [ ] Reset completion locks user then link, deletes every session, clears the lock, verifies the email, signs nobody in, keeps MFA on and notifies the owner.
 - [ ] Change password takes the factor from the locked row; same-as-current is checked after the factor passed and rolls back.
-- [ ] Change email does no destination lookup in the request; a taken destination gets the HMAC of an unsent code; completion gives one generic 409 for taken or blocked; every session is revoked; the email generation is bumped.
+- [ ] Change email does no destination lookup in the request; a taken destination gets the HMAC of an unsent code; completion gives one generic 409 body and `conflict` code for taken or blocked; every session is revoked; the email generation is bumped.
 - [ ] Deletion takes fresh proof chosen by the locked row (a code when MFA is on); tenants also take the typed name, rechecked under the lock.
 - [ ] Notices are sent for password change/reset, MFA off, email change (both inboxes) and sign-in during a lock.

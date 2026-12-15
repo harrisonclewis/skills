@@ -22,7 +22,8 @@ api = stubApi({
   "GET /api/tenants/tnt_1/projects?page=2": { body: page2 },       # exact URL wins
   "GET /api/tenants/tnt_1/projects":        { body: page1 },       # then path without query
   "PATCH /api/projects/prj_1": [                                   # replies used in order,
-    { status: 422, body: { error: "Too long", field: "name" } },   # the last one repeats
+    { status: 422, body: { error: { code: "validation_failed", message: "Check the highlighted fields.",
+      fields: [{ field: "name", code: "too_long", message: "Name must be 80 characters or fewer." }] } } },   # the last one repeats
     { body: updated },
   ],
   "POST /api/projects": { body: created, gate: g = gate() },       # held until g.release()
@@ -61,7 +62,7 @@ screen.getByRole("dialog", { name: "Delete project" })
 
 ## Assert behaviour, not styling
 
-Assert: visible text, `aria-current`, `aria-sort`, `aria-busy`, `aria-invalid`, `aria-describedby` content, `disabled`, focus position after open/close, the URL after navigation, callbacks fired, requests sent.
+Assert: visible text, `aria-current`, `aria-sort`, `aria-busy`, `aria-invalid`, `aria-describedby` content, `disabled`, focus position after open/close, the URL after navigation, callbacks fired, requests sent. For API refusals, assert `error.code` and every `error.fields[]` entry's `field` and `code` (and that matching field `message`s are shown; `error.message` shows in `ErrorNotice` when none match), not a status plus a boolean or an isolated message.
 
 Never assert: class names, colours, spacing, snapshot dumps of markup. The exception is a class that *is* the behaviour (e.g. a responsive "hidden on small screens" class with no other observable effect in the DOM environment). Keep that rare and say why in the test.
 
@@ -70,11 +71,11 @@ Never assert: class names, colours, spacing, snapshot dumps of markup. The excep
 | Area | Cases |
 | --- | --- |
 | Data views | loading (skeleton, after any deliberate delay), empty (and empty-for-this-filter, with Clear filters), loaded, **failure with Retry**, Retry succeeding, failure during refresh **keeping the loaded data** |
-| Mutations | pending (`gate()`): button disabled or spinner, **one request however many clicks**; refusal: the field error on its field, typed values kept, dialog stays open; success: toast/notice, list refreshed, dialog closed |
+| Mutations | pending (`gate()`): button disabled or spinner, **one request however many clicks**; refusal: assert `error.code` and each `error.fields[]` entry's `field`/`code`, its `message` on its field (`error.message` in `ErrorNotice` when there are no fields or a field isn't on the form), typed values kept, dialog stays open; success: toast/notice, list refreshed, dialog closed |
 | Per role | render as each role: actions a role may not take are **absent** (not just disabled); **no request is made** for data the role may not read |
 | User text | names, descriptions and payloads containing `<script>alert(1)</script>` and `<h1>x</h1>` render **as text** |
 | Navigation | links carry the right URL; `?next=` kept; state in the URL (filters, sort, page) read on load and written on change; bad URL values dropped |
-| Session | 401 → login with `next`; 403 "verification required" → verify page; no tenant → onboarding; API unreachable → outage page |
+| Session | `error.code === "unauthenticated"` → login with `next`; `"verification_required"` → verify page; no tenant → onboarding; API unreachable → outage page; branch on `code`, never on a boolean flag |
 | Secrets in the UI | not in the DOM until revealed; copy works while masked; focus returns on hide |
 | Accessibility | focus moves into dialogs and back on close; errors announced (`role="alert"`/status regions); controls named by their visible label |
 
@@ -115,7 +116,7 @@ The type checker running in CI makes these real tests. Without them, a widened t
 
 - Components that render links need a router wrapper (an in-memory router).
 - Prefer rendering pages through the framework's route stub **with their real loaders**, so loader redirects and errors are tested with the page.
-- Test the data layer's policy itself: a 4xx read is not retried automatically (Retry asks again), a 5xx is retried a bounded number of times, the cache is per user (signing in as someone else never shows the previous user's data), and mutations show the API's refusal message.
+- Test the data layer's policy itself: a 4xx read is not retried automatically (Retry asks again), a 5xx is retried a bounded number of times, the cache is per user (signing in as someone else never shows the previous user's data), and mutations render the API's `error.message` and `error.fields[]` entries; the client exposes `error.requestId` only from a 500 body's `error`.
 - Run root error boundaries in the framework's strict/dev mode, so double-invoked effects can't double-report.
 
 ## Common mistakes

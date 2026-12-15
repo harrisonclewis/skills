@@ -29,7 +29,7 @@ Read `testing/strategy` first for what is worth testing. Isolating e2e ports and
 - **Fake timers** for debounces, delays, minimum spinner times and toasts. NEVER real sleeps.
 - **Render each page per role:** what a role may not do is absent, and **no request is made** for data it may not read.
 - **User-supplied text renders as text:** a `<script>` or `<h1>` in a name shows literally.
-- Every data view covers **pending, empty, failure with Retry, and retry success**. Every mutation covers pending (one request however many clicks), refusal kept in the form with its field error, and success.
+- Every data view covers **pending, empty, failure with Retry, and retry success**. Every mutation covers pending (one request however many clicks), refusal kept in the form with its `error.code` and each `error.fields[]` entry on its field (`error.message` in `ErrorNotice` when there are no fields or a field isn't on the form), and success.
 
 A client-side copy of a server allow-list gets its own test that reads the server's source: `testing/api-tests` (contract drift).
 

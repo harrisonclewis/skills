@@ -9,7 +9,7 @@ r = useResource(path, fallback?, { refreshInterval? })
 
 r.data        // last loaded data; KEPT while a new path loads, KEPT if the new request fails
 r.loading     // true only when there is no data for this path yet
-r.error       // the failure's message (and request ID), or null
+r.error       // the failure ({ code, message, fields?, requestId? }), or null
 r.missing     // the API answered 404
 r.refreshing  // revalidating in the background
 r.refresh()   // reload now: Retry, or after a mutation
@@ -70,9 +70,9 @@ The only reload button is **Retry** on a failed load's notice. Why: a Refresh bu
 
 ## Retries and auth answers
 
-- **Retry automatically (twice, with backoff) only network failures, timeouts and 5xx.** NEVER a 4xx: 403/404 won't change; retrying a 429 spends more of the rate limit and extends the lockout. The API's message ("Too many requests. Try again in 12 minutes.") goes in the error notice; Retry asks again.
-- **401** → navigate to `/auth/login?next=<this page>`.
-- **403 that means "verify your email first"** (or any similar gate the API signals with a code) → the gate page with `?next=`.
+- **Retry automatically (twice, with backoff) only network failures, timeouts and 5xx.** NEVER a 4xx: 403/404 won't change; retrying a 429 spends more of the rate limit and extends the lockout. The API's `error.message` ("Too many requests. Try again in 12 minutes.") goes in the error notice; Retry asks again.
+- **`error.code === "unauthenticated"`** → navigate to `/auth/login?next=<this page>`.
+- **`error.code === "verification_required"`** (or another documented gate code) → the gate page with `?next=`. Branch on the code, never on a status plus a boolean flag.
 - Each request has a timeout (≈ 12 s); a timeout is a network failure.
 
 ## NEVER fetch in a lifecycle effect

@@ -40,7 +40,7 @@ assert tablesWritten(a) == tablesWritten(b)                 # same rows created 
 # only the inbox differs: one "confirm your email", one "you already have an account"
 ```
 
-- Compare **raw bytes**. Comparing parsed JSON misses field order, whitespace and a trailing newline, all of which an attacker can diff.
+- Compare **raw bytes** (including `error.code` and `error.fields`). Comparing parsed JSON misses field order, whitespace and a trailing newline, all of which an attacker can diff.
 - Compare **side effects** too: a pending row created for one and not the other is observable later (e.g. through a resend endpoint's behaviour).
 - Hidden resources: an unknown path, a wrong key, a near-miss key, a missing pass and "feature off" all return **exactly** the generic 404, for GET and HEAD, with conditional and `Range` headers too.
 - Timing is part of the answer. Where a known account does expensive work (password hashing), the unknown path does equivalent work. Test that the code path runs (e.g. the hasher is called), not wall-clock time, which is flaky.

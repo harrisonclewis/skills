@@ -14,7 +14,7 @@ sameAnswer(name, got, want):
   assert headersWithout(got, "X-Request-ID") == headersWithout(want, "X-Request-ID")   # names, values, order of values
 ```
 
-- **Never** compare parsed JSON, key sets, or "status and error field". Field order, whitespace, a trailing newline, an extra field and `Content-Length` are all observable.
+- **Never** compare parsed JSON, key sets, or only "status and error code". Field order, whitespace, a trailing newline, an extra key in `error`, a different `fields` entry and `Content-Length` are all observable.
 - **Cookies:** a flow cookie with a random value differs legitimately. Use a variant `sameAnswerExceptCookieValues` that replaces each `Set-Cookie` value (and only the value) with a placeholder, then compares names, attributes and `Max-Age`. Freeze the clock so `Expires` matches.
 - **Values that legitimately differ** (the typed address echoed back, a newly created resource's public ID, timestamps): substitute them with placeholders in both bodies **before** the byte comparison (`replace(bodyA, emailA, "<email>")`). Substituting is explicit and narrow; comparing key sets is neither.
 - In Go: `httptest.ResponseRecorder` + `Header().Clone()`; in Node: supertest/`fetch` with `res.headers` entries and `await res.arrayBuffer()`; in Python: `client.post(...)` with `resp.content` and `resp.headers.items()`; in PHP: the framework's test response `getContent()` and `headers->all()`.
@@ -65,27 +65,27 @@ Name each after the property it protects. Each compares the inputs in the right-
 
 | Test | Compare |
 | --- | --- |
-| `sign-in looks the same for an unknown address` | unknown vs wrong password vs malformed email vs 129-byte password; plus the dummy-hash assertion |
-| `sign-in hides account state until full proof` | wrong password for active, suspended, locked, unverified, MFA-on accounts and an unknown address; MFA-on: right password for active vs suspended vs locked (`{mfaRequired}` identical), wrong codes identical |
-| `the lock is invisible to guessers` | drive a real and an unknown address past the lock threshold (seed the failure count, or advance the clock past `login:per-email` windows): every 401 before, at and after it identical; the right password then reveals the lock (MFA off) |
+| `sign-in looks the same for an unknown address` | unknown vs wrong password vs malformed email vs 129-byte password, all 401 `invalid_credentials`; plus the dummy-hash assertion |
+| `sign-in hides account state until full proof` | wrong password for active, suspended, locked, unverified, MFA-on accounts and an unknown address, all 401 `invalid_credentials`; MFA-on: right password for active vs suspended vs locked (`{mfaRequired}` identical), wrong codes identical 422 `validation_failed` |
+| `the lock is invisible to guessers` | drive a real and an unknown address past the lock threshold (seed the failure count, or advance the clock past `login:per-email` windows): every 401 `invalid_credentials` before, at and after it identical; the right password then reveals the lock (MFA off) as 403 `account_locked` |
 | `sign-up looks the same for a taken email` | new vs taken vs blocked: register, check, resend, 4 wrong codes + the 5th; tables never include `users` |
 | `reset request looks the same for every email` | unknown vs active vs suspended vs locked: 202 bodies and headers; one event each; mail only for eligible accounts, only after the worker |
 | `email change looks the same for every destination` | free vs taken vs blocked: POST, GET after the listener, wrong-code PATCH |
 | `inviting looks the same for every address` | registered vs unregistered vs blocked: 201 (ID and address substituted), the listing afterwards |
 | `tenant 404s are the same` | non-member vs missing vs malformed tenant, per route; missing vs malformed vs another tenant's child resource |
-| `API key failures are the same` | every 401 class; another tenant's path vs unknown route; out-of-scope vs missing project |
+| `API key failures are the same` | every 401 `invalid_credential` class; another tenant's path vs unknown route; out-of-scope vs missing project (`not_found`) |
 | `the admin door is invisible` | every admin route × {no key, wrong key, near miss, admin off, outside allowlist} vs `/nowhere` |
-| `rate limits don't depend on existence` | pre-fill a per-email counter for a real and an unknown address: identical 429 bodies and `Retry-After` |
-| `the CAPTCHA says nothing about accounts` | two IPs at the same count, known vs unknown address: identical 428 bodies |
+| `rate limits don't depend on existence` | pre-fill a per-email counter for a real and an unknown address: identical 429 `rate_limited` bodies and `Retry-After` |
+| `the CAPTCHA says nothing about accounts` | two IPs at the same count, known vs unknown address: identical 428 `challenge_required` bodies |
 | `signed-in checks don't move anonymous counters` | after 10 signed-in password checks, the anonymous `login:per-email` counter for that address is untouched (and vice versa) |
 | `sign-up spam can't lock sign-in` | exhaust `register:per-email`; sign-in for that address still answers normally |
 
 ## Other required tests
 
-- **Races map to the right status:** every concurrent pair (two completions of one reset link, two accounts claiming one address, a block racing a sign-up, an accept racing a suspension) is fired at the same moment on separate connections, repeated 5+ times, and asserts the documented status for the loser (422, 409, 401), **never 500**.
+- **Races map to the right status and code:** every concurrent pair (two completions of one reset link, two accounts claiming one address, a block racing a sign-up, an accept racing a suspension) is fired at the same moment on separate connections, repeated 5+ times, and asserts the documented status and `error.code` for the loser (422 `validation_failed`, 409 `conflict`, 401 `unauthenticated`), **never 500**.
 - **The CAPTCHA token-URL guard:** see `known-pitfalls.md`.
 - **Listener caps:** the account-exists, email-change-requested and lock notices stop at their cap, silently, recording one crossing.
 - **Tell-tale events stay hidden:** `invitation.sent` absent from the tenant log; `email_change.sent` absent from the personal export; no token, code or hash in any event payload.
-- **Fresh proof is server-chosen:** for each sensitive action, an MFA account sending only the right password gets 422 on `code`; a non-MFA account's code is ignored.
+- **Fresh proof is server-chosen:** for each sensitive action, an MFA account sending only the right password gets 422 `validation_failed` with a `fields` entry for `code`; a non-MFA account's code is ignored.
 - **Route allow-lists:** the unverified-account allow-list and the unmetered recovery routes are asserted by exact count from the route table.
 - **Production config:** refuses to start with verification off, test CAPTCHA keys, or a missing app key.

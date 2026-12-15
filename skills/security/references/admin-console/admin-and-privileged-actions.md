@@ -114,7 +114,7 @@ A stolen read-only session can only read, and every read is recorded. A stolen o
 
 - `POST /api/admin/step-up {code}` checks a TOTP or recovery code exactly like login, under the authenticator's row lock. One 30 s TOTP step can be used once across login and step-up.
 - Opens a **5-minute window** on that session, computed from the database clock. A window is used instead of a code per action because TOTP is single-use per 30 s and incident response needs several actions in a row.
-- Outside the window: 403 `{"error":"Enter a code to continue.","stepUp":true}`. The UI prompts for a code and **retries the action automatically**.
+- Outside the window: 403 `{"error":{"code":"step_up_required","message":"Enter a code to continue."}}`. The UI prompts for a code and **retries the action automatically**.
 - **Five wrong step-up codes over the session's life end the session** (a right code doesn't reset the count). The admin must sign in again with password and code.
 - Step-up shares `mfa:per-account`. Accepted trade-off: a stolen cookie can burn that allowance once (15 min) but can't repeat it, because the fifth wrong code kills the session.
 - The window belongs to one session. Sign-out, password or MFA change, revocation and role change all close it.
@@ -126,7 +126,7 @@ A stolen read-only session can only read, and every read is recorded. A stolen o
 - The CLI uses the same validator.
 - **Identity-sensitive actions** (resetting a user's MFA) also require `confirmed: true`: "I've confirmed who is asking, outside the app". This guards against social-engineered resets.
 - Send targets and reasons in JSON bodies with public IDs, **never an email in a URL**.
-- Return 409 for already-done or not-applicable, and 404 for a missing target (which records nothing).
+- Return 409 `conflict` for already-done or not-applicable, and 404 `not_found` for a missing target (which records nothing).
 
 ## 5. Audited reads and writes
 
