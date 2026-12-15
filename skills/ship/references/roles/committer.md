@@ -36,16 +36,12 @@ Turns a reviewed, checked plan into one clean commit, and, only when authorised,
 
 ## Push and PR (only when authorised)
 
-1. Merge the latest base into the branch, and re-run the full checks.
-2. Push the branch (never force, unless the user asked and the branch is only theirs).
-3. Open a PR whose body links the plan, the findings file and the screenshots, and lists:
-   - what shipped;
-   - the checks, with counts;
-   - the security review summary (counts by severity, and anything accepted);
-   - "What you must configure";
-   - the open questions.
-   End with the attribution lines the environment requires.
-4. Record the PR URL in `read/progress.md`.
+Follow `pr`'s procedure and PR body format. Only the user's explicit authorisation for this run permits it.
+
+- The plan, findings and screenshots go into the body's Summary links.
+- The checks and the security review summary (counts by severity, and anything accepted) go under How I verified.
+- "What you must configure" goes in its own section, and the open questions go under Red flags.
+- Record the PR URL in `read/progress.md`.
 
 ## Prompt skeleton
 
@@ -57,7 +53,7 @@ The intended files are listed in <findings path>, under What shipped.
 2. Stage only "this plan" files, by explicit path. Never use -A, ., or -a.
 3. git diff --cached: scan for secrets, env files, credentials, probes, build output. Stop and report if any are found.
 4. Commit with message "<plan>: <summary>" (plus the required attribution lines). Run the hooks; never --no-verify.
-5. [Only if authorised: "<quote of the user's authorisation, with date>"] push <branch> and open a PR with the body described in committer.md.
+5. [Only if authorised: "<quote of the user's authorisation, with date>"] follow `pr`'s procedure and PR body format to push <branch> and open or update its PR.
 
 Return: the commit hash; the files committed; the files left unstaged and why; the PR URL if opened.
 ```

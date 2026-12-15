@@ -42,8 +42,9 @@ flowchart LR
         ask -. "Long session or missed rules" .-> realign
         realign -.-> check
         fix --> check
-        check --> ship["/ship<br>commit; push and PR with your OK"]
-        ship -- "next change" --> idea
+        check --> ship["/ship<br>commit the plan"]
+        ship --> pr["/pr<br>push and open a mapped PR"]
+        pr -- "next change" --> idea
     end
 
     subgraph later["Over time"]
@@ -188,7 +189,8 @@ You run these; agents never load them on their own (`/build`, or in an agent wit
 - [**plan**](skills/plan/SKILL.md): Writes a **plan folder**: a README and one **phase** per reviewable commit, with **decisions**, **Goals** as the completion gate and an **index row**.
 - [**build**](skills/build/SKILL.md): Builds one plan or phase through the loop: **builder**, **diff check**, **blind security review**, **fixes**, **docs**, **checks**, the **phase's Goals** and a **findings file**.
 - [**overnight**](skills/overnight/SKILL.md): Builds the queue **unattended** with **recorded defaults**, the **`read/` hand-off folder** and **parallel worktrees**.
-- [**ship**](skills/ship/SKILL.md): **Commits** a reviewed plan, then **pushes** and opens a **PR** only with your go-ahead.
+- [**ship**](skills/ship/SKILL.md): **Commits** a reviewed plan securely; the push and **PR** go through `pr`, only with your go-ahead.
+- [**pr**](skills/pr/SKILL.md): Turns the branch and uncommitted changes into a **published GitHub PR** with a **mapped body**: **impact map**, **review walkthrough**, **safety axes** and **verification**.
 - [**release**](skills/release/SKILL.md): Cuts and publishes a release of any package with **preflight**, **every check on the release commit**, release notes in **one fixed structure**, the **user's go-ahead**, an **annotated tag**, **checked assets** and **fix-forward** rules, reading each project's facts from its `RELEASING.md`.
 - [**rename**](skills/rename/SKILL.md): Renames a **symbol, route or the product** in its own commit, with the old name grepped out.
 - [**incident**](skills/incident/SKILL.md): The on-call runbook: **detect**, **triage**, **contain**, **scope**, **notify within 72 hours**, **record** and **review**.
