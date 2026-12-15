@@ -29,10 +29,11 @@ Bundles decide which skills are copied. The foundation is always installed; the 
 | Backend and API (`backend`) | `backend`, `accounts` | migrations, data-layer, http, middleware, auth, permissions, admin, tokens, events, backend-tests |
 | UI (`ui`) | `frontend`, `design` | ui-components, pages, styles, ui-tests |
 | AI features (`ai-features`) | `ai-features` | ai |
+| SEO (`seo`) | `seo` | seo, pages, web-delivery, public-docs |
 
-**All** means `backend`, `ui` and `ai-features`. This table is the only place the bundles are defined; everything else refers to it.
+**All** means `backend`, `ui`, `ai-features` and `seo`. This table is the only place the bundles are defined; everything else refers to it.
 
-- **Update** (`.ai/skills.json` exists): reuse its `agents`, `scope` and `bundles`; without a `bundles` key, use All. Ask "Do you want to install any additional skills?" as a multi-select of the three bundles with every installed bundle ticked, and add or remove whatever the user changes; if the user just confirms, keep the existing selection. If all three are installed, skip the question and say so in the report. If another install method turned up, show it and wait for the user's OK.
+- **Update** (`.ai/skills.json` exists): reuse its `agents`, `scope` and `bundles`; without a `bundles` key, use All. Ask "Do you want to install any additional skills?" as a multi-select of the four bundles with every installed bundle ticked, and add or remove whatever the user changes; if the user just confirms, keep the existing selection. If all four are installed, skip the question and say so in the report. If another install method turned up, show it and wait for the user's OK.
 - **First install:** ask once, in one message: which coding agents they use (always offer Claude Code, Codex and OpenCode, plus any other agent found installed on this machine), whether skills go in this project or their home folder, which bundles to install (a multi-select with a detected bundle pre-ticked and All pre-ticked for an empty or new repository), and whether to switch from any other install method found. A bundle is detected when one of its "Detected by areas" areas matches the project's files by its `Look for:` clues in `skills/map/references/areas.md`. Wait for the answers.
 
 ## 4. Copy the skills
@@ -41,7 +42,7 @@ Copy the foundation and every selected bundle's skills, and nothing else. Copy e
 
 ## 5. Record the version
 
-Write `.ai/skills.json`, e.g. `{"source": "harrisonclewis/skills", "version": "<commit SHA>", "agents": ["claude-code", "codex", "opencode"], "scope": "project", "bundles": ["ui", "ai-features"], "skills": ["codebase", "..."]}`, keeping any other keys already there. `bundles` lists the selected optional bundles, and All writes all three; `skills` lists every installed skill.
+Write `.ai/skills.json`, e.g. `{"source": "harrisonclewis/skills", "version": "<commit SHA>", "agents": ["claude-code", "codex", "opencode"], "scope": "project", "bundles": ["ui", "ai-features"], "skills": ["codebase", "..."]}`, keeping any other keys already there. `bundles` lists the selected optional bundles, and All writes all four; `skills` lists every installed skill.
 
 ## 6. Map
 

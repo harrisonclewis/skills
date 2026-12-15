@@ -28,6 +28,7 @@ Checks an existing codebase against the skills its `.ai/rules/` route to, hunts 
 | --- | --- |
 | [references/audit-report.md](references/audit-report.md) | Writing the audit's README (whole, area or `--changes`), an issue file, the coverage table or the drift section, or briefing a reviewer or verifier |
 | [references/hunts.md](references/hunts.md) | Step 5: the sweeps and hunts that go beyond the skills' checklists |
+| `seo/audit-rubric` (only when the `seo` skill is installed) | SEO checks: the P0/P1/P2 rubric and safe read-only verification steps |
 
 ## 1. Rules
 
@@ -56,7 +57,7 @@ Issue files describe exploitable bugs in detail. If `.agents/audits/` isn't giti
    - A confirmed issue whose code is unchanged carries forward (and is re-verified in step 7); if its code changed, check it again from scratch.
    - Its needs-validation issues and any deferred coverage are current work, not covered.
    - A rejected lead suppresses only that exact claim on unchanged code.
-3. **Map.** List the entry points (routes, pages, jobs, webhooks, uploads, CLI commands, AI tools), who can reach each (signed out, member, admin, another service) and the control that guards it. Seed the **coverage table**: one row per area × reference, plus one per hunt in step 5. Every row ends as checked, issue, blocked, deferred or not applicable; none may be silently skipped.
+3. **Map.** List the entry points (routes, pages, jobs, webhooks, uploads, CLI commands, AI tools), who can reach each (signed out, member, admin, another service) and the control that guards it. Seed the **coverage table**: one row per area × reference, plus one per hunt in step 5. When the `seo` skill is installed, also seed one row for each applicable `seo/*` reference even if no area names it, as described under SEO checks below. Every row ends as checked, issue, blocked, deferred or not applicable; none may be silently skipped.
 4. **Each area.** Read the rule file (both parts), load every skill and reference it names, then read the area's code. Check it against each reference's numbered rules and its **Pre-merge checklist**. On a large project, give each area to a read-only reviewer in parallel, briefed as in the reference, told to report rather than fix.
 5. **Hunts.** Run the sweeps in [references/hunts.md](references/hunts.md): the obvious-things sweep always; business logic, feature abuse, chained weaknesses and the wildcard on a whole-project audit, or where they touch the scope.
 6. **Across the project.** Check:
@@ -77,6 +78,14 @@ Issue files describe exploitable bugs in detail. If `.agents/audits/` isn't giti
 
 When the user accepts a deviation, record it below the managed block of the matching rule, with the date and reason ("Accepted 2026-12-02: list endpoints return bare arrays; the mobile app depends on it"), and set that issue's status to `accepted`. Later audits skip it.
 
+### SEO checks when the `seo` skill is installed
+
+Run these only when the `seo` skill is installed: `.ai/skills.json` lists `seo`, or the installed skills folder contains a `seo` folder (for example `.claude/skills/seo` or `.agents/skills/seo`). If it is not installed, skip this subsection and keep the audit unchanged.
+
+- **Coverage.** Read `seo/audit-rubric` for the audit rubric. Add coverage rows for every applicable `seo/*` reference (`crawl-and-index`, `rendering-and-metadata`, `bots-and-ai-search`, `structured-data`, `content-quality`, `site-migrations`, `index-submission`, `measurement-and-audit`) even when no `.ai/rules` area names one, and mark a row not applicable where the project has no public web surface. Check those rows against each reference's numbered rules and Pre-merge checklist like any other area.
+- **Read-only evidence.** Audit source, build artifacts and local output with dummy data only. Never contact a deployed site, Search Console, IndexNow, Bing or analytics accounts, and never use real credentials. Production-only facts — live index status, live WAF/CDN bot behavior, field CWV, submitted sitemap or indexing state — stay **needs validation** and name a safe check the owner can run (for example, "In Search Console URL Inspection, inspect this URL and report its coverage state").
+- **Changed pages (`--changes`).** When changed files touch public pages, templates, metadata, robots/sitemap, redirects, bot/WAF configuration, JSON-LD, content generation or a migration/redirect map, run the applicable SEO checks for those changed pages and templates even if no `seo/*` area is in `.ai/rules`. Keep findings limited to the changed lines or what they newly expose, as section 5 requires.
+
 ## 4. `--fix`: build it unattended
 
 `--fix` is the user's explicit instruction to run this audit's plan in auto mode with every recommendation accepted. Nothing else is authorised.
@@ -93,7 +102,7 @@ A quick pass over what one change touched, not the project. Run it before `/ship
 
 1. **Base.** With no ref, everything not yet on the default branch: the merge base of `HEAD` and the default branch's upstream (`git symbolic-ref refs/remotes/origin/HEAD`; falling back to `origin/main`, `origin/master`, then local `main` or `master`), plus uncommitted and untracked non-ignored files. `--changes HEAD` is uncommitted work only; any other ref is the base. Resolve it to a commit and keep its SHA for the README. If no default branch resolves, stop and ask for a base.
 2. **Files.** Collect the changed paths: `git diff --name-only <base>...HEAD` plus `git status --porcelain` for staged, unstaged and untracked non-ignored files. A deletion is part of the change: read what it removed. With no changed files, say so and stop.
-3. **Areas.** Map the files through `.ai/rules/index.md` and load only those areas' rule files, skills and references. A changed file no glob covers is a Low (fix: run `map`), but don't check the rest of the map.
+3. **Areas.** Map the files through `.ai/rules/index.md` and load only those areas' rule files, skills and references. A changed file no glob covers is a Low (fix: run `map`), but don't check the rest of the map. When the `seo` skill is installed, also load the applicable `seo/*` references for changed public pages, templates, metadata, robots/sitemap, redirects, bot/WAF configuration or JSON-LD, as described under SEO checks.
 4. **Read the change and one hop.** Read the diff, then the direct callers and callees of the changed code and the entry points that expose it. A finding must involve the changed lines or what they newly expose. A pre-existing problem seen nearby goes in **Seen outside the change** as a lead for a full audit, never as an issue.
 5. **Check.** Check the change against each loaded reference's numbered rules and **Pre-merge checklist** and the Always list, and run the obvious-things sweep from [references/hunts.md](references/hunts.md) over the change. Run `map --check`'s checks only for folders the change added or moved.
 6. **Verify.** Give every Critical, High and Medium lead the blind verify of section 3's step 7, or mark it self-verified.
@@ -123,6 +132,7 @@ High or Medium: does the result fully defeat a control for an action with real c
 - [ ] Every confirmed security issue names the attacker, the control and what's affected; deviations without that chain are Low.
 - [ ] Every needs-validation issue names the exact missing fact and a safe check, and has no severity.
 - [ ] Every coverage row is checked, issue, blocked, deferred or not applicable; a partial audit says so.
+- [ ] When `seo` is installed, applicable `seo/*` references have coverage rows, production-only SEO facts are needs validation with safe checks, and `--changes` checked changed public pages and templates.
 - [ ] With `--changes`: every finding involves the changed lines or what they expose, nearby pre-existing problems are under "Seen outside the change", and the README names the base, its SHA and the file count.
 - [ ] The project's own conventions and accepted deviations produced no issues.
 - [ ] The plan folder's phases cover every confirmed issue except Nits, every needs-validation issue is under Checks for you, and every Your call is a Decision.

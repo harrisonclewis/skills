@@ -34,7 +34,7 @@ Look for: `app/Http/Controllers`, `routes/`, `internal/http`, `internal/handlers
 
 # HTTP endpoints
 
-Load `backend/api` and `codebase/naming`; also `security/authorisation` for a mutation or tenant-scoped route, `backend/api-lists` for a list endpoint, `security/rate-limits` for a route that creates rows, sends mail or checks a secret, `security/defaults` for anything signed out.
+Load `backend/api` and `codebase/naming`; also `security/authorisation` for a mutation or tenant-scoped route, `backend/api-lists` for a list endpoint, `security/rate-limits` for a route that creates rows, sends mail or checks a secret, `security/defaults` for anything signed out, `seo/crawl-and-index` for public status codes, redirects and canonicals, `seo/rendering-and-metadata` for server-rendered HTML and metadata, `seo/content-quality` for user-generated or affiliate content endpoints, `seo/index-submission` for sitemap, IndexNow or Bing submission and verification endpoints.
 
 - Errors are `{"error": {code, message, fields?}}`; `fields` lists every invalid input; a 500 says only "Something went wrong" plus `error.requestId`.
 - Missing, malformed, another tenant's and not-a-member are the same 404; check tenant before permission.
@@ -47,7 +47,7 @@ Look for: `app/Http/Middleware`, `bootstrap/app.php` (Laravel registers middlewa
 
 # Request middleware
 
-Load `security/csrf-and-headers` and `security/defaults`; also `production/observability` for request IDs and logging, `security/rate-limits` for limiters.
+Load `security/csrf-and-headers` and `security/defaults`; also `production/observability` for request IDs and logging, `security/rate-limits` for limiters, `seo/crawl-and-index` for host, protocol, trailing-slash and status handling, `seo/bots-and-ai-search` for bot access and WAF/CDN allowlists.
 
 - Every mutation checks Origin, `Sec-Fetch-Site`, a JSON content type and the CSRF token.
 - Only middleware puts the user, tenant and role on the request, through keys handlers can't forge.
@@ -139,7 +139,7 @@ Look for: `internal/metrics`, `internal/logging`, `src/telemetry`, `app/Logging`
 
 # Logging, metrics and alerts
 
-Load `production/observability`; also `production/alerting` for alerts, uptime checks, integrity checks or webhooks.
+Load `production/observability`; also `production/alerting` for alerts, uptime checks, integrity checks or webhooks, `seo/measurement-and-audit` for Search Console, GA4 and CrUX reporting, bot log analysis and evidence discipline.
 
 - Structured logs with route patterns and scrubbed errors; never request contents.
 - Metric labels are fixed sets with series caps; never IDs, IPs or paths.
@@ -163,7 +163,7 @@ Look for: `resources/js/pages`, `resources/views` (server templates), `src/pages
 
 # Pages and screens
 
-Load `frontend/ui-routing`, `design/layout`, `design/ux-copy` and `design/accessibility`; also `frontend/ui-data` when the page shows or changes API data, `frontend/ui-lists` for a table, list, search or pagination, `frontend/ui-forms` for a form or dialog.
+Load `frontend/ui-routing`, `design/layout`, `design/ux-copy` and `design/accessibility`; also `frontend/ui-data` when the page shows or changes API data, `frontend/ui-lists` for a table, list, search or pagination, `frontend/ui-forms` for a form or dialog, `seo/rendering-and-metadata` for public page metadata and server-rendered content, `seo/structured-data` for visible-page JSON-LD, `seo/crawl-and-index` for public page canonicals, links and status codes, `seo/content-quality` for public page content, titles and search intent.
 
 - Before calling a UI change done, check its loading, empty, error and long-text states at phone and desktop widths; the user can run `ui-verify` for the full pass.
 
@@ -189,10 +189,23 @@ Look for: `vite.config.*`, `webpack.config.*`, `next.config.*`, `nuxt.config.*`,
 
 # Frontend build and serving
 
-Load `production/web-delivery`; also `security/csrf-and-headers` for CSP.
+Load `production/web-delivery`; also `security/csrf-and-headers` for CSP, `seo/rendering-and-metadata` for prerender/SSR head and status, `seo/crawl-and-index` for robots, sitemaps and redirects, `seo/bots-and-ai-search` for bot access at the edge, `seo/measurement-and-audit` for field CWV and analytics wiring.
 
 - Prerendered pages are built without a session and carry no user data.
 - The app shell and API responses are `no-store`; hashed assets are immutable.
+
+## seo
+
+Look for: `public/robots.txt`, `robots.txt`, `public/sitemap.xml`, `sitemap.xml`, `sitemap-index.xml`, `app/robots.*`, `app/sitemap.*`, `src/pages/robots.*`, `src/pages/sitemap.*`, `server/routes/robots*`, `server/routes/sitemap*`, SEO, metadata, JSON-LD or schema-org helper/config files (`seo.*`, `metadata.*`, `jsonld.*`, `schema-org.*`, `next-seo*`), IndexNow key files
+
+# SEO and indexability
+
+Load `seo/crawl-and-index`, `seo/rendering-and-metadata`, `seo/bots-and-ai-search`, `seo/structured-data` and `seo/content-quality`; also `seo/site-migrations` for domain, replatform or URL moves and redirect maps, `seo/index-submission` for sitemap, IndexNow or Bing submission and verification code, `seo/measurement-and-audit` for Search Console, GA4, CrUX or SEO reporting, `seo/audit-rubric` for SEO audits.
+
+- Public pages render title, canonical, meta robots, H1 and JSON-LD in the server HTML; errors return real 404/410, never a 200 shell.
+- robots.txt and sitemaps list canonical public URLs only; noindex pages stay crawlable; removed pages 404/410 or redirect to a real replacement, never home.
+- Structured data matches visible content and never promises retired rich results; submissions use free routes only and require confirmation.
+- Content serves one clear intent per page with unique value; no thin, duplicated or scaled generated pages, fake authorship or unqualified paid/UGC links.
 
 ## backend-tests
 
@@ -245,7 +258,7 @@ Look for: `.github/workflows`, `.gitlab-ci.yml`, `.circleci/`, `buildkite/`
 
 # CI
 
-Load `codebase/ci`; also `codebase/dev-loop` for the commands CI calls.
+Load `codebase/ci`; also `codebase/dev-loop` for the commands CI calls, `seo/rendering-and-metadata` for raw HTML, metadata and 404 checks, `seo/structured-data` for JSON-LD validation.
 
 - CI runs the same commands as a laptop and fails on every warning the checks raise.
 - Toolchains are pinned in the repo; service containers mirror compose.
@@ -256,7 +269,7 @@ Look for: `Dockerfile`, `fly.toml`, `render.yaml`, `k8s/`, `helm/`, `infra/`, `t
 
 # Deployment
 
-Load `production/deployment` and `production/config`; also `production/web-delivery` for how the frontend is served.
+Load `production/deployment` and `production/config`; also `production/web-delivery` for how the frontend is served, `seo/crawl-and-index` for host, protocol, redirect and canonical checks after deploy, `seo/site-migrations` for domain, replatform or URL moves and redirect maps, `seo/index-submission` for the post-deploy verification loop.
 
 - One immutable image; migrations are an explicit, locked deploy step.
 - Breaking schema changes go expand/contract across releases.
@@ -279,7 +292,7 @@ Look for: user-facing docs: `docs/public/`, `site/`, `website/`, `apps/docs/`, `
 
 # Public docs
 
-Load `codebase/public-docs`; also `design/ux-copy` for wording.
+Load `codebase/public-docs`; also `design/ux-copy` for wording, `seo/rendering-and-metadata` for docs metadata, `seo/crawl-and-index` for docs URLs, canonicals and sitemaps, `seo/structured-data` for visible docs article markup, `seo/content-quality` for docs content and search intent.
 
 - A change users can see updates these pages in the same change; a removed feature is removed here too.
 - Never document what isn't shipped and tested, and never expose internals (admin paths, security mechanics, internal names).

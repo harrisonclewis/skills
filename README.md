@@ -6,7 +6,7 @@ Install once, and your agents pick up the right guidance whenever they touch an 
 
 ## Install or update
 
-Paste this into your coding agent from the root of a project. It installs the first time and updates after that; from then on, `/update-skills` runs the same procedure. The first install asks which parts you need (backend and API, UI, AI features), and later updates offer to add more.
+Paste this into your coding agent from the root of a project. It installs the first time and updates after that; from then on, `/update-skills` runs the same procedure. The first install asks which parts you need (backend and API, UI, AI features, SEO), and later updates offer to add more.
 
 ```text
 Install or update the skills and rules from https://github.com/harrisonclewis/skills in this project: shallow-clone it to a temp folder and follow skills/update-skills/SKILL.md from the clone. Don't commit anything.
@@ -139,6 +139,20 @@ How pages load and change data, place actions, show lists and route.
 - [**ui-lists**](skills/frontend/references/ui-lists.md): **URL-driven tables and lists** with **search**, **sort**, **pagination**, **filters** and **table states**.
 - [**ui-routing**](skills/frontend/references/ui-routing.md): **One route registry**, **typed URL helpers**, **persistent layouts**, **tabs**, **IDs from the URL** and **return paths**.
 - [**ui-secrets**](skills/frontend/references/ui-secrets.md): **Secrets out of the DOM** until revealed, **one-time secrets**, **sensitive values** and the **Copy button**.
+
+### SEO: [`seo`](skills/seo/SKILL.md)
+
+Optional skill for public, indexable web apps: crawlability, rendering, bots, structured data, content quality, migrations, indexing and search measurement.
+
+- [**crawl-and-index**](skills/seo/references/crawl-and-index.md): **Canonical URLs**, **redirects and status codes**, **robots directives and preview controls**, **robots.txt**, **sitemaps**, **pagination/facets/search**, **internal and outbound links**, **hreflang** and **URL structure**.
+- [**rendering-and-metadata**](skills/seo/references/rendering-and-metadata.md): **Server-rendered HTML**, **mobile-first parity**, **JavaScript pitfalls**, **titles, meta and headings**, **framework metadata pitfalls**, **Core Web Vitals budgets** and **responsive images**.
+- [**bots-and-ai-search**](skills/seo/references/bots-and-ai-search.md): **Googlebot, Bingbot and AI crawler tokens**, **robots.txt policy**, **WAF/CDN allowlists**, **GEO/AI-search guidance** and **measurement**.
+- [**structured-data**](skills/seo/references/structured-data.md): **JSON-LD and `@graph`/`@id`**, **active schema types**, **safe serialization**, **validation**, **rich-result eligibility** and **2026 retirements**.
+- [**content-quality**](skills/seo/references/content-quality.md): **Search intent**, **thin and duplicate content**, **programmatic and scaled page generation**, **site reputation and expired domains**, **honest E-E-A-T** and **titles matched to intent**.
+- [**site-migrations**](skills/seo/references/site-migrations.md): **Redirect maps from real URLs**, **one-hop redirects**, **parity checks**, **sitemap and Change of Address cutover**, **monitoring**, **rollback** and **long-term redirects**.
+- [**index-submission**](skills/seo/references/index-submission.md): **Google Search Console**, **IndexNow**, **Bing Webmaster Tools API**, **post-deploy verification** and **free-route limits**.
+- [**measurement-and-audit**](skills/seo/references/measurement-and-audit.md): **Search Console and GA4 APIs**, **CrUX field CWV**, **server logs** and **evidence discipline**.
+- [**audit-rubric**](skills/seo/references/audit-rubric.md): **P0/P1/P2 SEO checks**, **safe read-only verification**, **scope rows** and **audit evidence**.
 
 ### Design: [`design`](skills/design/SKILL.md)
 

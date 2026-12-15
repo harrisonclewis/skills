@@ -12,7 +12,7 @@ A collection of agent skills for building production web apps, plus the per-proj
 
 Skills live in `skills/<name>/`, one folder deep, with `SKILL.md` as the entry point. There are three kinds:
 
-- **Groups** (`backend`, `accounts`, `security`, `production`, `frontend`, `design`, `testing`, `codebase`): a short `SKILL.md` (a References table and an Always list) plus one file per job in `references/<reference>.md`. A reference's own supporting files go in `references/<reference>/`. Each reference starts with its `# Title` and a "Read when …" line, and keeps its own numbered rules and Pre-merge checklist.
+- **Groups** (`backend`, `accounts`, `security`, `production`, `frontend`, `seo`, `design`, `testing`, `codebase`): a short `SKILL.md` (a References table and an Always list) plus one file per job in `references/<reference>.md`. A reference's own supporting files go in `references/<reference>/`. Each reference starts with its `# Title` and a "Read when …" line, and keeps its own numbered rules and Pre-merge checklist.
 - **Standalone skills** (`ai-features`): a single job too distinct to group.
 - **Commands** (`update-skills`, `map`, `docs`, `audit`, `fix`, `realign`, `plan`, `build`, `overnight`, `ship`, `pr`, `release`, `triage`, `rename`, `incident`, `ui-verify`): `disable-model-invocation: true`; the user runs them.
 
