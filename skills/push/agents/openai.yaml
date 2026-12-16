@@ -1,0 +1,5 @@
+interface:
+  display_name: "Push"
+  short_description: "Check and push the current branch's commits"
+policy:
+  allow_implicit_invocation: false

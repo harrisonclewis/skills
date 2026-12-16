@@ -27,7 +27,7 @@ Sets up a project's docs and brings them back in line with the code: the interna
 2. **Report before editing, and wait for an OK.** Setup shows the file list; sync shows the finding lists, with what you propose to add, change or remove.
 3. **Never document anything unshipped, and never invent a feature or a rule to fill a gap.** A missing doc beats a page describing what the code does not do.
 4. **Never pick a side** in a doc/code disagreement. Say which doc, which code and what you propose, and ask (`codebase/docs` section 1).
-5. **Never commit, push or deploy.** Report and stop; `ship` commits.
+5. **Never commit, push or deploy.** Report and stop; `commit` commits.
 6. **`--check` writes nothing.**
 
 ## 2. Internal setup

@@ -40,8 +40,8 @@ flowchart LR
         ask -. "Long session or missed rules" .-> realign
         realign -.-> check
         fix --> check
-        check --> ship["/ship<br>commit the plan"]
-        ship --> pr["/pr<br>push and open a mapped PR"]
+        check --> commit["/commit<br>or /ship for a plan"]
+        commit --> pr["/pr<br>push and open a mapped PR<br>or /push for no PR"]
         pr -- "next change" --> idea
     end
 
@@ -201,7 +201,9 @@ You run these; agents never load them on their own (`/build`, or in an agent wit
 - [**write-plan**](skills/write-plan/SKILL.md): Writes a **plan folder**: a README and one **phase** per reviewable commit, with **decisions**, **Goals** as the completion gate and an **index row**.
 - [**build**](skills/build/SKILL.md): Builds one plan or phase through the loop: **builder**, **diff check**, **blind security review**, **fixes**, **docs**, **checks**, the **phase's Goals** and a **findings file**.
 - [**overnight**](skills/overnight/SKILL.md): Builds the queue **unattended** with **recorded defaults**, the **`read/` hand-off folder** and **parallel worktrees**.
-- [**ship**](skills/ship/SKILL.md): **Commits** a reviewed plan securely; the push and **PR** go through `pr`, only with your go-ahead.
+- [**commit**](skills/commit/SKILL.md): Commits the current changes, or **only the part you name** (`/commit only the search feature`), as **`kind: message`**, **one kind per commit**, with **secret checks**; **`--new-branch`** or **`--branch=dev`** picks the branch. Never pushes.
+- [**push**](skills/push/SKILL.md): Pushes the current branch after checking **every outgoing commit for secrets**; never forces.
+- [**ship**](skills/ship/SKILL.md): **Commits** a reviewed plan securely; the push and **PR** go through `push` and `pr`, only with your go-ahead.
 - [**pr**](skills/pr/SKILL.md): Turns the branch and uncommitted changes into a **published GitHub PR** with a **mapped body**: **impact map**, **review walkthrough**, **safety axes** and **verification**.
 - [**release**](skills/release/SKILL.md): Cuts and publishes a release of any package with **preflight**, **every check on the release commit**, release notes in **one fixed structure**, the **user's go-ahead**, an **annotated tag**, **checked assets** and **fix-forward** rules, reading each project's facts from its `RELEASING.md`.
 - [**code-rename**](skills/code-rename/SKILL.md): Renames a **symbol, route or the product** in its own commit, with the old name grepped out.

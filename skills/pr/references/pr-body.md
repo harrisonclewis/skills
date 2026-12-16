@@ -4,7 +4,7 @@ Read when writing the PR title or body, checking a body against the template, or
 
 ## Title
 
-Use conventional commit form, plain words, with the issue number when there is one:
+Use `commit`'s message format (`<kind>: <message>`), with the issue number when there is one:
 
 `feat: list a tenant's snapshots across the cluster (#1498)`
 

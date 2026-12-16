@@ -19,13 +19,11 @@ Turns a reviewed, checked plan into one clean commit, and, only when authorised,
 
 ## Packing checklist (every commit)
 
-1. **Stage explicit paths only:** `git add <path> <path>…`. **NEVER** `git add -A`, `git add .` or `git commit -a`.
-2. **Check every staged file belongs to this plan:** `git diff --cached --stat`. Untracked files you didn't create are another session's. Leave them alone (`codebase/agent-etiquette`).
-3. **Scan the staged diff for secrets:** `git diff --cached` for private keys, tokens, passwords, connection strings with credentials, and real API keys (prefixes like `sk_`, `ghp_`, `AKIA`). Use a secret scanner if the project has one. Committed test env files hold only throwaway local values (`testing/strategy`).
-4. **Never stage:** local env files (`.env`, `.env.local`), credentials, dumps, logs, build output, dependency folders, editor files, the reviewer's probes, or screenshots containing real secrets or personal data.
-5. **Large binaries:** screenshots are small PNGs of the plan's screens only. No videos or traces unless asked.
-6. **Run the hooks.** **NEVER** `--no-verify`. If a hook fails, fix the cause or report it.
-7. **The message** names the plan and what it does. A pure rename says "rename only" (`code-rename`). End with the attribution lines the environment requires.
+Follow `commit`'s staging rules and message format, with this plan's files as the scope. On top of them:
+
+1. **Check every staged file belongs to this plan:** `git diff --cached --stat`. Untracked files you didn't create are another session's. Leave them alone (`codebase/agent-etiquette`).
+2. **Never stage** the reviewer's probes or another plan's screenshots. Screenshots are small PNGs of this plan's screens only. No videos or traces unless asked.
+3. **The message** is `<kind>: <message>` with the plan's main kind, and the body names the plan. One commit per plan wins over splitting by kind.
 
 ## Must never
 
@@ -36,7 +34,7 @@ Turns a reviewed, checked plan into one clean commit, and, only when authorised,
 
 ## Push and PR (only when authorised)
 
-Follow `pr`'s procedure and PR body format. Only the user's explicit authorisation for this run permits it.
+A push alone follows `push`. A PR follows `pr`'s procedure and PR body format. Only the user's explicit authorisation for this run permits it.
 
 - The plan, findings and screenshots go into the body's Summary links.
 - The checks and the security review summary (counts by severity, and anything accepted) go under How I verified.
@@ -52,8 +50,8 @@ The intended files are listed in <findings path>, under What shipped.
 1. git status --porcelain; list each changed or untracked file as: this plan / not this plan / unsure.
 2. Stage only "this plan" files, by explicit path. Never use -A, ., or -a.
 3. git diff --cached: scan for secrets, env files, credentials, probes, build output. Stop and report if any are found.
-4. Commit with message "<plan>: <summary>" (plus the required attribution lines). Run the hooks; never --no-verify.
-5. [Only if authorised: "<quote of the user's authorisation, with date>"] follow `pr`'s procedure and PR body format to push <branch> and open or update its PR.
+4. Commit with the subject "<kind>: <message>" (feat, fix, docs, refactor, perf, test, build, ci or chore) and a body naming the plan (plus the required attribution lines). Run the hooks; never --no-verify.
+5. [Only if authorised: "<quote of the user's authorisation, with date>"] for a push alone, follow `push`; for a PR, follow `pr`'s procedure and PR body format.
 
 Return: the commit hash; the files committed; the files left unstaged and why; the PR URL if opened.
 ```

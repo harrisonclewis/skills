@@ -46,5 +46,5 @@ Unrelated plans can be built at the same time, each in its own **line**: a sibli
 
 Other people or agents may be working in the main checkout during your run. Untracked files that appear (a new plan, a draft doc) are theirs:
 - don't stage, move or delete them;
-- keep them out of your commits (stage explicit paths only; see `ship`);
+- keep them out of your commits (stage explicit paths only; see `commit`);
 - note them in `read/discoveries.md` under "On this machine", along with any collision they could cause with your work.

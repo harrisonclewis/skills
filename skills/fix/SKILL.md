@@ -28,7 +28,7 @@ One bug, end to end: reproduce it, find the cause, fix the cause, and prove it w
 4. **Sweep the siblings.** Grep for the same cause across the code (the same query, check, branch, cast or copy). Fix the small repeats in this change, each with its own repro. List the rest with `file:line` and a suggested fix; never leave a silent repeat behind.
 5. **The regression test fails before the fix and passes after.** Name it in the report. Never skip, loosen, retry or `.only` a test to make it pass. If an existing test asserted the bug, stop and ask which behaviour is right.
 6. **Update the docs the fix made untrue**, in the same change (`codebase/docs`). When the code and a doc disagree, stop and ask rather than picking a side.
-7. **NEVER commit, push, deploy or change git state.** Report and stop; `ship` commits.
+7. **NEVER commit, push, deploy or change git state.** Report and stop; `commit` commits.
 8. **NEVER expand scope.** Stop and propose `write-plan` with the question when the fix needs a new table, a new endpoint family, a dependency, a design decision, or a change users would notice beyond the bug.
 9. **A security fix gets a blind review.** If the bug touches sign-in, permissions, tokens, limits, secrets or tenant scoping, get a blind security review of the diff using `build`'s security reviewer role: the reviewer sees the diff and the repro, never your account of the cause or your opinion of the fix.
 10. **One bug per run.** A second bug found on the way is fixed only when it shares this root cause; otherwise it is listed under siblings or reported, not fixed here.
@@ -42,7 +42,7 @@ One bug, end to end: reproduce it, find the cause, fix the cause, and prove it w
 5. **Prove it.** The new test fails on the old code and passes on the fix; walk the user's original repro again. Check the fix changes nothing outside the bug.
 6. **Checks.** Run the project's format, lint, type and test commands as it defines them (`codebase/dev-loop`; `codebase/agent-etiquette` before a heavy run). Report exact counts, and name any failure with your evidence that it is unrelated.
 7. **Docs and review.** Update the docs the fix made untrue; run the blind review when the bug is security-sensitive (rule 9). For an audit issue file, set its status to `fixed` and name the regression test.
-8. **Report** the cause, the fix, the regression test, the siblings found (fixed or listed), the check results with exact counts, and the skills and references loaded. Then suggest `/audit --changes` and `/ship`.
+8. **Report** the cause, the fix, the regression test, the siblings found (fixed or listed), the check results with exact counts, and the skills and references loaded. Then suggest `/audit --changes` and `/commit`.
 
 ## Pre-merge checklist
 

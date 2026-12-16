@@ -13,7 +13,7 @@ Turns the current branch and any uncommitted changes into a published GitHub PR 
 
 ## When to use
 
-- The user runs `/pr` on a branch, or after `ship` has committed the work.
+- The user runs `/pr` on a branch, or after `commit` or `ship` has committed the work.
 - Updating an existing PR so its title and body match a new head.
 
 ## References
@@ -33,11 +33,11 @@ Turns the current branch and any uncommitted changes into a published GitHub PR 
 
 1. **Resolve the base.** Use the base branch in `$ARGUMENTS` if given. Otherwise resolve the default branch and its upstream as `audit --changes` does: `git symbolic-ref refs/remotes/origin/HEAD`, falling back to `origin/main`, `origin/master`, then local `main` or `master`. Resolve it to a commit and keep the full SHA for the footer and the body. If no base resolves, stop and ask.
 2. **Get on a branch.** If you are on the default branch with changes, create a branch named from the change first (for example `feat/<slug>` or `fix/<slug>` in plain kebab-case). Never commit to the default branch. If you are on the default branch with nothing to commit, say so and stop.
-3. **Commit uncommitted changes with `ship`'s secure packing rules.** Stage explicit paths only; never `git add -A`, `git add .` or `git commit -a`. Check every staged file belongs to this change. Scan the staged diff for secrets. Never stage env files, credentials, probes, build output or another session's files. Never use `--no-verify`; run the hooks. Group the changes into commits that each do one thing, with a message that says what it does and the attribution lines the environment requires. If a hook fails, fix the cause or stop and report. If the branch has no commits ahead of the base, say so and stop.
+3. **Commit uncommitted changes with `commit`'s staging rules and message format.** The scope is this change: leave another session's files alone and list them. If a hook fails, fix the cause or stop and report. If the branch has no commits ahead of the base, say so and stop.
 4. **Fetch the base and check for conflicts.** Fetch the base's upstream, then check whether the branch conflicts with it (for example `git merge-tree` or a dry-run merge). If it conflicts, stop and ask the user how to proceed. Do not resolve or merge it on your own.
 5. **Run the checks and tests on the final head.** Use the commands the project defines (`codebase/dev-loop`; its check gate, tests and any required lint or type check), unless results for this exact head already exist in the session or findings. A failure stops the run: report the failure and do not push or publish. Heavy e2e runs only where the project's PR template or agent guide requires them; otherwise say plainly that they were not run. Record the exact commands and results for "How I verified".
 6. **Read the whole change.** Read the full diff `base...HEAD` and the commit list, plus any project PR template and agent guide. Do not write the body from memory or from a builder's summary. Write the title and body with [references/pr-body.md](references/pr-body.md). Before publishing, grep the head for every file, function, symbol and test the body cites; remove or fix anything that does not exist.
-7. **Push the branch with upstream** (`git push -u origin HEAD`).
+7. **Push the branch with `push`'s procedure,** which checks every outgoing commit for secrets and sets the upstream.
 8. **Publish the PR.** Write the body to a temp file outside the repo. If a PR for this branch already exists, update its title and body with `gh pr edit --title ... --body-file ...`; otherwise create it with `gh pr create --base ... --title ... --body-file ...`. Ready for review is the default; pass `--draft` only when the user asked for `--draft`. Re-running on an existing PR rewrites the title and body to match the new head. Report the PR URL.
 
 ## 3. Rules
