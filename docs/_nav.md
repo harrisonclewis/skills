@@ -1,0 +1,33 @@
+# Documentation
+
+## Skills
+- [Backend](skills/backend.md)
+- [Accounts](skills/accounts.md)
+- [Security](skills/security.md)
+- [AI features](skills/ai-features.md)
+- [Production](skills/production.md)
+- [Frontend](skills/frontend.md)
+- [SEO](skills/seo.md)
+- [Design](skills/design.md)
+- [Testing](skills/testing.md)
+- [Codebase](skills/codebase.md)
+
+## Commands
+- [/update-skills](commands/update-skills.md)
+- [/map](commands/map.md)
+- [/docs](commands/docs.md)
+- [/audit](commands/audit.md)
+- [/realign](commands/realign.md)
+- [/triage](commands/triage.md)
+- [/write-plan](commands/write-plan.md)
+- [/build](commands/build.md)
+- [/overnight](commands/overnight.md)
+- [/fix](commands/fix.md)
+- [/code-rename](commands/code-rename.md)
+- [/ui-verify](commands/ui-verify.md)
+- [/commit](commands/commit.md)
+- [/push](commands/push.md)
+- [/ship](commands/ship.md)
+- [/pr](commands/pr.md)
+- [/release](commands/release.md)
+- [/incident](commands/incident.md)
