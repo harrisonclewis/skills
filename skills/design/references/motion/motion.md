@@ -14,6 +14,7 @@ How often people see it decides first:
 | Rarely or once: onboarding, a success step, an empty state | Room for delight |
 
 - **Keyboard-triggered is a disqualifier, not a judgement call.** The same menu may animate when clicked and must not when opened by its shortcut.
+- **One exception for hover: a background that slides between neighbouring items** (a sidebar, a menu, a row of tabs) may follow the mouse, in 150 ms or less with `--ease-out` and no bounce. It retargets when the pointer changes direction, jumps straight there for keyboard focus, and becomes a plain fade under reduced motion. The current-page indicator is not part of this: it moves at once.
 - **Data people read or act on doesn't move for style.** A chart never redraws from zero on a refresh, a number never counts up on page load, table rows never animate in when data arrives. A value that changes because of the user's action may tick from old to new.
 - **Marketing pages get one entrance**, not a reveal on every section.
 
@@ -163,6 +164,7 @@ If a jump appears once it has gone, the animation was hiding a layout shift; fix
 | Pattern | Fix |
 | --- | --- |
 | An animation on a shortcut, command menu, sidebar link or in-app page change | Remove it |
+| A sliding hover background over 150 ms, with bounce, or sliding on keyboard focus | 150 ms, `--ease-out`, mouse only |
 | `transition: all` or `transition-all` | Name the properties that change |
 | `ease-in`, or a built-in `ease-out` on an entrance | `--ease-out` |
 | `ease-out` on something moving between two on-screen positions | `--ease-in-out` |
