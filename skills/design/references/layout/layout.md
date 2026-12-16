@@ -1,6 +1,6 @@
 # Layout
 
-Layout is grouping, order and breathing room before it is columns or breakpoints. Space groups content, shapes reinforce that grouping, and lines are the last resort. A few shared edges and spacing steps repeat everywhere, and the structure holds when text grows, the viewport shrinks or the direction mirrors. The phone and desktop checks live in `ui-verify`.
+Layout is grouping, order and breathing room before it is columns or breakpoints. Space groups content, shapes reinforce that grouping, and lines are the last resort. A few shared edges and spacing steps repeat everywhere, and the structure holds when text grows, the viewport shrinks or the direction mirrors. The phone and desktop checks live in `verify-ui`.
 
 ## Group with space, not lines
 
@@ -34,7 +34,7 @@ Layout is grouping, order and breathing room before it is columns or breakpoints
   | Visible glyphs of borderless text or icon buttons | `24px` |
   | Unrelated control groups | `24px` or more |
 
-  Compact layouts may go tighter, provided the 44 px touch targets (`ui-verify`) never overlap.
+  Compact layouts may go tighter, provided the 44 px touch targets (`verify-ui`) never overlap.
 
 ## Align to shared edges
 

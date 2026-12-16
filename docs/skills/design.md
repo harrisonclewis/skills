@@ -225,5 +225,5 @@ Sentence-case headings and labels, with actions named as verb and object such as
 - [Frontend](frontend.md) for data, forms, lists and routing.
 - [Testing](testing.md) for tests of roles, states and accessibility.
 - [Production](production.md) for serving the built frontend.
-- [`/ui-verify`](../commands/ui-verify.md) to check a UI change on phone and desktop, with worst-case data and on a slow connection.
+- [`/verify-ui`](../commands/verify-ui.md) to check a UI change on phone and desktop, with worst-case data and on a slow connection.
 - The full rules your agent follows: [`skills/design`](../../skills/design/SKILL.md).

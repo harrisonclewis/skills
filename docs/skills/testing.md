@@ -133,5 +133,5 @@ A clash stops before building and suggests a free port. There is one database co
 - [Security](security.md) for the protections these tests prove.
 - [Frontend](frontend.md) for pages, forms and data loading.
 - [`/fix`](../commands/fix.md) to fix one bug with a failing test first.
-- [`/ui-verify`](../commands/ui-verify.md) to check a UI change in the browser.
+- [`/verify-ui`](../commands/verify-ui.md) to check a UI change in the browser.
 - The full rules your agent follows: [`skills/testing`](../../skills/testing/SKILL.md).

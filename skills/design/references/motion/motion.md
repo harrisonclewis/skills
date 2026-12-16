@@ -154,7 +154,7 @@ If a jump appears once it has gone, the animation was hiding a layout shift; fix
 
 ## 12. Check how it feels
 
-- **Replay at 10 % speed** (the devtools animation panel, or `document.getAnimations().forEach(a => (a.playbackRate = 0.1))`), then at full speed on a production build. `ui-verify` lists what to look for.
+- **Replay at 10 % speed** (the devtools animation panel, or `document.getAnimations().forEach(a => (a.playbackRate = 0.1))`), then at full speed on a production build. `verify-ui` lists what to look for.
 - **Interrupt it** at about a third and two thirds of the way, and toggle it five times in a second.
 - **Judge it as the fiftieth time today.** If you would skip it by then, cut it.
 - **Say what you couldn't judge from code**, such as whether a crossfade reads as one object, instead of guessing.

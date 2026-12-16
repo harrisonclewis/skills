@@ -72,8 +72,8 @@ In an agent without them, ask in words: "run the fix skill on the search filter 
 | [`/build`](commands/build.md) | Build a plan, with reviews and checks |
 | [`/overnight`](commands/overnight.md) | Build a queue of plans while you're away |
 | [`/fix`](commands/fix.md) | Fix one bug, starting with a failing test |
-| [`/code-rename`](commands/code-rename.md) | Rename a symbol, a route or the whole product |
-| [`/ui-verify`](commands/ui-verify.md) | Check every state of a UI change in a browser |
+| [`/rename-code`](commands/rename-code.md) | Rename a symbol, a route or the whole product |
+| [`/verify-ui`](commands/verify-ui.md) | Check every state of a UI change in a browser |
 
 ### Commit and release
 

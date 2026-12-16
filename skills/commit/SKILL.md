@@ -93,7 +93,7 @@ It doesn't run the test suite; the project's hooks run as usual. If the session 
 - **If two kinds can't be separated** without a commit that doesn't work, make one commit with the main kind and name the other change in the body.
 - **The message** says what changed, in plain words: imperative, lowercase first word, no full stop, and the whole line at most 72 characters. `fix: keep the search filter when the page reloads`, not `fix: bug fixes` or `feat: update search.ts`.
 - **A breaking change** takes `!` after the kind (`feat!: nest API errors`), and the body says what callers must change.
-- **Add a body only when the subject isn't enough:** why the change was made, or what a reader would otherwise miss. A pure rename says "rename only" (`code-rename`).
+- **Add a body only when the subject isn't enough:** why the change was made, or what a reader would otherwise miss. A pure rename says "rename only" (`rename-code`).
 - **End with the attribution lines** the environment requires.
 - **The project's own convention wins.** If it has a commit linter config or a rule in its agent guide, follow that, and add a scope (`feat(api): …`) only if the project uses them.
 

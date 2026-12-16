@@ -36,7 +36,7 @@ flowchart LR
         idea -- "bigger" --> triage["/triage<br>sorts notes into work"]
         triage --> writePlan["/write-plan<br>you confirm the decisions"]
         writePlan --> build["/build<br>or /overnight for the whole queue"]
-        build -. "UI change" .-> verify["/ui-verify<br>every state, phone and desktop"]
+        build -. "UI change" .-> verify["/verify-ui<br>every state, phone and desktop"]
         verify -.-> check
         build --> check["/audit --changes<br>quick audit of what changed"]
         ask --> check
@@ -213,9 +213,9 @@ You run these; agents never load them on their own (`/build`, or in an agent wit
 - [**ship**](docs/commands/ship.md): **Commits** a reviewed plan securely; the push and **PR** go through `push` and `pr`, only with your go-ahead.
 - [**pr**](docs/commands/pr.md): Turns the branch and uncommitted changes into a **published GitHub PR** with a **mapped body**: **impact map**, **review walkthrough**, **safety axes** and **verification**.
 - [**release**](docs/commands/release.md): Cuts and publishes a release of any package with **preflight**, **every check on the release commit**, release notes in **one fixed structure**, the **user's go-ahead**, an **annotated tag**, **checked assets** and **fix-forward** rules, reading each project's facts from its `RELEASING.md`.
-- [**code-rename**](docs/commands/code-rename.md): Renames a **symbol, route or the product** in its own commit, with the old name grepped out.
+- [**rename-code**](docs/commands/rename-code.md): Renames a **symbol, route or the product** in its own commit, with the old name grepped out.
 - [**incident**](docs/commands/incident.md): The on-call runbook: **detect**, **triage**, **contain**, **scope**, **notify within 72 hours**, **record** and **review**.
-- [**ui-verify**](docs/commands/ui-verify.md): **Sees every state** of a UI change, **worst-case data**, **interrupted animations**, **slow loads** and **phone and desktop widths** before it's called done.
+- [**verify-ui**](docs/commands/verify-ui.md): **Sees every state** of a UI change, **worst-case data**, **interrupted animations**, **slow loads** and **phone and desktop widths** before it's called done.
 
 ## Credits
 

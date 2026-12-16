@@ -2,7 +2,7 @@
 
 Read when laying out a page or fixing spacing, overflow or direction.
 
-Layout is grouping, order and breathing room before it is columns or breakpoints. Space groups content, shapes reinforce that grouping, and lines are the last resort. A few shared edges and spacing steps repeat everywhere, and the structure holds when text grows, the viewport shrinks or the direction mirrors. Content that jumps is `design/layout-shift`; touch and viewport behaviour is `design/mobile`; the phone and desktop checks are `ui-verify`; type is `design/typography`; surfaces are `design/design-system`; action placement is `frontend/ui-forms`.
+Layout is grouping, order and breathing room before it is columns or breakpoints. Space groups content, shapes reinforce that grouping, and lines are the last resort. A few shared edges and spacing steps repeat everywhere, and the structure holds when text grows, the viewport shrinks or the direction mirrors. Content that jumps is `design/layout-shift`; touch and viewport behaviour is `design/mobile`; the phone and desktop checks are `verify-ui`; type is `design/typography`; surfaces are `design/design-system`; action placement is `frontend/ui-forms`.
 
 ## When to use
 

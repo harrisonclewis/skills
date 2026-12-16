@@ -1,5 +1,5 @@
 ---
-name: ui-verify
+name: verify-ui
 description: Run when the user asks to verify a UI change before calling it done. Covers state pages, worst-case data, design matching, interrupted animations, slow loads, diffs and phone width.
 argument-hint: "[component or page]"
 disable-model-invocation: true

@@ -70,7 +70,7 @@ overflow: hidden;
 
 - Truncate the rendering, never the data: a long name is cut visually, not in the string, and the value the user sees is the value that was stored.
 - **Cut where the difference isn’t.** End-truncate text whose start identifies it (a role, a description); cut the middle of values that differ at the end (file names, paths, hashes, emails sharing a domain). **NEVER truncate a number, amount or date.**
-- **Every truncated value keeps a way back to the full text** – a title, a tooltip, an expansion row. That rule is in `ui-verify`; this file only supplies the clipping.
+- **Every truncated value keeps a way back to the full text** – a title, a tooltip, an expansion row. That rule is in `verify-ui`; this file only supplies the clipping.
 
 ## Case and underlines
 

@@ -58,7 +58,7 @@ The other skills name their stages: `triage` is stage 1, `build` is stages 5–1
 
 Owned elsewhere, and not repeated here:
 - when a plan is required, reading docs first and recording decisions: `codebase/docs`;
-- renames: `code-rename`;
+- renames: `rename-code`;
 - shared-machine etiquette, destructive actions and completion reports: `codebase/agent-etiquette`;
 - test suites and e2e isolation: `testing/strategy`;
 - the commands, env files and the local database: `codebase/dev-loop`, `production/env-files`, `testing/test-databases`;

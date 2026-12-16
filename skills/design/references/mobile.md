@@ -2,7 +2,7 @@
 
 Read when a page or component will be used on a phone: an app shell, a full-height layout, a fixed bar, an input, a tappable control; or when something works in desktop Chrome but feels wrong on a phone.
 
-Most "it feels janky on mobile" reports are not animation problems. They are a stuck hover, a grey flash on tap, a page that zooms into an input or a button under the browser bar, and nearly all of them are one line of CSS or a meta tag. Page structure and safe-area offsets are `design/layout`; drags and swipes are `design/gestures`; touch target size is `design/accessibility`; the phone-width pass is `ui-verify`.
+Most "it feels janky on mobile" reports are not animation problems. They are a stuck hover, a grey flash on tap, a page that zooms into an input or a button under the browser bar, and nearly all of them are one line of CSS or a meta tag. Page structure and safe-area offsets are `design/layout`; drags and swipes are `design/gestures`; touch target size is `design/accessibility`; the phone-width pass is `verify-ui`.
 
 ## When to use
 

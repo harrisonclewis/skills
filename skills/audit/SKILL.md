@@ -20,7 +20,7 @@ Checks an existing codebase against the skills its `.ai/rules/` route to, hunts 
 - The skills and rules were just installed in an existing app.
 - Checking for drift: before a release, after a large merge, or every few weeks. One pass never finds everything; repeat audits find more.
 - One area or one skill after it changed (`/audit http`, `/audit accessibility`).
-- A quick pass over one recent change: before `/ship`, after a chat-driven change, or around `/ui-verify` (`/audit --changes`).
+- A quick pass over one recent change: before `/ship`, after a chat-driven change, or around `/verify-ui` (`/audit --changes`).
 
 ## References
 
@@ -98,7 +98,7 @@ Run these only when the `seo` skill is installed: `.ai/skills.json` lists `seo`,
 
 ## 5. `--changes [base]`: audit the change
 
-A quick pass over what one change touched, not the project. Run it before `/ship`, after a chat-driven change or around `/ui-verify`. It keeps section 1's rules, the three outcomes, the severity table, grouping repeats and the blind verify; it drops previous-audit matching, the coverage critic and the plan folder.
+A quick pass over what one change touched, not the project. Run it before `/ship`, after a chat-driven change or around `/verify-ui`. It keeps section 1's rules, the three outcomes, the severity table, grouping repeats and the blind verify; it drops previous-audit matching, the coverage critic and the plan folder.
 
 1. **Base.** With no ref, everything not yet on the default branch: the merge base of `HEAD` and the default branch's upstream (`git symbolic-ref refs/remotes/origin/HEAD`; falling back to `origin/main`, `origin/master`, then local `main` or `master`), plus uncommitted and untracked non-ignored files. `--changes HEAD` is uncommitted work only; any other ref is the base. Resolve it to a commit and keep its SHA for the README. If no default branch resolves, stop and ask for a base.
 2. **Files.** Collect the changed paths: `git diff --name-only <base>...HEAD` plus `git status --porcelain` for staged, unstaged and untracked non-ignored files. A deletion is part of the change: read what it removed. With no changed files, say so and stop.

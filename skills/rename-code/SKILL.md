@@ -1,11 +1,11 @@
 ---
-name: code-rename
+name: rename-code
 description: Run when the user asks to rename a symbol, route or the product. Covers its own commit, tooling, grepping old names and the strings that must keep the old name.
 argument-hint: "<old> <new>"
 disable-model-invocation: true
 ---
 
-# Code rename
+# Rename code
 
 A rename looks mechanical and is not. Done in the middle of a feature it drowns the diff; done with find-and-replace it misses doc comments and tests; on a product it can re-derive keys, drop every session and orphan a database. **Every step here is required**, and the strings that must keep the old name are listed before anything is rewritten.
 
