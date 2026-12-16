@@ -8,6 +8,7 @@ Look at every UI change at **phone width (~375 px)** and **desktop width (≥ 12
 - [ ] Page numbers hidden on phones; Previous/Next remain.
 - [ ] Touch targets ≥ 44 × 44 px on touch screens (an invisible touch-target span extends small buttons).
 - [ ] The mobile navigation is a slide-over that closes on navigation; the tenant switcher is reachable in one tap.
+- [ ] On a real phone where one is available: no hover stuck after a tap, no zoom into fields, pinned actions clear of the browser bar, home bar and keyboard (`design/mobile`). Otherwise say it is unverified; device emulation shows none of these.
 - [ ] Nothing depends on hover (tooltips are shortcuts; touch has no hover).
 - [ ] Toasts span the bottom on phones and don't cover the primary button for long.
 - [ ] Long names truncate with an ellipsis and a full title, never overflow.

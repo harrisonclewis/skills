@@ -17,7 +17,7 @@ Accessibility is part of "done" for every UI change, not a later pass. The compo
 | **Sort** | `aria-sort` on the sorted `<th>` only. |
 | **Toggles** | `aria-pressed` on toggle buttons (reveal/hide); `aria-expanded`/`aria-controls` on disclosure triggers; `aria-checked` (`true`, `false` or `mixed`) for tree pickers. |
 | **Landmarks** | One `<main>` per page; `<header>`, `<nav>`, `<aside>` and `<footer>` map to landmarks. Repeated landmarks of one type get a label (`<nav aria-label="Primary">`, `<nav aria-label="Breadcrumbs">`). |
-| **Reduced motion** | `prefers-reduced-motion` turns transitions and slides off (`design/motion`). |
+| **Reduced motion** | `prefers-reduced-motion` replaces movement with a plain fade (`design/motion`). |
 | **Forced colours** | Decorative backgrounds (sliding highlights) hidden under `forced-colors`; state shown by borders/text that survive. |
 | **Colour** | Never the only cue (`design/design-system`); text contrast ≥ 4.5:1, UI marks ≥ 3:1. |
 

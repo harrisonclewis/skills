@@ -66,7 +66,7 @@ All signed-in pages sit inside one **layout route** that stays mounted between p
 
 Why: remounting chrome on every navigation loses sidebar scroll and open state, replays animations and refetches the tenant list.
 
-- The layout fades each new page in, keyed by **pathname** (a new search or page number is not a new page and must not re-animate).
+- **No page transition inside the app:** the new page replaces the old one at once. People change pages hundreds of times a day, and any animation there reads as delay (`design/motion`).
 - **A route change updates `document.title` and moves focus to the new page's `<h1>`** (`tabindex="-1"`), so a screen-reader user hears where they landed; scroll to the top on a new navigation and restore it on Back/Forward. Title order is most specific first: "Billing · Settings · Acme". Detail in `design/accessibility`.
 - A tenant already in the switcher's list renders at once while its record refreshes.
 - **NEVER copy the session or tenant into module-level variables.** They change on sign-out and switch; module state survives both and leaks across accounts.
@@ -76,7 +76,7 @@ Why: remounting chrome on every navigation loses sidebar scroll and open state, 
 
 | Kind | How |
 | --- | --- |
-| Tabs that are pages of their own (Settings: General · Members · API keys) | Child routes of a layout that renders the heading and the tab bar. The tab bar stays mounted (its underline slides); only the content below changes. Each tab is a real URL. |
+| Tabs that are pages of their own (Settings: General · Members · API keys) | Child routes of a layout that renders the heading and the tab bar. The tab bar stays mounted; only the content below changes. Each tab is a real URL. |
 | Tabs on a record page (a member: Overview · API keys · Logs) | `?tab=` on the record's URL. The first tab has no parameter; switching tabs drops the other tab's parameters. |
 
 Each tab is visible only if the user may see it; a tab page the user can't use shows a notice and fetches nothing.
@@ -147,6 +147,6 @@ Public pages (home, docs, policies) may be prerendered at build time. They are b
 | `next` used without `returnPath()` | Same-origin path plus an allowlisted route pattern |
 | A module-level `session`, `tenant` or user object | Context |
 | `document.title` unchanged after navigation, or focus left on the old page | Set the title and focus the new `<h1>` |
-| A page transition keyed by search params | Key by pathname |
+| A fade or slide between signed-in pages | Remove it |
 | An error report carrying the path or query | The route pattern |
 | A new signed-in page missing from the `?next=` allowlist and pattern catalogue | Add both |

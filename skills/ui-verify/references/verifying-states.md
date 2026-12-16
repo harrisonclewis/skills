@@ -37,6 +37,7 @@ Stress only what varies. Walk the axes below, keep those whose cue matches the c
 | Container width | always: the component does not choose its width | 320 px, phone, desktop, a narrow sidebar |
 | Environment | the project supports the mode | both themes, 200 % zoom, reduced motion, forced colours |
 
+- **Fill the length, shape and quantity axes with realistic values** from [worst-case-data.md](worst-case-data.md), not random strings.
 - **Render each scenario in a fixed-width container on one page, labelled above it**, in a single column: one load shows them all and each width stays what the scenario names. **NEVER resize the viewport scenario by scenario.**
 - **Switch environments for real:** the actual theme, browser zoom and forced-colours emulation, the OS motion preference. Re-declaring dark tokens under a class paints a different component.
 - **Report only what visibly broke** – "Text escapes the field's right edge", never "spacing feels tight", and never a predicted failure:
@@ -97,6 +98,7 @@ Stress only what varies. Walk the axes below, keep those whose cue matches the c
   | A drawer that snaps when reversed mid-flight | A keyframe where a transition belongs |
   | Layout shift around the animated part | A layout property or an unmeasured height |
 
+- **Then interrupt it**, as in [moving-and-loading.md](moving-and-loading.md): reverse it halfway and toggle it quickly.
 - **Then watch it at full speed.** The slow pass finds structure; the full pass confirms it reads as one motion. Duration, distance, easing and reduced-motion rules are `design/motion`.
 
 ## Reviewing a diff, read the removed lines

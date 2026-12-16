@@ -99,7 +99,8 @@ Layout is grouping, order and breathing room before it is columns or breakpoints
 
 - **Translated strings grow, and short ones grow proportionally more**, so a one-word button label is the riskiest text on the screen. Size text boxes with `max-width` and `min-height`, NEVER a fixed width or height, and let rows wrap. Test one long-string locale.
 - **A grid track or flex child refuses to shrink below its content’s minimum**, so long words, IDs and wide tables push past the viewport. Use `minmax(0, 1fr)` on the track and `min-width: 0` on the flex child.
-- **`100vw` includes the scrollbar**; use `100%`. **Full-height mobile panes use `100dvh`**, because `100vh` ignores the browser toolbar.
+- **Fixed-size parts of a row don’t shrink:** `flex-shrink: 0` on avatars, icons, badges and the trailing menu, so long text takes the squeeze instead of squashing the avatar or pushing the menu off the edge.
+- **`100vw` includes the scrollbar**; use `100%`. **Full-height mobile panes use `100dvh`**, because `100vh` ignores the browser toolbar; a hero uses `100svh`, which stays still while scrolling (`design/mobile`).
 - **A dialog taller than the viewport** gets `max-height: 100dvh`, a scrolling body and an action row outside the scroll area.
 - **Never park a critical action where zoom or scrolling clips it.** Keep it in normal flow or in stable chrome – a sticky footer with safe-area padding, or the top of the view.
 
@@ -125,6 +126,7 @@ Layout is grouping, order and breathing room before it is columns or breakpoints
 | Pattern | Fix |
 | --- | --- |
 | `grid-template-columns: … 1fr`, or a flex child holding long text or a wide table, overflowing its track | `minmax(0, 1fr)` on the track, `min-width: 0` on the flex child |
+| An avatar, icon, badge or trailing action beside long text without `flex-shrink: 0` | Add it |
 | `width: 100vw` | `width: 100%`; `100vw` includes the scrollbar and scrolls sideways |
 | `height: 100vh` on a full-height mobile pane | `100dvh`; keep the bottom action in stable chrome |
 | `height:` with a fixed length on a text box | `min-height`, or `max-height` with `overflow-y: auto` |

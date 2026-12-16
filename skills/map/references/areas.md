@@ -151,7 +151,7 @@ Look for: `resources/js/components`, `resources/js/layouts`, `src/components`, `
 
 # UI components
 
-Load `design/design-system` and `design/accessibility`; also `design/colour`, `design/typography` or `design/motion` when a component's colour, type or animation changes, `frontend/ui-forms` for buttons, forms and dialogs, `frontend/ui-secrets` for a secret or Copy button.
+Load `design/design-system` and `design/accessibility`; also `design/colour`, `design/typography` or `design/motion` when a component's colour, type or animation changes, `design/layout-shift` for skeletons, images, live values and labels that change, `design/gestures` for anything dragged, swiped or held, `design/mobile` for touch behaviour, `frontend/ui-forms` for buttons, forms and dialogs, `frontend/ui-secrets` for a secret or Copy button.
 
 - Reuse or extend an existing component before writing new markup; alternatives are a `variant` prop.
 - Role-named tokens only; never raw colours, and never colour alone.
@@ -163,7 +163,7 @@ Look for: `resources/js/pages`, `resources/views` (server templates), `src/pages
 
 # Pages and screens
 
-Load `frontend/ui-routing`, `design/layout`, `design/ux-copy` and `design/accessibility`; also `frontend/ui-data` when the page shows or changes API data, `frontend/ui-lists` for a table, list, search or pagination, `frontend/ui-forms` for a form or dialog, `seo/rendering-and-metadata` for public page metadata and server-rendered content, `seo/structured-data` for visible-page JSON-LD, `seo/crawl-and-index` for public page canonicals, links and status codes, `seo/content-quality` for public page content, titles and search intent.
+Load `frontend/ui-routing`, `design/layout`, `design/ux-copy` and `design/accessibility`; also `design/layout-shift` when anything loads after the page, `design/mobile` for app shells, full-height screens and fixed bars, `frontend/ui-data` when the page shows or changes API data, `frontend/ui-lists` for a table, list, search or pagination, `frontend/ui-forms` for a form or dialog, `seo/rendering-and-metadata` for public page metadata and server-rendered content, `seo/structured-data` for visible-page JSON-LD, `seo/crawl-and-index` for public page canonicals, links and status codes, `seo/content-quality` for public page content, titles and search intent.
 
 - Before calling a UI change done, check its loading, empty, error and long-text states at phone and desktop widths; the user can run `ui-verify` for the full pass.
 
@@ -177,7 +177,7 @@ Look for: `resources/css`, `src/styles`, `styles/`, `tailwind.config.*`, `theme/
 
 # Styles and tokens
 
-Load `design/design-system`; also `design/colour` for colours and contrast, `design/typography` for type, `design/motion` for animation, `design/layout` for spacing and breakpoints.
+Load `design/design-system`; also `design/colour` for colours and contrast, `design/typography` for type, `design/motion` for animation, `design/layout` for spacing and breakpoints, `design/mobile` for global touch and viewport styles, `design/layout-shift` for font loading.
 
 - Global CSS holds tokens, the font and element defaults only.
 - Primitives never appear in components; components use role-named tokens.

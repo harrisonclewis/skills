@@ -81,8 +81,8 @@ Radius, borders, shadows and icons decide whether a surface looks drawn or assem
 
 ## Hover only where hover exists
 
-- **Wrap hover-only styling in `@media (hover: hover)`.** On touch, `:hover` latches after a tap and reads as a stuck selected state. Check the compiled CSS: a utility framework’s `hover:` class may not add the query.
-- **On a control that draws its own pressed state, set `-webkit-tap-highlight-color: transparent`**, so the platform flash doesn’t double it. The focus ring stays on `:focus-visible` ([design-system.md#styling-state](design-system.md#styling-state)).
+- **Wrap hover-only styling in `@media (hover: hover) and (pointer: fine)`.** On touch, `:hover` latches after a tap and reads as a stuck selected state. Check the compiled CSS: a utility framework’s `hover:` class may not add the query.
+- **Every control draws its own pressed state, and the platform’s tap flash is off** (`-webkit-tap-highlight-color: transparent`, set once on `html`; `design/mobile`). The focus ring stays on `:focus-visible` ([design-system.md#styling-state](design-system.md#styling-state)).
 - Touch has no hover, so no information or action exists only under `:hover`; a tooltip is a shortcut, never the only route.
 
 ## Contain scroll in overlays
@@ -138,8 +138,8 @@ Radius, borders, shadows and icons decide whether a surface looks drawn or assem
 | A shadow ring used as the only boundary on an input | Keep a real border; a shadow is not structure |
 | `outline: 1px solid` on an image in a tinted neutral, near-black or accent | Black `10%` / white `10%` |
 | A `border` on a content image | `outline` with `outline-offset: -1px` |
-| Plain `:hover` or a framework `hover:` outside `@media (hover: hover)` | Wrap it in the query |
-| No `-webkit-tap-highlight-color` on a control with its own pressed state | Set it to `transparent` |
+| Plain `:hover` or a framework `hover:` outside `@media (hover: hover) and (pointer: fine)` | Wrap it in the query |
+| The tap flash still on, or off with no pressed state in its place | `transparent` on `html`, and an `:active` style on every control |
 | `overflow: auto` on a dialog, drawer or menu with no overscroll rule | `overscroll-behavior: contain` |
 | `fill="#..."` or `stroke="#..."` inside an icon SVG | `currentColor` |
 | More than one icon set, or an icon size chosen at the call site | One set, component-owned size |

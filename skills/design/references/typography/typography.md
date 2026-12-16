@@ -69,6 +69,7 @@ overflow: hidden;
 ```
 
 - Truncate the rendering, never the data: a long name is cut visually, not in the string, and the value the user sees is the value that was stored.
+- **Cut where the difference isn’t.** End-truncate text whose start identifies it (a role, a description); cut the middle of values that differ at the end (file names, paths, hashes, emails sharing a domain). **NEVER truncate a number, amount or date.**
 - **Every truncated value keeps a way back to the full text** – a title, a tooltip, an expansion row. That rule is in `ui-verify`; this file only supplies the clipping.
 
 ## Case and underlines
@@ -99,8 +100,8 @@ Safari zooms the whole page when a focused field’s text is smaller than `16px`
 
 ## Keep text selectable
 
-- Text stays selectable by default, including table cells, errors and the request reference. `::selection` may carry the accent, provided the selected pair stays legible.
-- **`user-select: none` belongs only on a drag or gesture surface.** A button label being highlightable is not a reason, and never apply it to a layout root.
+- Content stays selectable, including table cells, errors and the request reference. `::selection` may carry the accent, provided the selected pair stays legible.
+- **`user-select: none` belongs only on controls and drag surfaces** (buttons, tabs, chips, handles), so holding a finger on one doesn’t select its label (`design/mobile`). Never on content or a layout root.
 - Decorative type – drop caps, gradient text, outlines, shadows – is built in CSS (`::first-letter`, `background-clip: text`, `-webkit-text-stroke`, `text-shadow`) so the words stay selectable and searchable.
 
 ## Before you finish
@@ -129,5 +130,5 @@ Safari zooms the whole page when a focused field’s text is smaller than `16px`
 | `-webkit-font-smoothing` inside a component | Move it to the root |
 | A mixed-direction name, number or URL without `<bdi>` or `dir` | Wrap it in `<bdi>` |
 | `white-space: nowrap` on a paragraph | Remove it; badges and labels only |
-| `user-select: none` on a text container or layout root | Remove it; drag surfaces only |
+| `user-select: none` on a text container or layout root | Remove it; controls and drag surfaces only |
 | A label stored as `"API KEYS"` in the source | Natural case, plus `text-transform` |

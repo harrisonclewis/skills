@@ -62,8 +62,8 @@ So a listbox opened inside a dialog sits above it, a tooltip above both, a toast
 
 ## Overlays
 
-- Overlays animate in and out with short fades, using the entering/leaving state the kit exposes (the overlay stays mounted until its exit finishes). Prefer CSS transitions to script-driven animation.
-- **Open overlays lock page scroll** without shifting layout (hide the scrollbar and compensate its width).
+- Overlays animate in and out as `design/motion` sets out, using the entering/leaving state the kit exposes (the overlay stays mounted until its exit finishes). Prefer CSS transitions to script-driven animation.
+- **Open overlays lock page scroll** without shifting layout (`design/layout-shift`).
 - **Focus returns to the opener** when an overlay closes (see `frontend/ui-forms`).
 - While a modal overlay is open, the rest of the page is hidden from assistive tech (`inert`/`aria-hidden`), which the kit should do; check it.
 - A listbox opens over its button with the selected option aligned to it (off for touch), at least as wide as the button.
@@ -71,7 +71,8 @@ So a listbox opened inside a dialog sits above it, a tooltip above both, a toast
 ## Toasts
 
 - Stack at the bottom right (across the bottom on phones), newest in front, up to 5, fanning out on hover/focus.
-- **Success toasts hide after 5 s**, paused while hovered or focused. **Error toasts and toasts carrying an action** (Undo, Retry) **stay until dismissed**: they hold the only record of a failure or the only way back. Every toast has a dismiss button. No swipe-to-dismiss.
+- **Success toasts hide after 5 s**, paused while hovered or focused. **Error toasts and toasts carrying an action** (Undo, Retry) **stay until dismissed**: they hold the only record of a failure or the only way back. Every toast has a dismiss button, and can also be swiped away towards the edge it came from (`design/gestures`).
+- **Timers pause while the tab is hidden**, and the gaps between stacked toasts count as hovering, so the stack doesn't collapse under the pointer.
 - Same icon and role as the matching notice variant: success → `role="status"`, error → `role="alert"`. (If the kit makes each toast a `dialog`, override the container to `presentation`; a toast is not a dialog.)
 - The toaster is mounted by the signed-in layout only; signing out unmounts it and its toasts. Calling `toast()` with no toaster mounted shows nothing and **never throws**, so a shared action used on a toaster-less page can't crash it (those pages show inline notices instead, `frontend/ui-data`). What goes in a toast: `frontend/ui-data`.
 
@@ -86,7 +87,7 @@ A per-device preference (sidebar hidden, a table's density) is stored in `localS
 
 ## Where you are
 
-- A page in the sidebar is its current item (`aria-current="page"`, a sliding indicator).
+- A page in the sidebar is its current item (`aria-current="page"`, an indicator that moves at once, without sliding).
 - A page reached through a menu marks the menu's button as selected (grey background), and inside the menu that item is `aria-current="page"` and focused when the menu opens.
 - The current tenant keeps a check mark in the switcher.
 

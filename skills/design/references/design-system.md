@@ -4,7 +4,7 @@ Read when adding or styling a component.
 
 A restrained, neutral look: one neutral scale, one accent, light and dark modes following the system setting, one or two fonts, one icon set. Whatever the stack uses for styling (utility classes, CSS modules, scoped styles, CSS-in-JS) and for behaviour (a headless kit, a copied-in component registry, hand-built parts), the rules below are the same. Pick one of each per project, record it in the project docs, and follow it everywhere.
 
-Typography is `design/typography`; colour ramps and contrast are `design/colour`; spacing, order and responsive structure are `design/layout`; animation is `design/motion`; where a page or component file lives is `codebase/structure`.
+Typography is `design/typography`; colour ramps and contrast are `design/colour`; spacing, order and responsive structure are `design/layout`; animation is `design/motion`; touch behaviour is `design/mobile`; where a page or component file lives is `codebase/structure`.
 
 ## When to use
 
@@ -48,7 +48,7 @@ Typography is `design/typography`; colour ramps and contrast are `design/colour`
 
 ## 6. Surfaces
 
-- **Surfaces:** concentric radii (outer = inner + padding); shadows for elevation, borders for structure; hover styles only under `@media (hover: hover)`; `overscroll-behavior: contain` on scrolling overlays; icons in `currentColor`. Details in [design-system/surfaces.md](design-system/surfaces.md).
+- **Surfaces:** concentric radii (outer = inner + padding); shadows for elevation, borders for structure; hover styles only under `@media (hover: hover) and (pointer: fine)`; `overscroll-behavior: contain` on scrolling overlays; icons in `currentColor`. Details in [design-system/surfaces.md](design-system/surfaces.md).
 
 ## 7. Persisted UI preferences
 
@@ -57,7 +57,7 @@ Typography is `design/typography`; colour ramps and contrast are `design/colour`
 ## Pre-merge checklist
 
 - [ ] Styling follows the project's one approach, tokens only (no raw values), no interpolated class names, no colour-only meaning, z-index from the scale.
-- [ ] Surfaces follow concentric radii, shadow/border roles, hover under `@media (hover: hover)` and contained overlay scroll.
+- [ ] Surfaces follow concentric radii, shadow/border roles, hover gated by pointer and contained overlay scroll.
 - [ ] Overlays lock scroll, return focus and use the kit's nested dialog support.
 - [ ] Toasts follow the reference: 5 s successes, errors and action toasts until dismissed.
 - [ ] Persisted preferences are read during render, not in an effect.
