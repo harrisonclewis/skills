@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Fix
 
-One bug, end to end: reproduce it, find the cause, fix the cause, and prove it with a test that fails before the fix and passes after. It is not a feature and not a plan's phase; a bug whose fix is a new table, a new endpoint family or a design decision goes through `plan`, and this command stops and says so.
+One bug, end to end: reproduce it, find the cause, fix the cause, and prove it with a test that fails before the fix and passes after. It is not a feature and not a plan's phase; a bug whose fix is a new table, a new endpoint family or a design decision goes through `write-plan`, and this command stops and says so.
 
 `$ARGUMENTS`:
 - **A bug description:** the symptom, with the steps or URL the user gave.
@@ -18,7 +18,7 @@ One bug, end to end: reproduce it, find the cause, fix the cause, and prove it w
 
 - The user reports one bug, or hands over one found while auditing or building.
 - An audit issue file's fix is wanted on its own, outside `/audit --fix`.
-- Not for: a feature, a plan's phase, a live security incident (`incident`), or a bug whose fix needs a decision the user owns (stop and propose `plan`).
+- Not for: a feature, a plan's phase, a live security incident (`incident`), or a bug whose fix needs a decision the user owns (stop and propose `write-plan`).
 
 ## 1. Rules
 
@@ -29,7 +29,7 @@ One bug, end to end: reproduce it, find the cause, fix the cause, and prove it w
 5. **The regression test fails before the fix and passes after.** Name it in the report. Never skip, loosen, retry or `.only` a test to make it pass. If an existing test asserted the bug, stop and ask which behaviour is right.
 6. **Update the docs the fix made untrue**, in the same change (`codebase/docs`). When the code and a doc disagree, stop and ask rather than picking a side.
 7. **NEVER commit, push, deploy or change git state.** Report and stop; `ship` commits.
-8. **NEVER expand scope.** Stop and propose `plan` with the question when the fix needs a new table, a new endpoint family, a dependency, a design decision, or a change users would notice beyond the bug.
+8. **NEVER expand scope.** Stop and propose `write-plan` with the question when the fix needs a new table, a new endpoint family, a dependency, a design decision, or a change users would notice beyond the bug.
 9. **A security fix gets a blind review.** If the bug touches sign-in, permissions, tokens, limits, secrets or tenant scoping, get a blind security review of the diff using `build`'s security reviewer role: the reviewer sees the diff and the repro, never your account of the cause or your opinion of the fix.
 10. **One bug per run.** A second bug found on the way is fixed only when it shares this root cause; otherwise it is listed under siblings or reported, not fixed here.
 

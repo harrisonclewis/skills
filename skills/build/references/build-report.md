@@ -2,7 +2,7 @@
 
 Read when writing or updating the findings for a plan, a phase, or a batch of the user's notes.
 
-Every plan built by agents gets `findings.md` in its plan folder, `.agents/plans/features/<plan>/findings.md`, beside the `README.md`, `phases/`, `screenshots/` and `read/` (`plan`). It is the plan's build report: what shipped, where the build differs, what the user must decide or configure, the Goals evidence, and the independent security review. The plan says what was intended. The findings file says what happened.
+Every plan built by agents gets `findings.md` in its plan folder, `.agents/plans/features/<plan>/findings.md`, beside the `README.md`, `phases/`, `screenshots/` and `read/` (`write-plan`). It is the plan's build report: what shipped, where the build differs, what the user must decide or configure, the Goals evidence, and the independent security review. The plan says what was intended. The findings file says what happened.
 
 An audit's plan folder keeps its findings at the audit root as `FINDINGS.md`, with `screenshots/` beside it. The sections are the same, and the header links `plan/README.md`.
 

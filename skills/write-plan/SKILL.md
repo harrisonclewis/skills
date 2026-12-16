@@ -1,11 +1,11 @@
 ---
-name: plan
+name: write-plan
 description: Run when the user asks for a plan or hands over a feature idea to scope. Covers plan folders with phases, Goals as the completion gate and the build queue.
 argument-hint: "[feature name or request]"
 disable-model-invocation: true
 ---
 
-# Plan
+# Write plan
 
 Stages 2–3 of the pipeline, and the map for all five commands. Agents build fast and report confidently. The failures this workflow prevents come from that:
 - **The wrong thing gets built**, because a decision was assumed: hence confirmed Decisions before code.
@@ -14,7 +14,7 @@ Stages 2–3 of the pipeline, and the map for all five commands. Agents build fa
 - **Nobody can say when a phase is done**: hence **Goals** on every phase and on the plan, checked by the orchestrator.
 - **Parallel lines collide**: hence worktrees with their own database, migration range and test budget.
 
-Every rule in the five pipeline commands (`triage`, `plan`, `build`, `overnight`, `ship`) answers one of these.
+Every rule in the five pipeline commands (`triage`, `write-plan`, `build`, `overnight`, `ship`) answers one of these.
 
 It writes the plan folder and its index row, then puts the open questions to the user with a recommendation on each.
 
@@ -58,7 +58,7 @@ The other skills name their stages: `triage` is stage 1, `build` is stages 5–1
 
 Owned elsewhere, and not repeated here:
 - when a plan is required, reading docs first and recording decisions: `codebase/docs`;
-- renames: `rename`;
+- renames: `code-rename`;
 - shared-machine etiquette, destructive actions and completion reports: `codebase/agent-etiquette`;
 - test suites and e2e isolation: `testing/strategy`;
 - the commands, env files and the local database: `codebase/dev-loop`, `production/env-files`, `testing/test-databases`;

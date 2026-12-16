@@ -4,7 +4,7 @@ Read when the product or brand name changes (e.g. `oldname` → `newname`) and t
 
 **Why do it fully, in one change:** a half-rename leaves two names in the tree, and the old one keeps getting copied into new code, fixtures and docs. **Why do it carefully:** a few strings that contain the old name are not branding at all, and renaming them destroys data or breaks a rolling deploy.
 
-A rename is not a feature: no schema change, no new endpoint, no behaviour change. Write it as a plan (`plan`) whose only visible differences are the name, the few user-facing strings below, and the sessions that end.
+A rename is not a feature: no schema change, no new endpoint, no behaviour change. Write it as a plan (`write-plan`) whose only visible differences are the name, the few user-facing strings below, and the sessions that end.
 
 ## 1. Inventory first
 

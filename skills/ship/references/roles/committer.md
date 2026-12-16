@@ -25,7 +25,7 @@ Turns a reviewed, checked plan into one clean commit, and, only when authorised,
 4. **Never stage:** local env files (`.env`, `.env.local`), credentials, dumps, logs, build output, dependency folders, editor files, the reviewer's probes, or screenshots containing real secrets or personal data.
 5. **Large binaries:** screenshots are small PNGs of the plan's screens only. No videos or traces unless asked.
 6. **Run the hooks.** **NEVER** `--no-verify`. If a hook fails, fix the cause or report it.
-7. **The message** names the plan and what it does. A pure rename says "rename only" (`rename`). End with the attribution lines the environment requires.
+7. **The message** names the plan and what it does. A pure rename says "rename only" (`code-rename`). End with the attribution lines the environment requires.
 
 ## Must never
 

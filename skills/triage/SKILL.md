@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Triage
 
-Stage 1 of the pipeline in `plan`. Raw notes are written fast and for the writer. They mix one-line UI tweaks with whole features, they use names that don't exist in the code, and they sometimes contradict written rules. Building them literally gets the wrong thing built. Ignoring part of them breaks trust. **Every note ends up somewhere visible, and the user can see where.**
+Stage 1 of the pipeline in `write-plan`. Raw notes are written fast and for the writer. They mix one-line UI tweaks with whole features, they use names that don't exist in the code, and they sometimes contradict written rules. Building them literally gets the wrong thing built. Ignoring part of them breaks trust. **Every note ends up somewhere visible, and the user can see where.**
 
 `$ARGUMENTS` may give the notes themselves or a file holding them.
 
