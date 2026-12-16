@@ -83,6 +83,7 @@ The audit's plan folder is built like any other plan. Its findings are kept at t
 
 - [`/write-plan`](write-plan.md) to plan the work first.
 - [`/overnight`](overnight.md) to build several plans unattended.
+- [`/verify-plan`](verify-plan.md) to check a built plan or phase with fresh eyes.
 - [`/ship`](ship.md) to push and open a pull request once the plan is done.
 - [`/commit`](commit.md) for changes that aren't from a plan.
 - The full procedure your agent follows: [`skills/build`](../../skills/build/SKILL.md).

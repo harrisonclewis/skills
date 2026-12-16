@@ -22,6 +22,7 @@
 - [/write-plan](commands/write-plan.md)
 - [/build](commands/build.md)
 - [/overnight](commands/overnight.md)
+- [/verify-plan](commands/verify-plan.md)
 - [/fix](commands/fix.md)
 - [/rename-code](commands/rename-code.md)
 - [/verify-ui](commands/verify-ui.md)

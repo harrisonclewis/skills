@@ -38,6 +38,8 @@ flowchart LR
         writePlan --> build["/build<br>or /overnight for the whole queue"]
         build -. "UI change" .-> verify["/verify-ui<br>every state, phone and desktop"]
         verify -.-> check
+        build -. "plan check" .-> verifyPlan["/verify-plan<br>was the plan really built?"]
+        verifyPlan -.-> check
         build --> check["/audit --changes<br>quick audit of what changed"]
         ask --> check
         realign["/realign<br>Re-read project rules, check the work, and fix what was missed"]
@@ -208,6 +210,7 @@ You run these; agents never load them on their own (`/build`, or in an agent wit
 - [**write-plan**](docs/commands/write-plan.md): Writes a **plan folder**: a README and one **phase** per reviewable commit, with **decisions**, **Goals** as the completion gate and an **index row**.
 - [**build**](docs/commands/build.md): Builds one plan or phase through the loop: **builder**, **diff check**, **blind security review**, **fixes**, **docs**, **checks**, the **phase's Goals** and a **findings file**.
 - [**overnight**](docs/commands/overnight.md): Builds the queue **unattended** with **recorded defaults**, the **`read/` hand-off folder** and **parallel worktrees**.
+- [**verify-plan**](docs/commands/verify-plan.md): **Checks a plan or one phase** against the current tree with a **blind verifier**, **evidence per item**, **verified gaps** and optional **`--fix`**.
 - [**commit**](docs/commands/commit.md): Commits the current changes, or **only the part you name** (`/commit only the search feature`), as **`kind: message`**, **one kind per commit**, with **secret checks**; **`--new-branch`** or **`--branch=dev`** picks the branch. Never pushes.
 - [**push**](docs/commands/push.md): Pushes the current branch after checking **every outgoing commit for secrets**; never forces.
 - [**ship**](docs/commands/ship.md): **Commits** a reviewed plan securely; the push and **PR** go through `push` and `pr`, only with your go-ahead.

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Verify plan"
+  short_description: "Check a plan or phase was really built, with evidence"
+policy:
+  allow_implicit_invocation: false

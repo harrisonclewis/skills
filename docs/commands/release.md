@@ -1,7 +1,7 @@
 ---
 title: /release
 description: Cut a release with preflight checks, tests, CI, clear notes, a tag and a verified GitHub release.
-order: 17
+order: 18
 section: Commands
 ---
 

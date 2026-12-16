@@ -1,7 +1,7 @@
 ---
 title: /verify-ui
 description: Look at every state of a UI change before calling it done, at phone and desktop widths.
-order: 12
+order: 13
 section: Commands
 ---
 

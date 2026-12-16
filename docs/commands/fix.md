@@ -1,7 +1,7 @@
 ---
 title: /fix
 description: Fix one bug properly, starting from a failing test and ending with proof it no longer happens.
-order: 10
+order: 11
 section: Commands
 ---
 

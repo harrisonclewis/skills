@@ -1,7 +1,7 @@
 ---
 title: /pr
 description: Commit, check, push and open or update a GitHub pull request with a structured, reviewer-friendly body.
-order: 16
+order: 17
 section: Commands
 ---
 

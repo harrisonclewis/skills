@@ -92,6 +92,7 @@ For something bigger that isn't in the build order yet, your agent writes `.agen
 - [`/triage`](triage.md) to sort raw notes before planning.
 - [`/build`](build.md) to build a plan phase by phase.
 - [`/overnight`](overnight.md) to run the queue unattended.
+- [`/verify-plan`](verify-plan.md) to check a built plan or phase really matches it.
 - [`/ship`](ship.md) to commit a finished plan.
 - [`/rename-code`](rename-code.md) for renames that need their own plan.
 - The full procedure your agent follows: [`skills/write-plan`](../../skills/write-plan/SKILL.md).

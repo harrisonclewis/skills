@@ -1,7 +1,7 @@
 ---
 title: /commit
 description: Commit your changes, or just one feature, without writing the message yourself.
-order: 13
+order: 14
 section: Commands
 ---
 

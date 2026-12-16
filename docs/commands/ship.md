@@ -1,7 +1,7 @@
 ---
 title: /ship
 description: Commit a finished plan or phase as one clean commit, then push or open a pull request only if you asked.
-order: 15
+order: 16
 section: Commands
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: /rename-code
 description: Rename a symbol, route or the product name in its own commit, with nothing missed.
-order: 11
+order: 12
 section: Commands
 ---
 
