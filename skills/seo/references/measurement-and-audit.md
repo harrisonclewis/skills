@@ -31,6 +31,8 @@ Related skills: `seo/audit-rubric` (SEO audit checks), `seo/index-submission` (s
 - **Limits:** `rowLimit` is 1–25,000 (default 1,000), `startRow` pages through results, and the API returns top rows rather than guaranteeing every row. Low-volume/anonymized queries may be omitted. Load limits are strict for queries grouped/filtered by both `page` and `query`; QPS limits include 1,200 queries/min per site and per user, and larger per-project caps. Cache responses, narrow date ranges and avoid repeated identical queries.
 - **Do not infer:** missing query rows are not zero demand; query data is sampled/omitted for privacy and threshold reasons. CTR and position are averages over impressions, not fixed slot metrics.
 
+- **Other AI reporting:** Search Console's Insights report groups the queries that led to AI features. For UK users only, Google adds `googsrc=ai-uk` to links from its AI features, so keep the query string through redirects and leave it out of canonicals. It covers part of AI traffic, never the total.
+
 ### URL Inspection API
 
 Use the read-only `POST https://searchconsole.googleapis.com/v1/urlInspection/index:inspect` endpoint from `seo/index-submission` for index status; it reports the indexed version, not live indexability. Official limits: 2,000/day and 600/min per site (plus per-project caps). Batch jobs should throttle, cache and stop on 429.
@@ -47,6 +49,7 @@ Use the read-only `POST https://searchconsole.googleapis.com/v1/urlInspection/in
 
 - Bing Webmaster Tools reports are delayed and aggregated differently from Search Console. Traffic/query reports can be weekly or refreshed on a weekly cadence, and query/page tables may expose only a limited top-row set rather than every row.
 - Never sum a partial top-row table as if it were the site total, and do not compare Bing query rows one-to-one with Google Search Console rows. Label the source, date range and whether data is partial.
+- The AI Performance report (public preview) shows citations in Copilot and Bing's AI answers, the pages cited and the grounding queries. It has no click data, so report it as visibility, not traffic.
 - Use Bing's crawl/index reports, URL submission quota (`GetUrlSubmissionQuota`) and verified site data for diagnostics; missing rows in a report are unknown, not zero demand.
 
 ## 4. CrUX field Core Web Vitals
@@ -87,9 +90,11 @@ Use the read-only `POST https://searchconsole.googleapis.com/v1/urlInspection/in
 - [Google: Search Console API limits](https://developers.google.com/webmaster-tools/limits)
 - [Google: AI optimization guide and measurement](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)
 - [Google: Search Console generative AI performance](https://support.google.com/webmasters/answer/16984139)
+- [Google: Identify Google Search traffic](https://developers.google.com/search/docs/monitor-debug/identify-google-search-traffic)
 - [Google Analytics: Data API](https://developers.google.com/analytics/devguides/reporting/data/v1)
 - [Google Analytics: Measurement Protocol](https://developers.google.com/analytics/devguides/collection/protocol/ga4)
 - [Google Analytics: API quotas](https://developers.google.com/analytics/devguides/reporting/data/v1/quotas)
 - [Chrome UX Report API](https://developer.chrome.com/docs/crux/api)
 - [web.dev: Core Web Vitals thresholds](https://web.dev/articles/vitals#core_web_vitals)
+- [Bing: AI Performance report](https://blogs.bing.com/webmaster/February-2026/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview)
 - [Microsoft Learn: Bing Webmaster API](https://learn.microsoft.com/en-us/bingwebmaster/)

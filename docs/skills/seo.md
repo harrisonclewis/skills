@@ -29,9 +29,10 @@ To ask for it directly, name it in your prompt:
 | --- | --- |
 | [crawl-and-index](#crawl-and-index) | Canonical URLs, redirects, status codes, robots rules, sitemaps and links |
 | [rendering-and-metadata](#rendering-and-metadata) | Server-rendered HTML, titles, meta tags and performance |
-| [bots-and-ai-search](#bots-and-ai-search) | Search and AI crawler access, robots.txt policy and firewall allowlists |
+| [bots-and-ai-search](#bots-and-ai-search) | Search and AI crawler access, robots.txt policy, firewall allowlists and `llms.txt` |
 | [structured-data](#structured-data) | JSON-LD, schema.org types, rich results and safe escaping |
 | [content-quality](#content-quality) | Search intent, thin or duplicate pages, generated pages and authorship |
+| [search-policies](#search-policies) | Google's current policies, and where to check for changes |
 | [site-migrations](#site-migrations) | Moving domains or URL paths with redirect maps, cutovers and rollback |
 | [index-submission](#index-submission) | Submitting sitemaps and URLs to Google, Bing and IndexNow |
 | [measurement-and-audit](#measurement-and-audit) | Search Console, GA4, CrUX and server log reports |
@@ -53,7 +54,7 @@ We removed a feature. Redirect its old pages to the replacement, not the home pa
 
 **What you get**
 
-Each indexable page returns 200 with one absolute canonical tag matched in the sitemap. Removed pages return 404 or 410 and leave the sitemap, or redirect to a close replacement in one hop. Error pages use real 404 statuses.
+Each indexable page returns 200 with one absolute canonical tag matched in the sitemap. New addresses use hyphens between words, as Google recommends; live addresses with underscores are left alone. Removed pages return 404 or 410 and leave the sitemap, or redirect to a close replacement in one hop. Error pages use real 404 statuses.
 
 ### rendering-and-metadata
 
@@ -75,12 +76,20 @@ Fetching the page without JavaScript returns its content, one H1, unique title a
 
 ### bots-and-ai-search
 
-Separates search crawlers from training crawlers in robots.txt and firewall rules, and keeps AI search grounded in ordinary good pages.
+Separates search crawlers from training crawlers in robots.txt and firewall rules, keeps AI search grounded in ordinary good pages, and adds files that help AI agents read your site when they are worth having.
 
 **Ask for**
 
 ```text
 Set up robots.txt to allow search crawlers and block training crawlers
+```
+
+```text
+Help our guides get cited in AI Overviews and ChatGPT
+```
+
+```text
+Add an llms.txt and Markdown versions of our docs
 ```
 
 **What you get**
@@ -98,7 +107,11 @@ Disallow: /
 Sitemap: https://example.com/sitemap.xml
 ```
 
-Firewall allowlists use current verified IP ranges before block rules, so pages, CSS, JS and images stay reachable. Google Search needs no special AI file.
+Firewall allowlists use current verified IP ranges before block rules, so pages, CSS, JS and images stay reachable. The agent asks before opting you out of AI training.
+
+For AI search, you get pages that answer the question first, keep key facts in text and add something original. No one can promise a citation.
+
+`llms.txt` is a short list of your most useful pages for AI agents. It suits documentation and developer sites. Google Search ignores it, so the agent won't suggest it as a way to rank.
 
 ### structured-data
 
@@ -135,6 +148,24 @@ Generate a page for each town we serve
 **What you get**
 
 One intent and one unique title and description per page. Thin, empty or near-duplicate pages stay `noindex` or are consolidated. A town page is indexable only with distinct information for that town, checked for thin output. Bylines name real authors.
+
+### search-policies
+
+Checks your site against Google's current rules, starting with Google's own pages so the answer isn't out of date.
+
+**Ask for**
+
+```text
+Does our site follow Google's latest search policies?
+```
+
+```text
+I read that Google penalises underscores in URLs. Is that true?
+```
+
+**What you get**
+
+An answer that links the official page, gives the date it was checked and says whether the rule is a policy, a recommendation or a rumour. If the page can't be reached, the agent says so. Code that breaks a policy is fixed, such as a script that stops the Back button from working.
 
 ### site-migrations
 
@@ -182,13 +213,17 @@ Reports search and traffic data from Search Console, GA4, CrUX and server logs, 
 Pull Search Console clicks and impressions by page for November
 ```
 
+```text
+Show how often we appear in Google's AI features
+```
+
 **What you get**
 
 A report stating its source, property, date range, filters and row limits. Missing query rows are marked unknown, not zero. Core Web Vitals use CrUX field data from real Chrome users over 28 days, never a lab score. After a technical change, trends wait 28 days.
 
 ### audit-rubric
 
-Runs priority checks over the code, local build and local responses, without contacting any live service.
+Runs priority checks over the code, local build and local responses, without contacting your live site or accounts.
 
 **Ask for**
 
@@ -202,7 +237,7 @@ Audit the public pages against the SEO skill
 
 **What you get**
 
-Findings grouped by priority: P0 blocks indexing, P1 suppresses crawling or trust, P2 covers hygiene. Each cites `file:line` or local command output. Production-only facts need validation with a safe read-only check. No external account or deployed site is touched.
+Findings grouped by priority: P0 blocks indexing, P1 suppresses crawling or trust, P2 covers hygiene. Each cites `file:line` or local command output. Production-only facts need validation with a safe read-only check. The agent may read Google's public documentation to check for new rules, but no external account or deployed site is touched.
 
 ## Related
 

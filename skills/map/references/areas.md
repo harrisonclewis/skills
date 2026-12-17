@@ -196,11 +196,11 @@ Load `production/web-delivery`; also `security/csrf-and-headers` for CSP, `seo/r
 
 ## seo
 
-Look for: `public/robots.txt`, `robots.txt`, `public/sitemap.xml`, `sitemap.xml`, `sitemap-index.xml`, `app/robots.*`, `app/sitemap.*`, `src/pages/robots.*`, `src/pages/sitemap.*`, `server/routes/robots*`, `server/routes/sitemap*`, SEO, metadata, JSON-LD or schema-org helper/config files (`seo.*`, `metadata.*`, `jsonld.*`, `schema-org.*`, `next-seo*`), IndexNow key files
+Look for: `public/robots.txt`, `robots.txt`, `public/sitemap.xml`, `sitemap.xml`, `sitemap-index.xml`, `app/robots.*`, `app/sitemap.*`, `src/pages/robots.*`, `src/pages/sitemap.*`, `server/routes/robots*`, `server/routes/sitemap*`, SEO, metadata, JSON-LD or schema-org helper/config files (`seo.*`, `metadata.*`, `jsonld.*`, `schema-org.*`, `next-seo*`), IndexNow key files, `llms.txt`, `llms-full.txt`
 
 # SEO and indexability
 
-Load `seo/crawl-and-index`, `seo/rendering-and-metadata`, `seo/bots-and-ai-search`, `seo/structured-data` and `seo/content-quality`; also `seo/site-migrations` for domain, replatform or URL moves and redirect maps, `seo/index-submission` for sitemap, IndexNow or Bing submission and verification code, `seo/measurement-and-audit` for Search Console, GA4, CrUX or SEO reporting, `seo/audit-rubric` for SEO audits.
+Load `seo/crawl-and-index`, `seo/rendering-and-metadata`, `seo/bots-and-ai-search`, `seo/structured-data` and `seo/content-quality`; also `seo/site-migrations` for domain, replatform or URL moves and redirect maps, `seo/index-submission` for sitemap, IndexNow or Bing submission and verification code, `seo/measurement-and-audit` for Search Console, GA4, CrUX or SEO reporting, `seo/audit-rubric` for SEO audits, `seo/search-policies` for Google's current policies and for browser history, overlays or ad scripts on public pages.
 
 - Public pages render title, canonical, meta robots, H1 and JSON-LD in the server HTML; errors return real 404/410, never a 200 shell.
 - robots.txt and sitemaps list canonical public URLs only; noindex pages stay crawlable; removed pages 404/410 or redirect to a real replacement, never home.

@@ -4,7 +4,7 @@ Read when writing, templating or generating public content, titles, descriptions
 
 Search rewards pages that satisfy a real need. Agents can mass-produce templates, copy and generated text faster than anyone can review them, so treat content as a product decision: one clear intent per page, unique value and honest attribution.
 
-Related skills: `seo/rendering-and-metadata` (titles and descriptions), `seo/structured-data` (visible facts), `seo/crawl-and-index` (canonical and noindex), `seo/audit-rubric` (auditing content).
+Related skills: `seo/rendering-and-metadata` (titles and descriptions), `seo/structured-data` (visible facts), `seo/crawl-and-index` (canonical and noindex), `seo/audit-rubric` (auditing content), `seo/search-policies` (the other spam policies and live sources).
 
 ## 1. Search intent per page
 
@@ -27,9 +27,11 @@ Related skills: `seo/rendering-and-metadata` (titles and descriptions), `seo/str
 - **Guardrails in code:** require a minimum of useful unique data before a page becomes indexable; keep generated or unreviewed output `noindex` or unreleased; set thresholds and alerts on published page counts, near-duplicate rates and thin-content ratios; review generated metadata, alt text and structured data for accuracy before publishing. Fact-check AI output: models predict plausible text, not guaranteed facts.
 - **Disclose automation when a reader would expect it:** explain how automated or AI-assisted content was produced and what human review it received. Do not present generated content as hand-written expertise.
 
+- **Review AI output before it ships:** a person checks facts, titles, descriptions, alt text and structured data. For Merchant Center, AI-generated images keep the IPTC `TrainedAlgorithmicMedia` metadata, and AI-generated titles and descriptions are labelled as such.
+
 ## 4. Site reputation and expired domains
 
-- **Site reputation abuse:** do not host third-party or low-quality commercial content (for example sponsored affiliate articles, unrelated gambling or loan pages, white-label sections) on a strong domain mainly to borrow its ranking signals. Content created by users, freelancers or partners must be editorially integrated, clearly attributed and disclosed, consistent with the host site's quality and purpose, and not duplicated across many sites.
+- **Site reputation abuse:** do not host third-party or low-quality commercial content (for example sponsored affiliate articles, unrelated gambling or loan pages, white-label sections) on a strong domain mainly to borrow its ranking signals. Content created by users, freelancers or partners must be editorially integrated, clearly attributed and disclosed, consistent with the host site's quality and purpose, and not duplicated across many sites. Third-party content alone is not a violation. Outside the EEA a violation can bring a manual action; inside it, Google may instead treat the section as separate from the main site.
 - **Keep sections accountable:** every section needs an owner, editorial standards and a way to report problems. Do not rent out subfolders or subdomains for content you would not publish on the main site.
 - **Expired domains:** do not buy an expired domain and repurpose it for low-value or unrelated commercial content to inherit its links or history. Before using an acquired domain, check Search Console for manual actions and URL removals and clean up previous spam.
 - **User-generated content:** publish a spam policy, moderate or rate-limit new accounts, `noindex` new-user content until it earns trust, and mark user links `ugc`; see `seo/crawl-and-index`. Monitor for spikes in published pages or spammy keywords.

@@ -96,7 +96,10 @@ Related skills: `seo/rendering-and-metadata` (server HTML and framework status h
 
 ## 10. URL structure
 
-- Use lowercase, hyphen-separated, readable paths with stable slugs; avoid underscores for word separation, session IDs, dates unless meaningful, and unnecessary parameters.
+- **Separate words with hyphens, not underscores.** Google reads a hyphen as a word boundary and an underscore as joining words (`/summer-dresses`, not `/summer_dresses`). Make slug helpers output hyphens, and check framework defaults and file-based routes.
+- **Don't rename live URLs just to remove underscores.** It is a recommendation with no stated penalty, and every move risks traffic. Switch when the URL is changing anyway, with a one-hop `301`.
+- Use lowercase, readable paths with stable slugs. Paths are case sensitive, so `/Apple` and `/apple` are two URLs; redirect to one. Use words in the audience's language and percent-encode non-ASCII characters in `href`s.
+- Use `key=value` parameters joined with `&`, and as few as possible. Never use a fragment to load different content. Avoid session IDs, dates unless meaningful, and unnecessary parameters.
 - Keep URLs stable after publication. If a slug or route changes, add a one-hop 301 from the old URL to the new canonical and update internal links and sitemaps.
 - Do not expose internal IDs, stack names or file extensions unless required. Shorter is not automatically better; clarity and permanence are.
 - Avoid parameter order permutations and trailing-slash variants; normalize at the edge or router and redirect to the chosen form.
@@ -104,6 +107,7 @@ Related skills: `seo/rendering-and-metadata` (server HTML and framework status h
 ## Pre-merge checklist
 
 - [ ] Every indexable page returns 200, has one absolute self-referencing canonical, and uses the canonical host/protocol/trailing-slash form; canonical and sitemap use the same URL.
+- [ ] New URLs are lowercase and hyphen-separated; no live URL was renamed only for style.
 - [ ] Removed pages return 404/410 or 301 to a relevant replacement; no redirect chains, loops or home-page redirects.
 - [ ] Error states use real 4xx/5xx statuses; no soft 404s return 200.
 - [ ] No indexable page or required asset is blocked by robots.txt; no noindex page is canonicalized elsewhere; robots.txt has the sitemap URL, and robots directives are not hidden behind a robots.txt block.
@@ -115,6 +119,7 @@ Related skills: `seo/rendering-and-metadata` (server HTML and framework status h
 ## Sources
 
 - [Google: How to specify a canonical URL](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls)
+- [Google: URL structure best practices](https://developers.google.com/search/docs/crawling-indexing/url-structure)
 - [Google: How Google interprets robots.txt](https://developers.google.com/search/docs/crawling-indexing/robots/robots_txt)
 - [Google: Robots meta tag, data-nosnippet and X-Robots-Tag specifications](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag)
 - [Google: Qualify your outbound links](https://developers.google.com/search/docs/crawling-indexing/qualify-outbound-links)

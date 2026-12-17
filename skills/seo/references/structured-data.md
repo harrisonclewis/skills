@@ -12,7 +12,7 @@ Rich-result features and eligibility change; always check Google's current Searc
 
 - **Describe visible content only.** Every fact in markup (name, price, rating, author, date, address, FAQ text) must be visible to users on the same page. Do not create blank pages for markup or mark up hidden/inaccurate data.
 - **Match the page's primary topic.** Use one coherent entity graph per page; do not mark up unrelated products, reviews or organizations just because they appear in a footer.
-- **No fake or incentivized reviews/ratings.** `AggregateRating` and `Review` require genuine, visible reviews and must follow current review-snippet guidelines. Never self-serve fabricated ratings.
+- **No fake or undisclosed incentivized reviews/ratings.** `AggregateRating` and `Review` require genuine, visible reviews and must follow current review-snippet guidelines. Never self-serve fabricated ratings. A review given in exchange for money, discounts or free products must say so clearly on the page.
 - **JSON-LD is recommended** because it is easiest to maintain and validate. Microdata and RDFa are supported, but do not mix formats for the same entity in conflicting ways.
 - **Markup is not a ranking boost.** Rich results are eligibility-based and not guaranteed; they can vary by query, device, locale and region. Incorrect markup can trigger manual actions or lose eligibility.
 - **Remove or update markup with the page.** When content changes, price/availability ends, a job closes or an event passes, update or remove the corresponding JSON-LD in the same change.
