@@ -1,0 +1,5 @@
+interface:
+  display_name: "Review"
+  short_description: "Run the plan, UI and audit checks on a change, with one summary"
+policy:
+  allow_implicit_invocation: false

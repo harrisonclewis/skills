@@ -1,5 +1,5 @@
 interface:
-  display_name: "Write plan"
+  display_name: "Create plan"
   short_description: "Write a plan folder, its phases, Goals and index row"
 policy:
   allow_implicit_invocation: false

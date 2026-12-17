@@ -1,25 +1,25 @@
 ---
-name: verify-plan
+name: review-plan
 description: Run when the user asks whether a plan or one of its phases was really built. Covers a blind check, evidence per item, verified gaps, --fix and a chat-only verdict.
 argument-hint: "[--fix] [plan name, number or path] [phase]"
 disable-model-invocation: true
 ---
 
-# Verify plan
+# Review plan
 
-Checks whether a plan, or one phase of it, is really in the current tree. `build` runs a plan's Goals, but the session doing so also briefed the builder; `audit` checks code against the skills and `verify-ui` checks only the interface. This command gives the check to a fresh agent that sees the plan as written, not the builder's account.
+Checks whether a plan, or one phase of it, is really in the current tree. `build` runs a plan's Goals, but the session doing so also briefed the builder; `audit` checks code against the skills and `review-ui` checks only the interface. This command gives the check to a fresh agent that sees the plan as written, not the builder's account.
 
 `$ARGUMENTS`:
 - **Empty:** the most recently built phase, from the plans index, phase Status lines or recent plan commits. If that is ambiguous, ask.
 - **A plan name, number or path:** `.agents/plans/README.md` row number, the plan folder name (in `features/` or `features/implemented/`), or a path to a plan file. Without a phase, checks the whole plan.
 - **A phase:** a phase name or number, such as `phase 2` or `02-sign-in`. Checks only that phase.
 - **`--fix`**, alone or before a scope: fixes confirmed unrecorded gaps in the working tree, then re-checks (section 4). Only the exact flag switches this on.
-- **Any plan file works.** For a plan not in `write-plan` format, extract its requirements into a numbered list in the temporary copy first.
+- **Any plan file works.** For a plan not in `create-plan` format, extract its requirements into a numbered list in the temporary copy first.
 
 ## When to use
 
 - After `build`, to learn whether the plan or phase was really put in place.
-- When a plan was built by another session or came from outside `write-plan`.
+- When a plan was built by another session or came from outside `create-plan`.
 - To check one phase again without rebuilding it, or to fix confirmed gaps with `--fix`.
 
 ## References

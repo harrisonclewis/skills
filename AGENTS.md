@@ -14,15 +14,15 @@ Skills live in `skills/<name>/`, one folder deep, with `SKILL.md` as the entry p
 
 - **Groups** (`backend`, `accounts`, `security`, `production`, `frontend`, `seo`, `design`, `testing`, `codebase`): a short `SKILL.md` (a References table and an Always list) plus one file per job in `references/<reference>.md`. A reference's own supporting files go in `references/<reference>/`. Each reference starts with its `# Title` and a "Read when …" line, and keeps its own numbered rules and Pre-merge checklist.
 - **Standalone skills** (`ai-features`): a single job too distinct to group.
-- **Commands** (`update-skills`, `map`, `docs`, `audit`, `fix`, `realign`, `write-plan`, `build`, `overnight`, `verify-plan`, `commit`, `push`, `ship`, `pr`, `release`, `triage`, `rename-code`, `incident`, `verify-ui`): `disable-model-invocation: true`; the user runs them.
+- **Commands** (`update-skills`, `map`, `docs`, `audit`, `review`, `fix`, `realign`, `create-plan`, `build`, `overnight`, `review-plan`, `commit`, `push`, `ship`, `pr`, `release`, `triage`, `rename-code`, `incident`, `review-ui`): `disable-model-invocation: true`; the user runs them.
 
 Conventions:
 
 - Frontmatter carries `name` (matching the directory) and `description`. Each skill has an `agents/openai.yaml` with `display_name` and `short_description` for Codex; a command also sets `policy.allow_implicit_invocation: false` so Codex doesn't load it on its own.
 - Descriptions lead with the trigger ("Use when…", or "Run when the user…" for commands), then a short "Covers…" clause, in at most 200 characters. Agents decide from the description alone, and the listing budget is small, which is why jobs are grouped.
-- Refer to a reference as `group/reference` in backticks (`backend/database`), to a standalone skill or command by name (`ai-features`, `write-plan`). Never link across skills with a relative path, because each skill directory ships on its own.
+- Refer to a reference as `group/reference` in backticks (`backend/database`), to a standalone skill or command by name (`ai-features`, `create-plan`). Never link across skills with a relative path, because each skill directory ships on its own.
 - Adding a reference: the file in the group's `references/`, a row in the group's References table, a section in the group's `docs/skills/` page, a line in `README.md`, and an area in `skills/map/references/areas.md` that names it. Renaming one means changing all five, then `grep`ing for the old `group/reference`.
-- A skill's name appears in its directory, its frontmatter `name` and its `display_name`; renaming means changing all three. A command whose name needs two words puts the action first (`write-plan`, `verify-ui`).
+- A skill's name appears in its directory, its frontmatter `name` and its `display_name`; renaming means changing all three. A command whose name needs two words puts the action first (`create-plan`, `review-ui`).
 
 ## Docs
 

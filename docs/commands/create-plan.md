@@ -1,13 +1,13 @@
 ---
-title: /write-plan
+title: /create-plan
 description: Plan a feature and agree its decisions before any code is written.
-order: 7
+order: 8
 section: Commands
 ---
 
-# /write-plan
+# /create-plan
 
-`/write-plan` writes a plan folder for a feature, splits it into phases, adds it to the project's build queue, and puts the open questions to you with a recommendation on each. No code is written until you confirm the decisions.
+`/create-plan` writes a plan folder for a feature, splits it into phases, adds it to the project's build queue, and puts the open questions to you with a recommendation on each. No code is written until you confirm the decisions.
 
 ## When to use it
 
@@ -25,7 +25,7 @@ Use something else when:
 ## How to run it
 
 ```text
-/write-plan [feature name or request]
+/create-plan [feature name or request]
 ```
 
 The argument can be the feature, your notes, or a plan name. It takes no options.
@@ -35,7 +35,7 @@ The argument can be the feature, your notes, or a plan name. It takes no options
 ### Plan a feature
 
 ```text
-/write-plan add CSV export to the projects list
+/create-plan add CSV export to the projects list
 ```
 
 Your agent reads your request, the docs for the areas it touches and any open plans in the same area. It creates a folder:
@@ -63,7 +63,7 @@ Your agent records the decisions with the date and keeps your override shown aga
 ### Queue a plan behind another
 
 ```text
-/write-plan workspace billing
+/create-plan workspace billing
 ```
 
 If billing needs the plan for payments first, its index row says `Needs` that plan number, and it uses the names earlier plans introduce. The next plan to build is the first row whose needs have all shipped and whose decisions are confirmed. Numbers never change, and shipped rows stay in the table.
@@ -71,7 +71,7 @@ If billing needs the plan for payments first, its index row says `Needs` that pl
 ### Park a larger direction
 
 ```text
-/write-plan a public API for projects, as a future direction
+/create-plan a public API for projects, as a future direction
 ```
 
 For something bigger that isn't in the build order yet, your agent writes `.agents/plans/future/<plan>/README.md` with a **Starts after** column instead of Needs. Once its decisions are confirmed and it is next, it moves into `features/`, gets a number and grows a `phases/` folder.
@@ -92,7 +92,7 @@ For something bigger that isn't in the build order yet, your agent writes `.agen
 - [`/triage`](triage.md) to sort raw notes before planning.
 - [`/build`](build.md) to build a plan phase by phase.
 - [`/overnight`](overnight.md) to run the queue unattended.
-- [`/verify-plan`](verify-plan.md) to check a built plan or phase really matches it.
+- [`/review-plan`](review-plan.md) to check a built plan or phase really matches it.
 - [`/ship`](ship.md) to commit a finished plan.
 - [`/rename-code`](rename-code.md) for renames that need their own plan.
-- The full procedure your agent follows: [`skills/write-plan`](../../skills/write-plan/SKILL.md).
+- The full procedure your agent follows: [`skills/create-plan`](../../skills/create-plan/SKILL.md).

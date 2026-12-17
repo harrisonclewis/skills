@@ -18,7 +18,7 @@ section: Commands
 Use something else when:
 
 - You're making an ordinary change and need just that feature's docs updated. The `codebase` skill covers that during the change; see [Codebase](../skills/codebase.md).
-- You're writing a plan: use [`/write-plan`](write-plan.md).
+- You're writing a plan: use [`/create-plan`](create-plan.md).
 - Your folder rules are out of date: use [`/map`](map.md).
 
 ## How to run it
@@ -73,7 +73,7 @@ Your agent reads the public docs folder from `.ai/rules/public-docs.md`. If ther
 ## Related
 
 - [`/map`](map.md) to connect your project's folders to the skills.
-- [`/write-plan`](write-plan.md) to plan a feature and agree its decisions.
+- [`/create-plan`](create-plan.md) to plan a feature and agree its decisions.
 - [Codebase](../skills/codebase.md) for the doc rules your agent uses during ordinary changes.
 - [`/audit`](audit.md) to check the app against the skills.
 - The full procedure your agent follows: [`skills/docs`](../../skills/docs/SKILL.md).

@@ -19,7 +19,7 @@ Sets up a project's docs and brings them back in line with the code: the interna
 - The project has no `docs/` folder or index, or `AGENTS.md` has no doc table.
 - The docs and the code have drifted: an area moved, a rule changed, a feature shipped without its page.
 - After a large change or before a release, or when an agent finds a doc untrue.
-- Not for: one feature's docs in an ordinary change (`codebase/docs`, `codebase/public-docs`), or writing a plan (`write-plan`).
+- Not for: one feature's docs in an ordinary change (`codebase/docs`, `codebase/public-docs`), or writing a plan (`create-plan`).
 
 ## 1. Rules
 

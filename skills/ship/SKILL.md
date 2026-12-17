@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Ship
 
-Stages 11 and 13 of the pipeline in `write-plan`: one secure commit per plan, then a push and PR only when the user has authorised them. The commit waits for green checks and a resolved review.
+Stages 11 and 13 of the pipeline in `create-plan`: one secure commit per plan, then a push and PR only when the user has authorised them. The commit waits for green checks and a resolved review.
 
 `$ARGUMENTS` may name the plan.
 

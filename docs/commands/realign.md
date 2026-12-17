@@ -1,7 +1,7 @@
 ---
 title: /realign
 description: Put an agent that has drifted back on the project's rules and catch what it missed.
-order: 5
+order: 6
 section: Commands
 ---
 
@@ -80,7 +80,7 @@ This limits the change to files in your working tree that aren't committed yet, 
 
 - Your agent never trusts memory or the conversation's account of what it read. It re-derives everything from disk and re-reads every rule in full.
 - Each checklist row ends as done, fixed now, not applicable or needs user, with evidence such as `file:line` or a command and its result. A bare "all good" isn't allowed.
-- It fixes housekeeping directly. It fixes a code violation directly only when the fix is small, local to the change and needs no decision. Anything needing a design decision, new table, endpoint family or dependency, or a change users would notice is listed with `file:line` and pointed at `/fix`, `/write-plan` or `/audit --changes`.
+- It fixes housekeeping directly. It fixes a code violation directly only when the fix is small, local to the change and needs no decision. Anything needing a design decision, new table, endpoint family or dependency, or a change users would notice is listed with `file:line` and pointed at `/fix`, `/create-plan` or `/audit --changes`.
 - Security-sensitive fixes are listed for `/fix`, which has a blind review. `/realign` doesn't fix them itself.
 - It never edits a managed block, commits, pushes or changes git state. It creates no audit folder and no new files in `.agents/`.
 - Without `.ai/rules/index.md`, it stops and tells you to run `/map`, or `/update-skills` if `.ai/skills.json` is missing.
@@ -89,7 +89,7 @@ This limits the change to files in your working tree that aren't committed yet, 
 ## Related
 
 - [`/fix`](fix.md) to fix a bug with a failing test first.
-- [`/write-plan`](write-plan.md) to plan work that needs a decision.
+- [`/create-plan`](create-plan.md) to plan work that needs a decision.
 - [`/audit --changes`](audit.md) for a verified audit of the change.
 - [`/map`](map.md) to repair the project's folder rules.
 - The full procedure your agent follows: [`skills/realign`](../../skills/realign/SKILL.md).

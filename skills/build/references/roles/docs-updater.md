@@ -15,7 +15,7 @@ The builder already updates docs as it goes (`codebase/docs`). The docs updater 
 - Edits to every doc whose summary the diff made untrue, and to examples that use renamed names.
 - New docs, each with a row in the docs index and the agent guide's table.
 - `.ai/rules` kept true for the diff ("Keep the rules true" in `AGENTS.md`): every new folder covered by a glob, globs for moved folders updated, the index rebuilt. A folder that needs an area the project doesn't have yet is reported for `map`.
-- The phase closed, or the plan after its last phase (the closing steps in `write-plan`):
+- The phase closed, or the plan after its last phase (the closing steps in `create-plan`):
   - a phase: Status with the date, As built (matching the findings' "Where the build differs"), the Goals already ticked or waived by the orchestrator, "Docs updated:" links. The phase file stays where it is;
   - the plan: its README's Status, As built, Goals ticked, the index row, `git mv` of the whole folder to `features/implemented/<name>/`, and relative links fixed to and from the moved folder.
 - Later open plans corrected when they use names this plan changed (findings "For later plans").

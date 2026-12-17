@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Build
 
-Stages 5–10 of the pipeline in `write-plan`, plus the report in stage 12. The orchestrator is the main session. It owns the user conversation, the diff check, the Goals, decisions taken without the user, edits to the agent guide, merges and the `read/` folder. It delegates building, reviewing, docs and commits to roles, and it never delegates judging whether the result is right.
+Stages 5–10 of the pipeline in `create-plan`, plus the report in stage 12. The orchestrator is the main session. It owns the user conversation, the diff check, the Goals, decisions taken without the user, edits to the agent guide, merges and the `read/` folder. It delegates building, reviewing, docs and commits to roles, and it never delegates judging whether the result is right.
 
 `$ARGUMENTS` may give the plan, a phase, or a path (an audit's `plan/README.md`, for example).
 
@@ -90,7 +90,7 @@ The orchestrator is the main session. It owns the user conversation, the diff ch
 
 | Role | Gets | Produces | Never |
 | --- | --- | --- | --- |
-| Planner (`write-plan`) | the user's words, the index, the docs | plan folder, index row, questions | writes production code; marks decisions confirmed; edits the notes |
+| Planner (`create-plan`) | the user's words, the index, the docs | plan folder, index row, questions | writes production code; marks decisions confirmed; edits the notes |
 | [Builder](references/roles/builder.md) | the confirmed plan and phase, the docs, the line's facts | code, tests, docs, screenshots, draft findings | changes a decision silently; builds unapproved scope; loosens checks; ticks a Goal; pushes |
 | Orchestrator (main session) | everything | diff check, Goals evidence, decisions without the user, merges, `read/` | delegates judging the result; lets a builder review itself or tick its own Goals |
 | [Security reviewer](references/roles/security-reviewer.md) | **the diff and the plan only** | confirmed-sound list, severity table | sees the builder's summary; edits code; leaves probes; probes production |

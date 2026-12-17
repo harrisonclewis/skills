@@ -2,7 +2,7 @@
 
 Read when content arrives late (fonts, images, data, banners), when a label, count or state changes size, or when something "jumps".
 
-Content must not move unless the user just moved it. Developers rarely see the problem, because their cache is warm and their data takes 40 ms; people on a slow connection tap the wrong button. One rule fixes nearly all of it: **make the final size known before the content arrives**. Recording shifts on a slow connection is `verify-ui`; the CLS target for public pages is `seo/rendering-and-metadata`; movement inside an animation is `design/motion`.
+Content must not move unless the user just moved it. Developers rarely see the problem, because their cache is warm and their data takes 40 ms; people on a slow connection tap the wrong button. One rule fixes nearly all of it: **make the final size known before the content arrives**. Recording shifts on a slow connection is `review-ui`; the CLS target for public pages is `seo/rendering-and-metadata`; movement inside an animation is `design/motion`.
 
 ## When to use
 
@@ -97,4 +97,4 @@ Content must not move unless the user just moved it. Developers rarely see the p
 - [ ] The server and browser paint the same layout first.
 - [ ] Nothing is inserted above what the user is reading.
 - [ ] Every **Before you finish** detection checked against the diff.
-- [ ] Loaded on a throttled connection with the cache off, at phone and desktop width (`verify-ui`), or stated as not verified.
+- [ ] Loaded on a throttled connection with the cache off, at phone and desktop width (`review-ui`), or stated as not verified.

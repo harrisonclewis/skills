@@ -2,7 +2,7 @@
 
 Read when adding or reviewing any animation or transition.
 
-Motion is functional first: it shows where a surface came from, that a state changed and that an action landed. Before choosing a curve, decide whether to animate at all; removing an animation is a valid fix. Anything dragged, swiped or held is `design/gestures`; overlays and their state styling are `design/design-system`; content that jumps with no animation is `design/layout-shift`; the full state and stress checks are `verify-ui`.
+Motion is functional first: it shows where a surface came from, that a state changed and that an action landed. Before choosing a curve, decide whether to animate at all; removing an animation is a valid fix. Anything dragged, swiped or held is `design/gestures`; overlays and their state styling are `design/design-system`; content that jumps with no animation is `design/layout-shift`; the full state and stress checks are `review-ui`.
 
 ## When to use
 
@@ -40,4 +40,4 @@ Motion is functional first: it shows where a surface came from, that a state cha
 - [ ] One entrance per container; a stagger is 30–80 ms, uneven and under about 300 ms in total.
 - [ ] Reduced motion and hover gating ship with the animation.
 - [ ] Every **Before you finish** detection in the files read checked against the diff.
-- [ ] New animations replayed at 10 % speed, then at full speed (`verify-ui`).
+- [ ] New animations replayed at 10 % speed, then at full speed (`review-ui`).

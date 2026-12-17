@@ -19,11 +19,11 @@ New here? [Install the skills](../README.md#install-or-update) first, then work 
 | --- | --- |
 | Make a small change | Nothing special. Ask your agent, and the right skills load by themselves. |
 | Fix a bug | [`/fix`](commands/fix.md) |
-| Build something bigger | [`/write-plan`](commands/write-plan.md), then [`/build`](commands/build.md) |
+| Build something bigger | [`/create-plan`](commands/create-plan.md), then [`/build`](commands/build.md) |
 | Sort out a pile of notes and ideas | [`/triage`](commands/triage.md) |
 | Check an app you already have | [`/audit`](commands/audit.md) |
-| Check a change before it goes out | [`/audit --changes`](commands/audit.md) |
-| Check that a built plan or phase was really put in place | [`/verify-plan`](commands/verify-plan.md) |
+| Check a change before it goes out | [`/review`](commands/review.md) |
+| Check that a built plan or phase was really put in place | [`/review-plan`](commands/review-plan.md) |
 | Commit, push or open a pull request | [`/commit`](commands/commit.md), [`/push`](commands/push.md) or [`/pr`](commands/pr.md) |
 | Get an agent that's ignoring the rules back on track | [`/realign`](commands/realign.md) |
 
@@ -62,6 +62,7 @@ In an agent without them, ask in words: "run the fix skill on the search filter 
 | [`/map`](commands/map.md) | Connect the skills to your project's folders |
 | [`/docs`](commands/docs.md) | Set up your project's docs, or bring them up to date |
 | [`/audit`](commands/audit.md) | Check your app, or one change, against the skills |
+| [`/review`](commands/review.md) | Check a change: plan, UI and audit reviews in one |
 | [`/realign`](commands/realign.md) | Get a long session back on the rules |
 
 ### Plan and build
@@ -69,13 +70,13 @@ In an agent without them, ask in words: "run the fix skill on the search filter 
 | Command | What it does |
 | --- | --- |
 | [`/triage`](commands/triage.md) | Turn raw notes into sorted work |
-| [`/write-plan`](commands/write-plan.md) | Plan a feature and agree the decisions before any code |
+| [`/create-plan`](commands/create-plan.md) | Plan a feature and agree the decisions before any code |
 | [`/build`](commands/build.md) | Build a plan, with reviews and checks |
 | [`/overnight`](commands/overnight.md) | Build a queue of plans while you're away |
-| [`/verify-plan`](commands/verify-plan.md) | Check a plan or phase was really built, with evidence |
+| [`/review-plan`](commands/review-plan.md) | Check a plan or phase was really built, with evidence |
 | [`/fix`](commands/fix.md) | Fix one bug, starting with a failing test |
 | [`/rename-code`](commands/rename-code.md) | Rename a symbol, a route or the whole product |
-| [`/verify-ui`](commands/verify-ui.md) | Check every state of a UI change in a browser |
+| [`/review-ui`](commands/review-ui.md) | Check every state of a UI change in a browser |
 
 ### Commit and release
 

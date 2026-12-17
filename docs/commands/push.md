@@ -1,7 +1,7 @@
 ---
 title: /push
 description: Push your current branch commits after checking them for secrets, without forcing.
-order: 15
+order: 16
 section: Commands
 ---
 

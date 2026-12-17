@@ -1,11 +1,11 @@
 ---
-name: verify-ui
+name: review-ui
 description: Run when the user asks to verify a UI change before calling it done. Covers state pages, worst-case data, design matching, interrupted animations, slow loads, diffs and phone width.
 argument-hint: "[component or page]"
 disable-model-invocation: true
 ---
 
-# Verify UI states
+# Review UI states
 
 A UI change is done when someone has looked at every state it can reach, not when the happy path compiles. This command is the workbench: a throwaway page per component, the stress cases its inputs allow, the comparison against a design, the animation slowed down and interrupted, the page on a slow connection and the removed lines of a diff. It reports what it saw; the fix belongs to the skill that owns it, and automated tests to `testing/ui-tests`.
 

@@ -1,5 +1,5 @@
 interface:
-  display_name: "Verify plan"
+  display_name: "Review plan"
   short_description: "Check a plan or phase was really built, with evidence"
 policy:
   allow_implicit_invocation: false

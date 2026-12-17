@@ -89,7 +89,7 @@ With `--fix --changes`, fixes stay in your working tree and nothing is committed
 
 - [`/map`](map.md) to connect your project's folders to the rules.
 - [`/build`](build.md) to work through a plan with reviews and checks.
-- [`/write-plan`](write-plan.md) for the plan format the audit uses.
+- [`/create-plan`](create-plan.md) for the plan format the audit uses.
 - [`/ship`](ship.md) to commit a finished plan.
 - [`/realign`](realign.md) to correct drift within a session.
 - The full procedure your agent follows: [`skills/audit`](../../skills/audit/SKILL.md).

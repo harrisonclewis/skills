@@ -31,7 +31,7 @@ Flags combine (`/realign --check --skip-code main`).
 4. **The conversation gives one input: lasting conventions the user stated** ("always…", "never…"). If the earlier conversation isn't visible, ask rather than guess. Never invent one.
 5. **The checklist is fixed, and every row ends as one of: done, fixed now, not applicable, needs user**, with evidence (`file:line`, or a command and its result). A bare "all good" is not allowed.
 6. **NEVER edit a managed block**, commit, push or change git state. `map` replaces managed blocks.
-7. **Fix housekeeping directly.** Fix a code violation directly only when it is small, local to this change and needs no decision, with the same smallest-fix discipline as `fix` and a test where the reference requires one. Anything needing a design decision, a new table, endpoint family or dependency, a change users would notice, or work outside this change's diff is listed with `file:line` and pointed at `/fix`, `/write-plan` or `/audit --changes`.
+7. **Fix housekeeping directly.** Fix a code violation directly only when it is small, local to this change and needs no decision, with the same smallest-fix discipline as `fix` and a test where the reference requires one. Anything needing a design decision, a new table, endpoint family or dependency, a change users would notice, or work outside this change's diff is listed with `file:line` and pointed at `/fix`, `/create-plan` or `/audit --changes`.
 8. **A security-sensitive code fix is listed, not fixed here.** Sign-in, permissions, tokens, limits, secrets or tenant scoping go to `/fix`, which has the blind review.
 9. **This is not a bug hunt.** No hunts, no verifier, no audit folder, and no new files in `.agents/`; the only edits there are row 5's bookkeeping. It corrects drift from the skills; it does not look for bugs.
 10. **`--check` writes nothing**, including housekeeping fixes.
@@ -44,7 +44,7 @@ Flags combine (`/realign --check --skip-code main`).
 | 2 | **User-stated conventions** recorded below the matching rule's managed block; proposed in the report if unsure it should last | `file:line` |
 | 3 | **Internal and public docs** the diff made untrue updated (`codebase/docs`, `codebase/public-docs`); if a doc and the code disagree, stop and ask | the doc and the code |
 | 4 | **Same-change companions:** a migration's factory, seeders and model; structure docs for layout changes; a convention-check exception's reason | `file:line` |
-| 5 | **Plan and audit bookkeeping** when the work belongs to one: plan Status, index row and As built; findings file; audit issue status (`write-plan`, `build`, `audit`) | `file:line` |
+| 5 | **Plan and audit bookkeeping** when the work belongs to one: plan Status, index row and As built; findings file; audit issue status (`create-plan`, `build`, `audit`) | `file:line` |
 | 6 | **The Always list** across the diff | `file:line` |
 | 7 | **Each loaded reference's numbered rules and Pre-merge checklist** against the diff | `file:line` |
 | 8 | **New behaviour has tests**, and no test was skipped, loosened or retried | test name and run |

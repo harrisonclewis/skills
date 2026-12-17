@@ -16,7 +16,7 @@ Can be the main session or a sub-agent. As a sub-agent it drafts the plan, and t
 - `.agents/plans/features/<name>/README.md`: the overview with the user quoted and dated, the shared design, the Phases table and **Next:** line, the rules every phase keeps, the plan-level Decisions, the end state, and the plan-level **Goals**.
 - `.agents/plans/features/<name>/phases/NN-<slug>.md`, one file per reviewable commit, each with every section of [../plan-template.md](../plan-template.md) filled in or marked `None.` with a reason, and **`## Goals`** last. A plan that fits one commit has one phase.
 - A row in the index (Needs, Status `draft, decisions to confirm`), and an update to "How the open plans fit together" if it touches anything shared.
-- For notes: the triage table (`triage`).
+- For notes: start from the triage table agreed in the chat (`triage` writes no file). If there is none, route the notes yourself first.
 - The questions for the user: the Decisions tables, with the rows worth a look called out.
 
 ## Must never

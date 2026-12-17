@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Overnight
 
-Stages 4 and 5–12 of the pipeline in `write-plan`, run unattended across plans and parallel lines. It runs `build`'s loop for each plan, records every default instead of asking, and leaves the `read/` folder as the user's hand-off. Commit is `ship`, and auto mode never authorises a push.
+Stages 4 and 5–12 of the pipeline in `create-plan`, run unattended across plans and parallel lines. It runs `build`'s loop for each plan, records every default instead of asking, and leaves the `read/` folder as the user's hand-off. Commit is `ship`, and auto mode never authorises a push.
 
 `$ARGUMENTS` may name the plans, the queue or the scope.
 

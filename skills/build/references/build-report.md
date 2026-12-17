@@ -2,7 +2,7 @@
 
 Read when writing or updating the findings for a plan, a phase, or a batch of the user's notes.
 
-Every plan built by agents gets `findings.md` in its plan folder, `.agents/plans/features/<plan>/findings.md`, beside the `README.md`, `phases/`, `screenshots/` and `read/` (`write-plan`). It is the plan's build report: what shipped, where the build differs, what the user must decide or configure, the Goals evidence, and the independent security review. The plan says what was intended. The findings file says what happened.
+Every plan built by agents gets `findings.md` in its plan folder, `.agents/plans/features/<plan>/findings.md`, beside the `README.md`, `phases/`, `screenshots/` and `read/` (`create-plan`). It is the plan's build report: what shipped, where the build differs, what the user must decide or configure, the Goals evidence, and the independent security review. The plan says what was intended. The findings file says what happened.
 
 An audit's plan folder keeps its findings at the audit root as `FINDINGS.md`, with `screenshots/` beside it. The sections are the same, and the header links `plan/README.md`.
 
@@ -118,7 +118,7 @@ The phase file's `## Goals`, copied item by item, each ticked with the evidence 
 | "Forgot password" under the password input | `<short-sha>` | It's now the field's description, 12px below the input | [<the page>](screenshots/<page>.png) |
 ```
 
-They add two sections (`triage`):
+They add two sections, carrying what the `triage` table said:
 - **Where a note was adapted to a written rule**: the note, the rule, and what was built instead.
 - **Corrected after your notes were misread**: what the builder first understood, what was done, and "tell me if you only wanted X".
 

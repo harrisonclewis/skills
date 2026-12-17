@@ -165,7 +165,7 @@ Look for: `resources/js/pages`, `resources/views` (server templates), `src/pages
 
 Load `frontend/ui-routing`, `design/layout`, `design/ux-copy` and `design/accessibility`; also `design/layout-shift` when anything loads after the page, `design/mobile` for app shells, full-height screens and fixed bars, `frontend/ui-data` when the page shows or changes API data, `frontend/ui-lists` for a table, list, search or pagination, `frontend/ui-forms` for a form or dialog, `seo/rendering-and-metadata` for public page metadata and server-rendered content, `seo/structured-data` for visible-page JSON-LD, `seo/crawl-and-index` for public page canonicals, links and status codes, `seo/content-quality` for public page content, titles and search intent.
 
-- Before calling a UI change done, check its loading, empty, error and long-text states at phone and desktop widths; the user can run `verify-ui` for the full pass.
+- Before calling a UI change done, check its loading, empty, error and long-text states at phone and desktop widths; the user can run `review-ui` for the full pass.
 
 - Display data comes through the one cached resource hook keyed by path and user; mutations through the one action hook.
 - List state lives in the URL.

@@ -1,7 +1,7 @@
 ---
 title: /rename-code
 description: Rename a symbol, route or the product name in its own commit, with nothing missed.
-order: 12
+order: 13
 section: Commands
 ---
 
@@ -17,7 +17,7 @@ section: Commands
 
 Use something else when:
 
-- You're planning a larger change: use [`/write-plan`](write-plan.md). A product rename is written as a plan.
+- You're planning a larger change: use [`/create-plan`](create-plan.md). A product rename is written as a plan.
 - You're fixing a bug: use [`/fix`](fix.md).
 - You want a behaviour change as well: keep it in its own change, not in the rename.
 
@@ -78,7 +78,7 @@ Each kept constant gets a comment saying why. The display name comes from one se
 
 ## Related
 
-- [`/write-plan`](write-plan.md) to plan a product rename.
+- [`/create-plan`](create-plan.md) to plan a product rename.
 - [`/commit`](commit.md) to commit other changes.
 - [`/fix`](fix.md) to fix a bug.
 - The full procedure your agent follows: [`skills/rename-code`](../../skills/rename-code/SKILL.md).

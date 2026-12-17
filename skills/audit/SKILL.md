@@ -20,7 +20,7 @@ Checks an existing codebase against the skills its `.ai/rules/` route to, hunts 
 - The skills and rules were just installed in an existing app.
 - Checking for drift: before a release, after a large merge, or every few weeks. One pass never finds everything; repeat audits find more.
 - One area or one skill after it changed (`/audit http`, `/audit accessibility`).
-- A quick pass over one recent change: before `/ship`, after a chat-driven change, or around `/verify-ui` (`/audit --changes`).
+- A quick pass over one recent change: before `/ship`, after a chat-driven change, or around `/review-ui` (`/audit --changes`).
 
 ## References
 
@@ -68,10 +68,10 @@ Issue files describe exploitable bugs in detail. If `.agents/audits/` isn't giti
 7. **Verify.** Give every Critical, High and Medium lead to a fresh reviewer that didn't find it, with only the claim, its evidence and the files, told to **try to disprove it** and return confirmed, needs validation or rejected. It never sees the finder's reasoning, the same rule as `build`'s blind review. Without sub-agents, re-read each one yourself, adversarially, and mark it "self-verified".
 8. **Coverage critic** (whole-project audits). One fresh read-only reviewer gets the map and the coverage table and looks only for gaps: entry points nobody checked, sibling paths to the same effect, a skill an area needs but its rule doesn't name. Check what it finds; record anything left as deferred.
 9. **Write** the issue files (numbered across the audit, each with its fingerprint) and the audit's `README.md`.
-10. **Write the plan** as `plan/README.md` plus `plan/phases/NN-<slug>.md` in the audit folder, with the `write-plan` templates. It needs no plans-index row; `/build <path to plan/README.md>` builds it, and its findings and screenshots go at the audit folder's root (`FINDINGS.md`, `screenshots/`):
+10. **Write the plan** as `plan/README.md` plus `plan/phases/NN-<slug>.md` in the audit folder, with the `create-plan` templates. It needs no plans-index row; `/build <path to plan/README.md>` builds it, and its findings and screenshots go at the audit folder's root (`FINDINGS.md`, `screenshots/`):
     - **Skills:** every skill an issue names.
     - **Phases**, each one reviewable commit, in this order: Critical and High; Medium security; Medium correctness and data; UI, copy and accessibility; tests, docs and rules coverage (that phase tells the user to run `map`, never edits globs). Split a phase that would touch more than one area heavily. Each phase links its issue files.
-    - **Goals per phase**, in the `write-plan` format: for each fixed issue, its reproduction no longer works and its replay test passes; plus the checks that the phase's UI, docs or rules coverage landed. They cover every issue in the phase, and the plan's own Goals check the audit's scope end to end.
+    - **Goals per phase**, in the `create-plan` format: for each fixed issue, its reproduction no longer works and its replay test passes; plus the checks that the phase's UI, docs or rules coverage landed. They cover every issue in the phase, and the plan's own Goals check the audit's scope end to end.
     - **Checks for you:** each needs-validation issue's check, so the owner can settle it. These are not Goals: the audit can't run them.
     - **Decisions:** every Your call, with your recommendation (fix it, or accept the deviation and record it).
 11. **Report** to the user: counts by severity, the five issues that matter most, what drifted since the last audit, what the coverage table left deferred or blocked, the checks and Decisions waiting for them, and the audit and plan folders. Without `--fix`, stop here.
@@ -98,7 +98,7 @@ Run these only when the `seo` skill is installed: `.ai/skills.json` lists `seo`,
 
 ## 5. `--changes [base]`: audit the change
 
-A quick pass over what one change touched, not the project. Run it before `/ship`, after a chat-driven change or around `/verify-ui`. It keeps section 1's rules, the three outcomes, the severity table, grouping repeats and the blind verify; it drops previous-audit matching, the coverage critic and the plan folder.
+A quick pass over what one change touched, not the project. Run it before `/ship`, after a chat-driven change or around `/review-ui`. It keeps section 1's rules, the three outcomes, the severity table, grouping repeats and the blind verify; it drops previous-audit matching, the coverage critic and the plan folder.
 
 1. **Base.** With no ref, everything not yet on the default branch: the merge base of `HEAD` and the default branch's upstream (`git symbolic-ref refs/remotes/origin/HEAD`; falling back to `origin/main`, `origin/master`, then local `main` or `master`), plus uncommitted and untracked non-ignored files. `--changes HEAD` is uncommitted work only; any other ref is the base. Resolve it to a commit and keep its SHA for the README. If no default branch resolves, stop and ask for a base.
 2. **Files.** Collect the changed paths: `git diff --name-only <base>...HEAD` plus `git status --porcelain` for staged, unstaged and untracked non-ignored files. A deletion is part of the change: read what it removed. With no changed files, say so and stop.

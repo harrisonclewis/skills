@@ -34,19 +34,18 @@ flowchart LR
         idea -- "small" --> ask["Chat with your agent<br>.ai/rules loads the right skills"]
         idea -- "bug" --> fix["/fix<br>failing test first, then the root cause"]
         idea -- "bigger" --> triage["/triage<br>sorts notes into work"]
-        triage --> writePlan["/write-plan<br>you confirm the decisions"]
-        writePlan --> build["/build<br>or /overnight for the whole queue"]
-        build -. "UI change" .-> verify["/verify-ui<br>every state, phone and desktop"]
-        verify -.-> check
-        build -. "plan check" .-> verifyPlan["/verify-plan<br>was the plan really built?"]
-        verifyPlan -.-> check
-        build --> check["/audit --changes<br>quick audit of what changed"]
+        triage --> createPlan["/create-plan<br>you confirm the decisions"]
+        createPlan --> build["/build<br>or /overnight for the whole queue"]
+        build --> check["/review<br>plan, UI and audit of what changed<br>or run one: /review-plan, /review-ui, /audit"]
         ask --> check
         realign["/realign<br>Re-read project rules, check the work, and fix what was missed"]
         ask -. "Long session or missed rules" .-> realign
         realign -.-> check
         fix --> check
-        check --> commit["/commit<br>or /ship for a plan"]
+        check --> found{"Issues found?"}
+        found -- "fix them" --> reviewFix["/review --fix<br>fixes the confirmed gaps, then checks again"]
+        reviewFix --> commit
+        found -- "no, or carry on anyway" --> commit["/commit<br>or /ship for a plan"]
         commit --> pr["/pr<br>push and open a mapped PR<br>or /push for no PR"]
         pr -- "next change" --> idea
     end
@@ -62,7 +61,7 @@ flowchart LR
         end
         subgraph breaks["When something breaks"]
             direction TB
-            incident["/incident<br>live attack, leak or outage<br>follow-up fixes go to /write-plan"]
+            incident["/incident<br>live attack, leak or outage<br>follow-up fixes go to /create-plan"]
         end
         upkeep ~~~ breaks
     end
@@ -73,7 +72,7 @@ flowchart LR
 
 ## Audit your app
 
-Run an audit after installing into an existing app, and again later to catch drift. It checks your code against the skills, hunts for security and logic bugs, and writes each verified issue with a phased fix plan to `.agents/audits/<date>/`. Before you ship a change, `/audit --changes` runs a quick audit of just that change.
+Run an audit after installing into an existing app, and again later to catch drift. It checks your code against the skills, hunts for security and logic bugs, and writes each verified issue with a phased fix plan to `.agents/audits/<date>/`. Before you ship a change, `/review` runs the plan, UI and audit checks that apply to it (`/audit --changes` alone runs just the audit).
 
 ```text
 /audit                  audit the project and write a fix plan
@@ -204,14 +203,15 @@ You run these; agents never load them on their own (`/build`, or in an agent wit
 - [**update-skills**](docs/commands/update-skills.md): Installs or updates the **skills and rules** from the repository: **bundles**, **agents and scope**, your **`.ai/skills.json`**, the **`map`** run, and a report of every file changed.
 - [**map**](docs/commands/map.md): Maps project **folders** to **rule files**: writes `.ai/rules/`, its **index**, the `AGENTS.md` block and the Claude Code wiring, and repairs drift; **`--check`** reports without writing.
 - [**audit**](docs/commands/audit.md): Checks an existing app **against the installed skills**: **one issue file per gap** with evidence, a **drift comparison**, a **phased fix plan** (`plan/` folder), **`--changes`** for a quick audit of what you're about to ship, and **`--fix`** to build the fixes unattended.
+- [**review**](docs/commands/review.md): One command for the checks after a build: picks **`review-plan`**, **`review-ui`** and **`audit --changes`** from your change, passes **`--fix`** and **`--changes`** through, and ends with **one summary**.
 - [**docs**](docs/commands/docs.md): Sets up and syncs your **internal** and **public docs**: a **report of stale, missing and leaked pages** before any edit, and **nothing invented**; **`--check`** reports only.
-- [**fix**](docs/commands/fix.md): Fixes **one bug**: a **failing test first**, the **root cause**, a **sibling sweep**, a **regression test**, and a hand-off to `write-plan` or a **security review** when the fix grows.
+- [**fix**](docs/commands/fix.md): Fixes **one bug**: a **failing test first**, the **root cause**, a **sibling sweep**, a **regression test**, and a hand-off to `create-plan` or a **security review** when the fix grows.
 - [**realign**](docs/commands/realign.md): Puts a drifted session **back on the rules**: re-reads them from disk, checks the change, fixes what was missed, and ends with the **rules in force**; **`--check`** reports only, **`--skip-code`** skips the code checks.
 - [**triage**](docs/commands/triage.md): Turns **raw notes** into routed work: a **notes batch**, a **plan** or a **question**.
-- [**write-plan**](docs/commands/write-plan.md): Writes a **plan folder**: a README and one **phase** per reviewable commit, with **decisions**, **Goals** as the completion gate and an **index row**.
+- [**create-plan**](docs/commands/create-plan.md): Writes a **plan folder**: a README and one **phase** per reviewable commit, with **decisions**, **Goals** as the completion gate and an **index row**.
 - [**build**](docs/commands/build.md): Builds one plan or phase through the loop: **builder**, **diff check**, **blind security review**, **fixes**, **docs**, **checks**, the **phase's Goals** and a **findings file**.
 - [**overnight**](docs/commands/overnight.md): Builds the queue **unattended** with **recorded defaults**, the **`read/` hand-off folder** and **parallel worktrees**.
-- [**verify-plan**](docs/commands/verify-plan.md): **Checks a plan or one phase** against the current tree with a **blind verifier**, **evidence per item**, **verified gaps** and optional **`--fix`**.
+- [**review-plan**](docs/commands/review-plan.md): **Checks a plan or one phase** against the current tree with a **blind verifier**, **evidence per item**, **verified gaps** and optional **`--fix`**.
 - [**commit**](docs/commands/commit.md): Commits the current changes, or **only the part you name** (`/commit only the search feature`), as **`kind: message`**, **one kind per commit**, with **secret checks**; **`--new-branch`** or **`--branch=dev`** picks the branch. Never pushes.
 - [**push**](docs/commands/push.md): Pushes the current branch after checking **every outgoing commit for secrets**; never forces.
 - [**ship**](docs/commands/ship.md): **Commits** a reviewed plan securely; the push and **PR** go through `push` and `pr`, only with your go-ahead.
@@ -219,7 +219,7 @@ You run these; agents never load them on their own (`/build`, or in an agent wit
 - [**release**](docs/commands/release.md): Cuts and publishes a release of any package with **preflight**, **every check on the release commit**, release notes in **one fixed structure**, the **user's go-ahead**, an **annotated tag**, **checked assets** and **fix-forward** rules, reading each project's facts from its `RELEASING.md`.
 - [**rename-code**](docs/commands/rename-code.md): Renames a **symbol, route or the product** in its own commit, with the old name grepped out.
 - [**incident**](docs/commands/incident.md): The on-call runbook: **detect**, **triage**, **contain**, **scope**, **notify within 72 hours**, **record** and **review**.
-- [**verify-ui**](docs/commands/verify-ui.md): **Sees every state** of a UI change, **worst-case data**, **interrupted animations**, **slow loads** and **phone and desktop widths** before it's called done.
+- [**review-ui**](docs/commands/review-ui.md): **Sees every state** of a UI change, **worst-case data**, **interrupted animations**, **slow loads** and **phone and desktop widths** before it's called done.
 
 ## Credits
 

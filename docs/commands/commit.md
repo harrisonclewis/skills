@@ -1,7 +1,7 @@
 ---
 title: /commit
 description: Commit your changes, or just one feature, without writing the message yourself.
-order: 14
+order: 15
 section: Commands
 ---
 
@@ -17,7 +17,7 @@ section: Commands
 
 Use something else when:
 
-- You're finishing a plan made with `/write-plan`: use [`/ship`](ship.md).
+- You're finishing a plan made with `/create-plan`: use [`/ship`](ship.md).
 - You want a pull request too: use [`/pr`](pr.md), which commits for you.
 
 ## How to run it

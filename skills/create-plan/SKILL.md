@@ -1,11 +1,11 @@
 ---
-name: write-plan
+name: create-plan
 description: Run when the user asks for a plan or hands over a feature idea to scope. Covers plan folders with phases, Goals as the completion gate and the build queue.
 argument-hint: "[feature name or request]"
 disable-model-invocation: true
 ---
 
-# Write plan
+# Create plan
 
 Stages 2–3 of the pipeline, and the map for all five commands. Agents build fast and report confidently. The failures this workflow prevents come from that:
 - **The wrong thing gets built**, because a decision was assumed: hence confirmed Decisions before code.
@@ -14,7 +14,7 @@ Stages 2–3 of the pipeline, and the map for all five commands. Agents build fa
 - **Nobody can say when a phase is done**: hence **Goals** on every phase and on the plan, checked by the orchestrator.
 - **Parallel lines collide**: hence worktrees with their own database, migration range and test budget.
 
-Every rule in the five pipeline commands (`triage`, `write-plan`, `build`, `overnight`, `ship`) answers one of these.
+Every rule in the five pipeline commands (`triage`, `create-plan`, `build`, `overnight`, `ship`) answers one of these.
 
 It writes the plan folder and its index row, then puts the open questions to the user with a recommendation on each.
 
@@ -38,7 +38,7 @@ It writes the plan folder and its index row, then puts the open questions to the
 
 | # | Stage | Who | Output | Gate to the next stage |
 | --- | --- | --- | --- | --- |
-| 1 | Intake | planner | triage table: every note routed | every note accounted for |
+| 1 | Intake | planner | triage table, agreed in the chat (no file): every note routed | every note accounted for |
 | 2 | Plan | planner | `.agents/plans/features/<name>/README.md` and `phases/`, index row | every template section present, every phase ends in Goals |
 | 3 | Questions | planner, with the user | Decisions with recommendations | **confirmed by the user**, or auto mode with every default recorded |
 | 4 | Line | orchestrator | worktree, branch, dev DB, migration range | none of this shared with another line |

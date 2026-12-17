@@ -8,7 +8,7 @@ Agent skills for building great interfaces, by Jakub Krehel (MIT). They shaped t
 
 ## [emilkowalski/skills](https://github.com/emilkowalski/skills)
 
-Emil Kowalski's skills for designers and engineers (MIT). They set the bar for how interfaces move and feel here: `design/motion`, `design/gestures`, `design/mobile` and `design/layout-shift`, and the worst-case data, interruption and slow-load checks in `verify-ui`. Where our earlier rules disagreed with his, his won. Some values, snippets and tables are adapted from his work, under this licence:
+Emil Kowalski's skills for designers and engineers (MIT). They set the bar for how interfaces move and feel here: `design/motion`, `design/gestures`, `design/mobile` and `design/layout-shift`, and the worst-case data, interruption and slow-load checks in `review-ui`. Where our earlier rules disagreed with his, his won. Some values, snippets and tables are adapted from his work, under this licence:
 
 ```text
 MIT License

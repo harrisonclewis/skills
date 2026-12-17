@@ -9,7 +9,7 @@ An independent agent that checks whether a plan, or one phase of it, is really i
 - A temporary out-of-tree copy of the plan with every Status line and column, Goal tick mark, waiver and `As built` section removed. It may include every phase file so later deliberate changes are visible.
 - The repository tree and the commit range if known (`git diff <base>...<head>` or the working tree).
 - Which plan or phase is in scope, and which phases are not built yet.
-- For a plan not in `write-plan` format: its requirements extracted into a numbered list.
+- For a plan not in `create-plan` format: its requirements extracted into a numbered list.
 - Read access to the whole tree, the project's docs, `.ai/rules/index.md` and the skills the plan names.
 
 ## Outputs
@@ -42,7 +42,7 @@ One result per item, in the plan's own numbering where it has one:
 ## How to verify
 
 - **Start from the requirements**, not the code: every MVP feature, approved Optional item, confirmed Decision, API and data change, Security control, test, doc and Goal; the README's **Rules every phase keeps**; and the plan's own **Goals** when verifying the whole plan. For one phase, include the README decisions and rules that span every phase.
-- **Trace each requirement from its entry point to its effect:** route, screen, job, webhook, command or event through validation, permission, persistence and response. Run it when you can; for a UI change, use `verify-ui`'s checks where a browser is available.
+- **Trace each requirement from its entry point to its effect:** route, screen, job, webhook, command or event through validation, permission, persistence and response. Run it when you can; for a UI change, use `review-ui`'s checks where a browser is available.
 - **Run every Goal** in scope against the real local or test app, database and config. Quote the command and its output, count or measured result.
 - **Check tests and docs for real:** the named tests assert the behaviour and pass, and the docs say what the app now does.
 - **Check security controls** against `security/defaults`, the security skills on the plan's Skills line and the plan's Security section, without assuming a control exists because a function is named for it.

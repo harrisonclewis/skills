@@ -1,7 +1,7 @@
 ---
 title: /overnight
 description: Build plans unattended, recording every default and leaving a read folder for your return.
-order: 9
+order: 10
 section: Commands
 ---
 
@@ -18,7 +18,7 @@ section: Commands
 Use something else when:
 
 - You're available to confirm decisions as they come up: use [`/build`](build.md).
-- The plan's decisions aren't written yet: use [`/write-plan`](write-plan.md).
+- The plan's decisions aren't written yet: use [`/create-plan`](create-plan.md).
 
 ## How to run it
 
@@ -82,5 +82,5 @@ A run stopped by a usage limit or a crash is recorded in `read/progress.md` with
 
 - [`/build`](build.md) for the loop each plan runs.
 - [`/ship`](ship.md) to commit, push or open a PR with your authorisation.
-- [`/write-plan`](write-plan.md) to prepare plans first.
+- [`/create-plan`](create-plan.md) to prepare plans first.
 - The full procedure your agent follows: [`skills/overnight`](../../skills/overnight/SKILL.md).

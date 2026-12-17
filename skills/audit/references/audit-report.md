@@ -6,7 +6,7 @@ Read when writing an audit's `README.md` (whole, area or `--changes`), an issue 
 .agents/audits/<YYYY-MM-DD>/
   README.md                 summary, coverage, drift, checks for you, Your call, rejected leads
   plan/
-    README.md               the phased fix plan (`write-plan` template)
+    README.md               the phased fix plan (`create-plan` template)
     phases/01-<slug>.md     one phase, one reviewable commit, ending in Goals
   FINDINGS.md               written by `build` while fixing, one `## Phase NN` section per phase
   screenshots/              `build`'s evidence for UI fixes
@@ -18,7 +18,7 @@ Read when writing an audit's `README.md` (whole, area or `--changes`), an issue 
 
 The issues are the evidence; `plan/README.md` is what gets built. Keep them apart so the plan stays readable and each issue can be long.
 
-The plan folder follows the `write-plan` templates exactly: a README with the overview, shared design, phases table, plan-level Decisions and Goals, and one file per phase in `phases/`. Each phase's **Goals** prove that phase's issues are fixed (their reproductions no longer work and their replay tests pass) and are ticked by `build`'s orchestrator with the evidence in `FINDINGS.md`. `/build <path to plan/README.md>` builds it.
+The plan folder follows the `create-plan` templates exactly: a README with the overview, shared design, phases table, plan-level Decisions and Goals, and one file per phase in `phases/`. Each phase's **Goals** prove that phase's issues are fixed (their reproductions no longer work and their replay tests pass) and are ticked by `build`'s orchestrator with the evidence in `FINDINGS.md`. `/build <path to plan/README.md>` builds it.
 
 A `--changes` audit writes `.agents/audits/<YYYY-MM-DD>-changes/` (`-changes-2`… for repeats): the same `README.md` and `issues/`, no plan folder.
 

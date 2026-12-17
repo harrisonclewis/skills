@@ -1,7 +1,7 @@
 ---
 title: /build
 description: Build a confirmed plan, a single phase or a batch of notes, with checks, review and a findings report.
-order: 8
+order: 9
 section: Commands
 ---
 
@@ -11,13 +11,13 @@ section: Commands
 
 ## When to use it
 
-- You wrote a plan with [`/write-plan`](write-plan.md) and its decisions are confirmed.
+- You wrote a plan with [`/create-plan`](create-plan.md) and its decisions are confirmed.
 - You want to build one phase of a longer plan, or a batch of notes you wrote.
 - You want the findings file for a plan completed, including its checks and review.
 
 Use something else when:
 
-- The work isn't planned yet, or its decisions still need your input: use [`/write-plan`](write-plan.md).
+- The work isn't planned yet, or its decisions still need your input: use [`/create-plan`](create-plan.md).
 - You want it built unattended, or several plans at once: use [`/overnight`](overnight.md).
 - It's one bug: use [`/fix`](fix.md).
 - The plan is built and you only want it committed: use [`/ship`](ship.md).
@@ -81,9 +81,9 @@ The audit's plan folder is built like any other plan. Its findings are kept at t
 
 ## Related
 
-- [`/write-plan`](write-plan.md) to plan the work first.
+- [`/create-plan`](create-plan.md) to plan the work first.
 - [`/overnight`](overnight.md) to build several plans unattended.
-- [`/verify-plan`](verify-plan.md) to check a built plan or phase with fresh eyes.
+- [`/review-plan`](review-plan.md) to check a built plan or phase with fresh eyes.
 - [`/ship`](ship.md) to push and open a pull request once the plan is done.
 - [`/commit`](commit.md) for changes that aren't from a plan.
 - The full procedure your agent follows: [`skills/build`](../../skills/build/SKILL.md).

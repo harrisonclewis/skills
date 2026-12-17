@@ -1,7 +1,7 @@
 ---
 title: /fix
 description: Fix one bug properly, starting from a failing test and ending with proof it no longer happens.
-order: 11
+order: 12
 section: Commands
 ---
 
@@ -17,7 +17,7 @@ section: Commands
 
 Use something else when:
 
-- It's a feature, or a fix that needs a new table, a new endpoint family, a dependency or a design decision: use [`/write-plan`](write-plan.md), and `/fix` stops and tells you so.
+- It's a feature, or a fix that needs a new table, a new endpoint family, a dependency or a design decision: use [`/create-plan`](create-plan.md), and `/fix` stops and tells you so.
 - Something is live and you need to contain it now: use [`/incident`](incident.md).
 - You want several audit issues fixed together: use [`/audit`](audit.md).
 
@@ -79,7 +79,7 @@ A bug touching sign-in, permissions, tokens, limits, secrets or workspace scopin
 
 ## Related
 
-- [`/write-plan`](write-plan.md) when the fix needs a design decision or more scope.
+- [`/create-plan`](create-plan.md) when the fix needs a design decision or more scope.
 - [`/incident`](incident.md) when something is wrong right now.
 - [`/commit`](commit.md) to commit the fix.
 - The full procedure your agent follows: [`skills/fix`](../../skills/fix/SKILL.md).
