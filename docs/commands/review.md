@@ -13,7 +13,7 @@ It adds no checks of its own. Each review follows its own command in full, so yo
 
 ## When to use it
 
-- You just finished a build or a chat-driven change and want it checked before `/ship` or `/pr`.
+- You just finished a build or a chat-driven change and want it checked before `/ship` or `/create-pr`.
 - You don't know, or don't care, which review fits.
 - You want a shorter way to run one review: `/review ui`, `/review plan`.
 
@@ -102,5 +102,5 @@ The plan and audit reviews fix their confirmed gaps in your working tree, one af
 ## Related
 
 - [`/review-plan`](review-plan.md), [`/review-ui`](review-ui.md) and [`/audit`](audit.md) for one check on its own.
-- [`/ship`](ship.md) or [`/pr`](pr.md) once the review is clean.
+- [`/ship`](ship.md) or [`/create-pr`](create-pr.md) once the review is clean.
 - The full procedure your agent follows: [`skills/review`](../../skills/review/SKILL.md).

@@ -30,6 +30,6 @@
 - [/commit](commands/commit.md)
 - [/push](commands/push.md)
 - [/ship](commands/ship.md)
-- [/pr](commands/pr.md)
+- [/create-pr](commands/create-pr.md)
 - [/release](commands/release.md)
 - [/incident](commands/incident.md)

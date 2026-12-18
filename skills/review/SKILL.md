@@ -19,7 +19,7 @@ One entry point for the three checks that follow a build: `review-plan` (was the
 ## When to use
 
 - After a build, or a chat-driven change, when the user wants it checked and doesn't care which check does it.
-- Before `/ship` or `/pr`.
+- Before `/ship` or `/create-pr`.
 - To run one check with a shorter name: `/review ui`, `/review plan`.
 
 For one check and its full options, `review-plan`, `review-ui` and `audit` can still be run on their own.

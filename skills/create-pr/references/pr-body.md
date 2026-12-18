@@ -1,6 +1,6 @@
 # PR body
 
-Read when writing the PR title or body, checking a body against the template, or choosing the safety axes. Every rule here is enforced by `pr` before publishing.
+Read when writing the PR title or body, checking a body against the template, or choosing the safety axes. Every rule here is enforced by `create-pr` before publishing.
 
 ## Title
 
@@ -181,7 +181,7 @@ If the project defines its own axes (in `.github/pull_request_template.md` or th
 
 ### How I verified
 
-Only what was actually run on this head, including the project checks `pr` ran before pushing. Give exact commands, results and counts. Add a coverage table (before → after) when the project measures coverage. Add a planted-breaks table (`Break` · `Caught by`) when that was done. Report review rounds and what they found. Never claim a run that did not happen; say what was not run and why. Heavy e2e runs are named as not run unless the project requires them; if required, give their results.
+Only what was actually run on this head, including the project checks `create-pr` ran before pushing. Give exact commands, results and counts. Add a coverage table (before → after) when the project measures coverage. Add a planted-breaks table (`Break` · `Caught by`) when that was done. Report review rounds and what they found. Never claim a run that did not happen; say what was not run and why. Heavy e2e runs are named as not run unless the project requires them; if required, give their results.
 
 ### What you must configure
 

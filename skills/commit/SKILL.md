@@ -7,14 +7,14 @@ disable-model-invocation: true
 
 # Commit
 
-Commits the current changes with messages in one format, without the user writing any of them. It reads the diff, splits it into commits that each do one thing, checks what it stages and reports what it committed. `ship` and `pr` follow the same staging rules and message format.
+Commits the current changes with messages in one format, without the user writing any of them. It reads the diff, splits it into commits that each do one thing, checks what it stages and reports what it committed. `ship` and `create-pr` follow the same staging rules and message format.
 
 `/commit` is the user's go-ahead to commit, so don't ask for approval of the messages. Ask only where a step below says to.
 
 ## When to use
 
 - The user runs `/commit`, alone or with a scope in plain words.
-- `ship` or `pr` needs the staging rules or the message format.
+- `ship` or `create-pr` needs the staging rules or the message format.
 
 A reviewed plan is committed with `ship`, which adds the plan's own gates.
 

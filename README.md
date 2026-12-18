@@ -46,7 +46,7 @@ flowchart LR
         found -- "fix them" --> reviewFix["/review --fix<br>fixes the confirmed gaps, then checks again"]
         reviewFix --> commit
         found -- "no, or carry on anyway" --> commit["/commit<br>or /ship for a plan"]
-        commit --> pr["/pr<br>push and open a mapped PR<br>or /push for no PR"]
+        commit --> pr["/create-pr<br>push and open a mapped PR<br>or /push for no PR"]
         pr -- "next change" --> idea
     end
 
@@ -214,8 +214,8 @@ You run these; agents never load them on their own (`/build`, or in an agent wit
 - [**review-plan**](docs/commands/review-plan.md): **Checks a plan or one phase** against the current tree with a **blind verifier**, **evidence per item**, **verified gaps** and optional **`--fix`**.
 - [**commit**](docs/commands/commit.md): Commits the current changes, or **only the part you name** (`/commit only the search feature`), as **`kind: message`**, **one kind per commit**, with **secret checks**; **`--new-branch`** or **`--branch=dev`** picks the branch. Never pushes.
 - [**push**](docs/commands/push.md): Pushes the current branch after checking **every outgoing commit for secrets**; never forces.
-- [**ship**](docs/commands/ship.md): **Commits** a reviewed plan securely; the push and **PR** go through `push` and `pr`, only with your go-ahead.
-- [**pr**](docs/commands/pr.md): Turns the branch and uncommitted changes into a **published GitHub PR** with a **mapped body**: **impact map**, **review walkthrough**, **safety axes** and **verification**.
+- [**ship**](docs/commands/ship.md): **Commits** a reviewed plan securely; the push and **PR** go through `push` and `create-pr`, only with your go-ahead.
+- [**create-pr**](docs/commands/create-pr.md): Turns the branch and uncommitted changes into a **published GitHub PR** with a **mapped body**: **impact map**, **review walkthrough**, **safety axes** and **verification**.
 - [**release**](docs/commands/release.md): Cuts and publishes a release of any package with **preflight**, **every check on the release commit**, release notes in **one fixed structure**, the **user's go-ahead**, an **annotated tag**, **checked assets** and **fix-forward** rules, reading each project's facts from its `RELEASING.md`.
 - [**rename-code**](docs/commands/rename-code.md): Renames a **symbol, route or the product** in its own commit, with the old name grepped out.
 - [**incident**](docs/commands/incident.md): The on-call runbook: **detect**, **triage**, **contain**, **scope**, **notify within 72 hours**, **record** and **review**.

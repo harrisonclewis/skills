@@ -18,7 +18,7 @@ section: Commands
 Use something else when:
 
 - You're finishing a plan made with `/create-plan`: use [`/ship`](ship.md).
-- You want a pull request too: use [`/pr`](pr.md), which commits for you.
+- You want a pull request too: use [`/create-pr`](create-pr.md), which commits for you.
 
 ## How to run it
 
@@ -107,6 +107,6 @@ A `!` marks a breaking change, as in `feat!: nest API errors`. If your project a
 ## Related
 
 - [`/push`](push.md) to push the commits.
-- [`/pr`](pr.md) to commit, push and open a pull request in one go.
+- [`/create-pr`](create-pr.md) to commit, push and open a pull request in one go.
 - [`/audit --changes`](audit.md) to check a change before you commit it.
 - The full procedure your agent follows: [`skills/commit`](../../skills/commit/SKILL.md).

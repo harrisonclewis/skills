@@ -16,7 +16,7 @@ section: Commands
 
 Use something else when:
 
-- You want a pull request opened or updated too: use [`/pr`](pr.md), which commits, checks and pushes by itself.
+- You want a pull request opened or updated too: use [`/create-pr`](create-pr.md), which commits, checks and pushes by itself.
 - You finished a plan: use [`/ship`](ship.md), which commits it and pushes only with your go-ahead.
 
 ## How to run it
@@ -59,7 +59,7 @@ It stops and names the commit and file without printing the value. Deleting the 
 /push
 ```
 
-It stops and reports the error. A protected branch means the change needs a pull request, so it suggests `/pr`. A failing pre-push hook is reported with its output, and it never skips hooks.
+It stops and reports the error. A protected branch means the change needs a pull request, so it suggests `/create-pr`. A failing pre-push hook is reported with its output, and it never skips hooks.
 
 ## What to expect
 
@@ -72,6 +72,6 @@ It stops and reports the error. A protected branch means the change needs a pull
 ## Related
 
 - [`/commit`](commit.md) to commit changes first.
-- [`/pr`](pr.md) to push and open or update a pull request.
+- [`/create-pr`](create-pr.md) to push and open or update a pull request.
 - [`/ship`](ship.md) for a finished plan.
 - The full procedure your agent follows: [`skills/push`](../../skills/push/SKILL.md).

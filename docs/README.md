@@ -24,7 +24,7 @@ New here? [Install the skills](../README.md#install-or-update) first, then work 
 | Check an app you already have | [`/audit`](commands/audit.md) |
 | Check a change before it goes out | [`/review`](commands/review.md) |
 | Check that a built plan or phase was really put in place | [`/review-plan`](commands/review-plan.md) |
-| Commit, push or open a pull request | [`/commit`](commands/commit.md), [`/push`](commands/push.md) or [`/pr`](commands/pr.md) |
+| Commit, push or open a pull request | [`/commit`](commands/commit.md), [`/push`](commands/push.md) or [`/create-pr`](commands/create-pr.md) |
 | Get an agent that's ignoring the rules back on track | [`/realign`](commands/realign.md) |
 
 ## How to run one
@@ -85,7 +85,7 @@ In an agent without them, ask in words: "run the fix skill on the search filter 
 | [`/commit`](commands/commit.md) | Commit your changes, or just one feature |
 | [`/push`](commands/push.md) | Push the current branch safely |
 | [`/ship`](commands/ship.md) | Commit a finished plan |
-| [`/pr`](commands/pr.md) | Open a pull request that's easy to review |
+| [`/create-pr`](commands/create-pr.md) | Open a pull request that's easy to review |
 | [`/release`](commands/release.md) | Publish a version with proper release notes |
 
 ### When something breaks

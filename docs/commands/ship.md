@@ -7,7 +7,7 @@ section: Commands
 
 # /ship
 
-`/ship` commits a finished plan, phase or notes batch as one clean commit, staged securely and named after the plan. If you also asked and authorised it, it pushes the branch or opens a pull request using `/push` and `/pr`. It waits for green checks and a resolved review before committing.
+`/ship` commits a finished plan, phase or notes batch as one clean commit, staged securely and named after the plan. If you also asked and authorised it, it pushes the branch or opens a pull request using `/push` and `/create-pr`. It waits for green checks and a resolved review before committing.
 
 ## When to use it
 
@@ -19,7 +19,7 @@ Use something else when:
 
 - The change didn't come from a plan: use [`/commit`](commit.md).
 - You only want to push existing commits: use [`/push`](push.md).
-- You only want a pull request: use [`/pr`](pr.md).
+- You only want a pull request: use [`/create-pr`](create-pr.md).
 
 ## How to run it
 
@@ -32,7 +32,7 @@ Use something else when:
 | nothing | Ships the plan or phase that was just finished |
 | a plan name | Ships that plan |
 | "and push" | Commits, then pushes with `/push`'s procedure |
-| "and open a PR" | Commits, then pushes and opens or updates a pull request with `/pr`'s procedure |
+| "and open a PR" | Commits, then pushes and opens or updates a pull request with `/create-pr`'s procedure |
 
 ## Examples
 
@@ -80,5 +80,5 @@ Each phase is its own commit. Review fixes may be follow-up commits and are list
 
 - [`/build`](build.md) to finish a plan before shipping it.
 - [`/commit`](commit.md) for changes that aren't from a plan.
-- [`/push`](push.md) and [`/pr`](pr.md) for the push and pull request procedures.
+- [`/push`](push.md) and [`/create-pr`](create-pr.md) for the push and pull request procedures.
 - The full procedure your agent follows: [`skills/ship`](../../skills/ship/SKILL.md).

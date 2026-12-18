@@ -18,7 +18,7 @@ section: Commands
 Use something else when:
 
 - You only want commits pushed: use [`/push`](push.md).
-- You want a pull request merged: use [`/pr`](pr.md) or your normal review flow.
+- You want a pull request merged: use [`/create-pr`](create-pr.md) or your normal review flow.
 - The project has no release guide yet: `/release` stops and offers to write one first.
 
 ## How to run it
@@ -80,6 +80,6 @@ A wrong title or notes on an already-published release can be edited safely with
 
 ## Related
 
-- [`/commit`](commit.md) and [`/pr`](pr.md) to prepare the code that goes into a release.
+- [`/commit`](commit.md) and [`/create-pr`](create-pr.md) to prepare the code that goes into a release.
 - [Production](../skills/production.md) for deployment and observability.
 - The full procedure your agent follows: [`skills/release`](../../skills/release/SKILL.md).

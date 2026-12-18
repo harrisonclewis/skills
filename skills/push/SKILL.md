@@ -11,9 +11,9 @@ Pushes the current branch's commits to the same-named branch on the remote, afte
 ## When to use
 
 - The user runs `/push`, usually after `/commit`.
-- `pr` or `ship` needs the push procedure.
+- `create-pr` or `ship` needs the push procedure.
 
-To open or update a PR as well, use `pr`, which commits, checks and pushes by itself.
+To open or update a PR as well, use `create-pr`, which commits, checks and pushes by itself.
 
 ## 1. Authorisation
 
@@ -29,8 +29,8 @@ To open or update a PR as well, use `pr`, which commits, checks and pushes by it
 3. **If the remote branch exists and has commits the local one lacks** (`git log --oneline HEAD..<remote>/<branch>`), stop. Show them and ask whether to rebase or merge. Never do either on your own.
 4. **Check the outgoing commits,** not just the latest one: read `git log -p --cc HEAD --not --remotes=<remote>` for secrets, env files, credentials and build output, as `commit` does for a staged diff. If you find any, stop and name the commit and file without printing the value. Deleting it in a new commit isn't enough, because the old commit still carries it; offer to rewrite the unpushed commits and wait for the answer.
 5. **Push to the same-named branch:** `git push --no-follow-tags -u <remote> HEAD:refs/heads/<branch>`. Naming the target matters: a branch created from `origin/main` may track `main`, and must not be pushed there. Let the pre-push hooks run; **NEVER** `--no-verify`.
-6. **If the push fails, stop and report the error.** A rejected push goes back to step 3. A protected branch means the change needs a PR, so suggest `/pr`. A failing hook is reported with its output.
-7. **Report** the remote and branch, the commits pushed, and any uncommitted changes that stayed behind (suggest `/commit`). If the branch has an open PR, say its description may now be out of date and that `/pr` updates it.
+6. **If the push fails, stop and report the error.** A rejected push goes back to step 3. A protected branch means the change needs a PR, so suggest `/create-pr`. A failing hook is reported with its output.
+7. **Report** the remote and branch, the commits pushed, and any uncommitted changes that stayed behind (suggest `/commit`). If the branch has an open PR, say its description may now be out of date and that `/create-pr` updates it.
 
 It never commits, and it doesn't run the test suite. If the session knows a check is failing, say so before pushing and ask.
 

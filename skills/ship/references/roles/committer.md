@@ -34,7 +34,7 @@ Follow `commit`'s staging rules and message format, with this plan's files as th
 
 ## Push and PR (only when authorised)
 
-A push alone follows `push`. A PR follows `pr`'s procedure and PR body format. Only the user's explicit authorisation for this run permits it.
+A push alone follows `push`. A PR follows `create-pr`'s procedure and PR body format. Only the user's explicit authorisation for this run permits it.
 
 - The plan, findings and screenshots go into the body's Summary links.
 - The checks and the security review summary (counts by severity, and anything accepted) go under How I verified.
@@ -51,7 +51,7 @@ The intended files are listed in <findings path>, under What shipped.
 2. Stage only "this plan" files, by explicit path. Never use -A, ., or -a.
 3. git diff --cached: scan for secrets, env files, credentials, probes, build output. Stop and report if any are found.
 4. Commit with the subject "<kind>: <message>" (feat, fix, docs, refactor, perf, test, build, ci or chore) and a body naming the plan (plus the required attribution lines). Run the hooks; never --no-verify.
-5. [Only if authorised: "<quote of the user's authorisation, with date>"] for a push alone, follow `push`; for a PR, follow `pr`'s procedure and PR body format.
+5. [Only if authorised: "<quote of the user's authorisation, with date>"] for a push alone, follow `push`; for a PR, follow `create-pr`'s procedure and PR body format.
 
 Return: the commit hash; the files committed; the files left unstaged and why; the PR URL if opened.
 ```
